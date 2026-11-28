@@ -11,7 +11,7 @@ export const filtered = text => text.replace(/ {20,}/g, run => `⟨+${run.length
 
 export const TOOL = 'mcp__estie__estmere_qbo_api_preview'
 export const previewEvent = (id, fx, tool = TOOL) => ({
-  payload: { args: {}, name: tool, result: { result: JSON.stringify({ change_set: fx.text, ledger_change_set: fx.ledger, operation: 'preview', preview_id: id }) }, tool_id: `call-${id}` },
+  payload: { args: {}, name: tool, result: { result: JSON.stringify({ ...fx, preview_id: id }) }, tool_id: `call-${id}` },
   session_id: 's1',
   type: 'tool.complete'
 })

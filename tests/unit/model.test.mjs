@@ -1,58 +1,135 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { fingerprintOf, isApprovalFor, MAX_BATCH, normText, parseBatchAttrs, parseChangeSetCard, previewFromEvent, safeText } from '../../src/features/qbo-change-sets/model.js'
+import { agreesWithText, fingerprintOf, isApprovalFor, MAX_ITEMS, normText, parseChangeSetCard, previewFromEvent, safeText } from '../../src/features/qbo-change-sets/model.js'
 import { filtered, fixture, id, nativeCommand, previewEvent } from './helpers.mjs'
 
-describe('model', () => {
-  it('reads a fingerprint from the header row or from the closing line', () => {
-    assert.equal(fingerprintOf('QUICKBOOKS CHANGE SET\nChange:  UPDATE X\nFingerprint: d769ff391ed9\n----'), 'd769ff391ed9')
-    assert.equal(fingerprintOf('x\nNothing is sent to QuickBooks until you approve. Fingerprint 4b56de62c679.'), '4b56de62c679')
-    assert.equal(fingerprintOf('no fingerprint here'), '')
-  })
+const wire = name => {
+  const fx = fixture(name)
 
-  it('the native approval text, display filter applied, is the approval for its own gateway text and no other', () => {
-    for (const name of ['je-edit', 'credit-memo-recode', 'memo-only', 'je-create', 'je-delete', 'invoice-void']) {
-      const command = filtered(nativeCommand(name))
-      assert.equal(isApprovalFor(command, fixture(name).text), true, name)
+  return { fingerprint: fx.fingerprint, ledger: fx.ledger_change_set, schema: 'qbo-change-set/2', text: fx.change_set }
+}
+const ALL = ['je-edit', 'credit-memo-recode', 'memo-only', 'je-create', 'je-delete', 'invoice-void', 'set-mixed', 'set-create-two']
+
+describe('model: the set', () => {
+  it('reads the set fingerprint from the first line of the text, as the native card shows it', () => {
+    for (const name of ALL) {
+      assert.equal(fingerprintOf(fixture(name).change_set), fixture(name).fingerprint, name)
     }
 
-    assert.equal(isApprovalFor(filtered(nativeCommand('je-edit')), fixture('memo-only').text), false)
-    assert.equal(isApprovalFor('Server: estie    Tool: estmere_qbo_api_write\n' + fixture('je-edit').text, fixture('je-edit').text), true)
-    assert.equal(isApprovalFor(fixture('je-edit').text, fixture('je-edit').text), false, 'without the write tool line it is not the QuickBooks write')
+    assert.equal(fingerprintOf('no fingerprint here'), '')
+    assert.equal(fingerprintOf('QUICKBOOKS CHANGE SET [qbo-change-set/2] 4 changes fingerprint ead0d98de92e\nfingerprint 000000000000'), 'ead0d98de92e')
+  })
+
+  it('draws every gateway fixture, with no problems, and every drawn account and amount is in the text', () => {
+    for (const name of ALL) {
+      const set = parseChangeSetCard(wire(name))
+
+      assert.ok(set, name)
+      assert.deepEqual(set.problems, [], name)
+      assert.equal(set.count, fixture(name).count)
+      assert.equal(set.fingerprint, fixture(name).fingerprint)
+
+      for (const card of set.items) {
+        assert.deepEqual(agreesWithText(card), { agrees: true, missing: [] }, `${name} item ${card.position}`)
+      }
+    }
+  })
+
+  it('a single change keeps the Ledger marks: green new/changed lines, red lines as they are now; create is all green', () => {
+    const edit = parseChangeSetCard(wire('je-edit')).items[0]
+
+    assert.equal(edit.operation, 'update')
+    assert.deepEqual(edit.lines.map(l => l.mark), ['add', ''])
+    assert.deepEqual(edit.beforeLines.map(l => l.mark), ['remove'])
+    assert.equal(edit.balance.debit, edit.balance.credit)
+    assert.ok(parseChangeSetCard(wire('je-create')).items[0].lines.every(l => l.mark === 'add'))
+    assert.equal(parseChangeSetCard(wire('memo-only')).items[0].was.text, 'no memo')
+  })
+
+  it('a set is split at its items: each item has its own text, fingerprint, head rows and operation, in order', () => {
+    const set = parseChangeSetCard(wire('set-mixed'))
+
+    assert.equal(set.count, 4)
+    assert.deepEqual(set.items.map(c => c.operation), ['update', 'update', 'delete', 'void'])
+    assert.deepEqual(set.items.map(c => c.fingerprint), fixture('set-mixed').items.map(i => i.fingerprint))
+    assert.equal(set.destructive, 2)
+    assert.match(set.items[0].text, /^ITEM 1 of 4/)
+    assert.doesNotMatch(set.items[0].text, /ITEM 2 of 4/)
+    assert.ok(set.items.every(c => (c.head.find(([k]) => k === 'Client') || [])[1] === 'Acme Co (acme-co)'), 'the set header rows are on every item')
+    assert.equal((set.items[2].head.find(([k]) => k === 'Change') || [])[1], 'DELETE JournalEntry Id 151 (J-1050)')
+    assert.match(set.text, /ITEM 4 of 4/, 'the exact text is the whole set')
+  })
+
+  it('delete and void draw the whole entry in red', () => {
+    for (const [name, op] of [['je-delete', 'delete'], ['invoice-void', 'void']]) {
+      const item = parseChangeSetCard(wire(name)).items[0]
+
+      assert.equal(item.operation, op)
+      assert.ok(item.lines.length > 0 && item.lines.every(l => l.mark === 'remove'), name)
+    }
+
+    const [, , del, vd] = parseChangeSetCard(wire('set-mixed')).items
+
+    assert.ok(del.lines.every(l => l.mark === 'remove') && vd.lines.every(l => l.mark === 'remove'))
+  })
+
+  it('does not trust a preview that disagrees with itself: it says so, it does not draw it as proven', () => {
+    const w = wire('set-mixed')
+    const fp = { ...w, fingerprint: '000000000000' }
+    const ledgerFp = { ...w, ledger: { ...w.ledger, fingerprint: '111111111111' } }
+    const itemFp = { ...w, ledger: { ...w.ledger, items: w.ledger.items.map((item, i) => (i === 1 ? { ...item, fingerprint: '222222222222' } : item)) } }
+
+    assert.match(parseChangeSetCard(fp).problems.join(), /preview result and the text/)
+    assert.match(parseChangeSetCard(ledgerFp).problems.join(), /drawing model and the text/)
+    assert.match(parseChangeSetCard(itemFp).problems.join(), /item 2/)
+  })
+
+  it('draws nothing it does not understand: wrong schema, no items, too many items, cut text, a set whose text has the wrong number of items', () => {
+    const w = wire('set-mixed')
+
+    assert.equal(parseChangeSetCard({ ...w, schema: 'qbo-change-set/1' }), null)
+    assert.equal(parseChangeSetCard({ ...w, ledger: { ...w.ledger, items: [] } }), null)
+    assert.equal(parseChangeSetCard({ ...w, ledger: { ...w.ledger, items: Array.from({ length: MAX_ITEMS + 1 }, () => w.ledger.items[0]) } }), null)
+    assert.equal(parseChangeSetCard({ ...w, text: w.text.slice(0, w.text.lastIndexOf('\n====')) }), null)
+    assert.equal(parseChangeSetCard({ ...w, text: 'x'.repeat(40_000) }), null)
+    assert.equal(parseChangeSetCard(null), null)
+  })
+
+  it('every field the request sets is visible, and hostile QuickBooks strings are escaped, never markup', () => {
+    const w = wire('je-edit')
+    const hostile = { ...w.ledger, items: w.ledger.items.map(item => ({ ...item, display: { ...item.display, memo: '<img src=x onerror=1>\u202e\u200b', lines: item.display.lines.map(l => ({ ...l, account: `${l.account}\u202e<b>` })) } })) }
+    const card = parseChangeSetCard({ ...w, ledger: hostile }).items[0]
+
+    assert.doesNotMatch(card.memo, /[\u202e\u200b]/)
+    assert.match(card.memo, /\\u202e\\u200b/)
+    assert.ok(card.lines.every(l => !/\u202e/.test(l.account)))
+    // The exact text, with every field the request sets, is always one click away on the card, whole.
+    assert.equal(parseChangeSetCard(w).text, w.text)
+  })
+
+  it('draws a change the text does not back as untrusted (an account or amount missing from the text)', () => {
+    const w = wire('je-edit')
+    const forged = { ...w, ledger: { ...w.ledger, items: w.ledger.items.map(item => ({ ...item, display: { ...item.display, lines: item.display.lines.map(l => ({ ...l, amount: 99999.99 })) } })) } }
+    const card = parseChangeSetCard(forged).items[0]
+
+    assert.equal(agreesWithText(card).agrees, false)
+  })
+
+  it('the approval for a preview is the pending approval whose text holds exactly the gateway text for it (whole set included)', () => {
+    for (const name of ALL) {
+      assert.equal(isApprovalFor(filtered(nativeCommand(name)), fixture(name).change_set), true, name)
+    }
+
+    assert.equal(isApprovalFor(filtered(nativeCommand('je-edit')), fixture('memo-only').change_set), false)
+    assert.equal(isApprovalFor(nativeCommand('set-mixed'), fixture('je-edit').change_set), false, 'a set approval is not the approval for one of its items')
+    assert.equal(isApprovalFor(fixture('je-edit').change_set, fixture('je-edit').change_set), false, 'without the write tool line it is not the QuickBooks write')
     assert.equal(normText('a ⟨+35 whitespace chars⟩ b\n c'), 'abc')
-  })
-
-  it('parses a batch directive: bounded, deduplicated, ids validated, fingerprints optional', () => {
-    const many = Array.from({ length: 40 }, (_, i) => `id${String(i).padStart(3, '0')}abcdef`).join(',')
-
-    assert.equal(parseBatchAttrs({ preview_ids: many }).length, MAX_BATCH)
-    assert.deepEqual(parseBatchAttrs({ fingerprints: 'abcdef012345,zzz', preview_ids: `${id(1)}, ${id(1)},../x,${id(2)}` }), [
-      { fingerprint: 'abcdef012345', id: id(1) },
-      { fingerprint: '', id: id(2) }
-    ])
-    assert.deepEqual(parseBatchAttrs({}), [])
-    assert.deepEqual(parseBatchAttrs({ preview_ids: 5 }), [])
-  })
-
-  it('reads delete and void as the whole entry, create and update as before', () => {
-    const del = parseChangeSetCard(fixture('je-delete'))
-    const vd = parseChangeSetCard(fixture('invoice-void'))
-
-    assert.equal(del.operation, 'delete')
-    assert.ok(del.lines.length && del.lines.every(l => l.mark === 'remove'))
-    assert.equal(vd.operation, 'void')
-    assert.equal(parseChangeSetCard(fixture('je-create')).operation, 'create')
-    assert.equal(parseChangeSetCard(fixture('je-edit')).operation, 'update')
-  })
-
-  it('draws hostile strings as escapes', () => {
-    assert.equal(safeText('a\u202eb\u200bc'), 'a\\u202eb\\u200bc')
   })
 
   it('takes the preview from any of the envelope shapes the app can receive', () => {
     const fx = fixture('je-edit')
-    const body = { change_set: fx.text, ledger_change_set: fx.ledger, preview_id: id(7) }
+    const body = { ...fx, preview_id: id(7) }
     const tool = 'mcp__estie__estmere_qbo_api_preview'
 
     for (const result of [body, JSON.stringify(body), { result: JSON.stringify(body) }, { result: body }, { structuredContent: body }]) {
@@ -60,5 +137,10 @@ describe('model', () => {
     }
 
     assert.equal(previewFromEvent(previewEvent(id(8), fx))?.previewId, id(8))
+    assert.equal(previewFromEvent(previewEvent(id(9), fixture('set-mixed')))?.wire.fingerprint, fixture('set-mixed').fingerprint)
+  })
+
+  it('draws hostile strings as escapes', () => {
+    assert.equal(safeText('a\u202eb\u200bc'), 'a\\u202eb\\u200bc')
   })
 })

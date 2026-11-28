@@ -1,9 +1,26 @@
 {
-  "ledger": {
-    "digest": "e3979a1c2683fd55b193a437a3b73bb27695be92f0df03cb2d46348cb0db1343",
+  "change_set": "QUICKBOOKS CHANGE SET  [qbo-change-set/2]  fingerprint 1f82c8fcae46\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nChange:  CREATE JournalEntry\nDate:    2026-09-30 (QuickBooks has the books closed through 2026-08-31 and\n         refuses changes on or before it)\nReason:  Accrue the September insurance premium\n----------------------------------------------------------------------------\nWHAT THIS SETS\nPrivateNote           Accrue September insurance\nTxnDate               2026-09-30\n----------------------------------------------------------------------------\nTHE ENTRY TO BE POSTED\n #  Account                                   Debit       Credit\n 1  6120 Shipping Expense (id 62)            190.00\n     class East | name Atlas Insurance | memo Sep premium\n 2  6120 Shipping Expense (id 62)             40.00\n     class West | name Atlas Insurance | memo Sep fee\n 3  2100 Accounts Payable (id 21)                         230.00\n     name Atlas Insurance | memo Accrued\n                                  Total       230.00       230.00\nDebits and credits are equal: balanced.\n----------------------------------------------------------------------------\nNothing is sent to QuickBooks until you approve.",
+  "closing_date": "2026-08-31",
+  "count": 1,
+  "expires_in_seconds": 900,
+  "fingerprint": "1f82c8fcae46",
+  "items": [
+    {
+      "entity": "JournalEntry",
+      "fingerprint": "1f82c8fcae46",
+      "id": null,
+      "item_id": 1,
+      "operation": "create",
+      "summary": "Accrue the September insurance premium"
+    }
+  ],
+  "ledger_change_set": {
+    "count": 1,
+    "digest": "79fb38fa97454fc5614b68864382f242afba6006062242685d00fbcfa60215bd",
     "entity": "acme-co",
+    "fingerprint": "1f82c8fcae46",
     "headline": "1 JournalEntry to create",
-    "id": "pv_synthetic",
+    "id": "eb6358e090d6ddff0a414c3b3914bb22",
     "items": [
       {
         "after": {
@@ -92,7 +109,7 @@
           "doc_number": null,
           "lines": [
             {
-              "account": "6120 Shipping Expense",
+              "account": "6120 Shipping Expense (id 62)",
               "account_id": "62",
               "amount": 190.0,
               "class": "East",
@@ -102,7 +119,7 @@
               "posting_type": "Debit"
             },
             {
-              "account": "6120 Shipping Expense",
+              "account": "6120 Shipping Expense (id 62)",
               "account_id": "62",
               "amount": 40.0,
               "class": "West",
@@ -112,7 +129,7 @@
               "posting_type": "Debit"
             },
             {
-              "account": "2100 Accounts Payable",
+              "account": "2100 Accounts Payable (id 21)",
               "account_id": "21",
               "amount": 230.0,
               "class": null,
@@ -137,18 +154,21 @@
           }
         },
         "evidence": "Accrue the September insurance premium",
+        "fingerprint": "1f82c8fcae46",
         "id": 1,
+        "item_id": 1,
+        "operation": "create",
         "status": "proposed",
         "sync_token": null,
-        "txn_id": "new:pv_synthetic",
+        "txn_id": "new:eb6358e090d6ddff0a414c3b3914bb22:1",
         "txn_type": "JournalEntry"
       }
     ],
     "period": "2026-09-30",
-    "schema": "qbo-change-set/1",
+    "schema": "qbo-change-set/2",
     "status": "proposed",
     "summary": "Accrue the September insurance premium"
   },
-  "schema": "qbo-change-set/1",
-  "text": "QUICKBOOKS CHANGE SET  [qbo-change-set/1]\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nChange:  CREATE JournalEntry\nDate:    2026-09-30 (books closed through 2026-08-31; this is after it)\nReason:  Accrue the September insurance premium\n----------------------------------------------------------------------------\nWHAT THIS SETS\nPrivateNote           Accrue September insurance\nTxnDate               2026-09-30\n----------------------------------------------------------------------------\nTHE ENTRY TO BE POSTED\n #  Account                                   Debit       Credit\n 1  6120 Shipping Expense                    190.00\n     class East | name Atlas Insurance | memo Sep premium\n 2  6120 Shipping Expense                     40.00\n     class West | name Atlas Insurance | memo Sep fee\n 3  2100 Accounts Payable                                 230.00\n     name Atlas Insurance | memo Accrued\n                                  Total       230.00       230.00\nDebits and credits are equal: balanced.\n----------------------------------------------------------------------------\nNothing is sent to QuickBooks until you approve. Fingerprint c89b22350a86."
+  "operation": "preview",
+  "preview_id": "eb6358e090d6ddff0a414c3b3914bb22"
 }

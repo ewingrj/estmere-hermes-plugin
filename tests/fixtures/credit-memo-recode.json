@@ -1,9 +1,26 @@
 {
-  "ledger": {
-    "digest": "3b6614d27c28042be4a70b124404a308fd2dfb5f257abb313827c00b84ea9ce5",
+  "change_set": "QUICKBOOKS CHANGE SET  [qbo-change-set/2]  fingerprint 56a5d0940489\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nChange:  UPDATE CreditMemo Id 88 (CM-210)\nDate:    2026-09-20 (QuickBooks has the books closed through 2026-08-31 and\n         refuses changes on or before it)\nReason:  Recode the posted credit memo from Install to Repair, East\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nLine 1 account/item  Services:Install         -> Services:Repair\nLine 1 class         West                     -> East\n----------------------------------------------------------------------------\nTHE ENTRY AFTER THIS CHANGE\n #  Account                                  Amount\n 1* Services:Repair                          250.00\n     class East | memo Unit install credit\n 2  Services:Install                          75.00\n     class West | memo Trip charge credit\n                                  Total       325.00\n* = a line this update changes\nLINES AS THEY ARE NOW (the ones this update changes or removes)\n #  Account                                  Amount\n 1  Services:Install                         250.00\n     class West | memo Unit install credit\n----------------------------------------------------------------------------\nNothing is sent to QuickBooks until you approve.",
+  "closing_date": "2026-08-31",
+  "count": 1,
+  "expires_in_seconds": 900,
+  "fingerprint": "56a5d0940489",
+  "items": [
+    {
+      "entity": "CreditMemo",
+      "fingerprint": "56a5d0940489",
+      "id": "88",
+      "item_id": 1,
+      "operation": "update",
+      "summary": "Recode the posted credit memo from Install to Repair, East"
+    }
+  ],
+  "ledger_change_set": {
+    "count": 1,
+    "digest": "d8e2ef8455fd5025fb3a3c74068daf0f2c16c1fbfd555f559f5bf1f84ce23095",
     "entity": "acme-co",
+    "fingerprint": "56a5d0940489",
     "headline": "1 CreditMemo to update",
-    "id": "pv_synthetic",
+    "id": "362c9b28e43173228e83fed3a0051cbe",
     "items": [
       {
         "after": {
@@ -183,7 +200,10 @@
           }
         },
         "evidence": "Recode the posted credit memo from Install to Repair, East",
+        "fingerprint": "56a5d0940489",
         "id": 1,
+        "item_id": 1,
+        "operation": "update",
         "status": "proposed",
         "sync_token": "1",
         "txn_id": "88",
@@ -191,10 +211,10 @@
       }
     ],
     "period": "2026-09-20",
-    "schema": "qbo-change-set/1",
+    "schema": "qbo-change-set/2",
     "status": "proposed",
     "summary": "Recode the posted credit memo from Install to Repair, East"
   },
-  "schema": "qbo-change-set/1",
-  "text": "QUICKBOOKS CHANGE SET  [qbo-change-set/1]\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nChange:  UPDATE CreditMemo Id 88 (CM-210)\nDate:    2026-09-20 (books closed through 2026-08-31; this is after it)\nReason:  Recode the posted credit memo from Install to Repair, East\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nLine 1 account/item  Services:Install         -> Services:Repair\nLine 1 class         West                     -> East\n----------------------------------------------------------------------------\nTHE ENTRY AFTER THIS CHANGE\n #  Account                                  Amount\n 1* Services:Repair                          250.00\n     class East | memo Unit install credit\n 2  Services:Install                          75.00\n     class West | memo Trip charge credit\n                                  Total       325.00\n* = a line this update changes\nLINES AS THEY ARE NOW (the ones this update changes or removes)\n #  Account                                  Amount\n 1  Services:Install                         250.00\n     class West | memo Unit install credit\n----------------------------------------------------------------------------\nNothing is sent to QuickBooks until you approve. Fingerprint 4b56de62c679."
+  "operation": "preview",
+  "preview_id": "362c9b28e43173228e83fed3a0051cbe"
 }

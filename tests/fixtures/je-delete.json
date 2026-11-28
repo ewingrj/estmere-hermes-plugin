@@ -1,9 +1,26 @@
 {
-  "ledger": {
-    "digest": "608ee26991424435dc5444b05af1619743536afed1c7188cf29ad6e0cbd5fa7f",
+  "change_set": "QUICKBOOKS CHANGE SET  [qbo-change-set/2]  fingerprint b9d3ed653746\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nChange:  DELETE JournalEntry Id 151 (J-1050)\n*** DELETE: this removes the entry below from the books. QuickBooks' API\ncannot restore a deleted entry. ***\nDate:    2026-09-28 (QuickBooks has the books closed through 2026-08-31 and\n         refuses changes on or before it)\nReason:  Duplicate of J-1049; remove the second copy\n----------------------------------------------------------------------------\nTHE ENTRY AS IT IS NOW (it is the one that will be deleted)\nDocNumber                  J-1050\nPrivateNote                Duplicate of J-1049\nTxnDate                    2026-09-28\n----------------------------------------------------------------------------\nTHE LINES OF THE ENTRY AS THEY ARE NOW\n #  Account                                   Debit       Credit\n 1  6120 Shipping Expense (id 62)            500.00\n     class East | memo Dup freight\n 2  1200 Accounts Receivable (id 12)                      500.00\n     name Beacon Lease | memo Dup freight\n                                  Total       500.00       500.00\nDebits and credits are equal: balanced.\n----------------------------------------------------------------------------\nNothing is sent to QuickBooks until you approve.",
+  "closing_date": "2026-08-31",
+  "count": 1,
+  "expires_in_seconds": 900,
+  "fingerprint": "b9d3ed653746",
+  "items": [
+    {
+      "entity": "JournalEntry",
+      "fingerprint": "b9d3ed653746",
+      "id": "151",
+      "item_id": 1,
+      "operation": "delete",
+      "summary": "Duplicate of J-1049; remove the second copy"
+    }
+  ],
+  "ledger_change_set": {
+    "count": 1,
+    "digest": "9cde6b1c6664d7851d9688c3716901b8170c3e4c60b0a8e49b34f705b0e37189",
     "entity": "acme-co",
+    "fingerprint": "b9d3ed653746",
     "headline": "1 JournalEntry to delete",
-    "id": "pv_synthetic",
+    "id": "edf629978acab157285db3d535899c37",
     "items": [
       {
         "after": {
@@ -104,7 +121,7 @@
           "before_date": "2026-09-28",
           "before_lines": [
             {
-              "account": "6120 Shipping Expense",
+              "account": "6120 Shipping Expense (id 62)",
               "account_id": "62",
               "amount": 500.0,
               "class": "East",
@@ -114,7 +131,7 @@
               "posting_type": "Debit"
             },
             {
-              "account": "1200 Accounts Receivable",
+              "account": "1200 Accounts Receivable (id 12)",
               "account_id": "12",
               "amount": 500.0,
               "class": null,
@@ -133,7 +150,7 @@
           "doc_number": "J-1050",
           "lines": [
             {
-              "account": "6120 Shipping Expense",
+              "account": "6120 Shipping Expense (id 62)",
               "account_id": "62",
               "amount": 500.0,
               "class": "East",
@@ -143,7 +160,7 @@
               "posting_type": "Debit"
             },
             {
-              "account": "1200 Accounts Receivable",
+              "account": "1200 Accounts Receivable (id 12)",
               "account_id": "12",
               "amount": 500.0,
               "class": null,
@@ -168,7 +185,10 @@
           }
         },
         "evidence": "Duplicate of J-1049; remove the second copy",
+        "fingerprint": "b9d3ed653746",
         "id": 1,
+        "item_id": 1,
+        "operation": "delete",
         "status": "proposed",
         "sync_token": "0",
         "txn_id": "151",
@@ -176,10 +196,10 @@
       }
     ],
     "period": "2026-09-28",
-    "schema": "qbo-change-set/1",
+    "schema": "qbo-change-set/2",
     "status": "proposed",
     "summary": "Duplicate of J-1049; remove the second copy"
   },
-  "schema": "qbo-change-set/1",
-  "text": "QUICKBOOKS CHANGE SET  [qbo-change-set/1]\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nChange:  DELETE JournalEntry Id 151 (J-1050)\nDate:    2026-09-28 (books closed through 2026-08-31; this is after it)\nReason:  Duplicate of J-1049; remove the second copy\n----------------------------------------------------------------------------\nTHE ENTRY TO BE DELETED\n #  Account                                   Debit       Credit\n 1  6120 Shipping Expense                    500.00\n     class East | memo Dup freight\n 2  1200 Accounts Receivable                              500.00\n     name Beacon Lease | memo Dup freight\n                                  Total       500.00       500.00\nDebits and credits are equal: balanced.\n----------------------------------------------------------------------------\nNothing is sent to QuickBooks until you approve. Fingerprint a5aa6dabe9f9."
+  "operation": "preview",
+  "preview_id": "edf629978acab157285db3d535899c37"
 }

@@ -1,9 +1,26 @@
 {
-  "ledger": {
-    "digest": "040659e337f2db322dd8aa349c092e091dee3928e86869de44acc0ad3934479c",
+  "change_set": "QUICKBOOKS CHANGE SET  [qbo-change-set/2]  fingerprint 6b423920065c\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nChange:  UPDATE JournalEntry Id 145 (J-1042)\nDate:    2026-09-14 (QuickBooks has the books closed through 2026-08-31 and\n         refuses changes on or before it)\nReason:  Add the reclass note to the entry's memo\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nPrivateNote          (none)                   -> Freight Oct, reclassified\u2026\n   was: (none)\n   now: Freight Oct, reclassified 2026-11-27 per RJ\n----------------------------------------------------------------------------\nTHE ENTRY AFTER THIS CHANGE\n #  Account                                   Debit       Credit\n 1  6120 Shipping Expense (id 62)            100.00\n     class East | memo Freight Oct\n 2  1200 Accounts Receivable (id 12)                      100.00\n     name Beacon Lease | memo Freight Oct\n                                  Total       100.00       100.00\nDebits and credits are equal: balanced.\n----------------------------------------------------------------------------\nNothing is sent to QuickBooks until you approve.",
+  "closing_date": "2026-08-31",
+  "count": 1,
+  "expires_in_seconds": 900,
+  "fingerprint": "6b423920065c",
+  "items": [
+    {
+      "entity": "JournalEntry",
+      "fingerprint": "6b423920065c",
+      "id": "145",
+      "item_id": 1,
+      "operation": "update",
+      "summary": "Add the reclass note to the entry's memo"
+    }
+  ],
+  "ledger_change_set": {
+    "count": 1,
+    "digest": "6dc804b41c1d0ad393472a881371a3497ab3e9f83f7b7723e27355885d913cbd",
     "entity": "acme-co",
+    "fingerprint": "6b423920065c",
     "headline": "1 JournalEntry to update",
-    "id": "pv_synthetic",
+    "id": "8c46d635958d64a4914f831b9c0daf1a",
     "items": [
       {
         "after": {
@@ -104,7 +121,7 @@
           "before_date": "2026-09-14",
           "before_lines": [
             {
-              "account": "6120 Shipping Expense",
+              "account": "6120 Shipping Expense (id 62)",
               "account_id": "62",
               "amount": 100.0,
               "class": "East",
@@ -114,7 +131,7 @@
               "posting_type": "Debit"
             },
             {
-              "account": "1200 Accounts Receivable",
+              "account": "1200 Accounts Receivable (id 12)",
               "account_id": "12",
               "amount": 100.0,
               "class": null,
@@ -133,7 +150,7 @@
           "doc_number": "J-1042",
           "lines": [
             {
-              "account": "6120 Shipping Expense",
+              "account": "6120 Shipping Expense (id 62)",
               "account_id": "62",
               "amount": 100.0,
               "class": "East",
@@ -143,7 +160,7 @@
               "posting_type": "Debit"
             },
             {
-              "account": "1200 Accounts Receivable",
+              "account": "1200 Accounts Receivable (id 12)",
               "account_id": "12",
               "amount": 100.0,
               "class": null,
@@ -168,7 +185,10 @@
           }
         },
         "evidence": "Add the reclass note to the entry's memo",
+        "fingerprint": "6b423920065c",
         "id": 1,
+        "item_id": 1,
+        "operation": "update",
         "status": "proposed",
         "sync_token": "4",
         "txn_id": "145",
@@ -176,10 +196,10 @@
       }
     ],
     "period": "2026-09-14",
-    "schema": "qbo-change-set/1",
+    "schema": "qbo-change-set/2",
     "status": "proposed",
     "summary": "Add the reclass note to the entry's memo"
   },
-  "schema": "qbo-change-set/1",
-  "text": "QUICKBOOKS CHANGE SET  [qbo-change-set/1]\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nChange:  UPDATE JournalEntry Id 145 (J-1042)\nDate:    2026-09-14 (books closed through 2026-08-31; this is after it)\nReason:  Add the reclass note to the entry's memo\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nPrivateNote          (none)                   -> Freight Oct, reclassified\u2026\n   was: (none)\n   now: Freight Oct, reclassified 2026-11-27 per RJ\n----------------------------------------------------------------------------\nTHE ENTRY AFTER THIS CHANGE\n #  Account                                   Debit       Credit\n 1  6120 Shipping Expense                    100.00\n     class East | memo Freight Oct\n 2  1200 Accounts Receivable                              100.00\n     name Beacon Lease | memo Freight Oct\n                                  Total       100.00       100.00\nDebits and credits are equal: balanced.\n----------------------------------------------------------------------------\nNothing is sent to QuickBooks until you approve. Fingerprint abff3a5a1193."
+  "operation": "preview",
+  "preview_id": "8c46d635958d64a4914f831b9c0daf1a"
 }

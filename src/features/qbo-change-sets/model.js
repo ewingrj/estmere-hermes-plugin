@@ -1,11 +1,13 @@
 // The QuickBooks change-set view model for the estmere-qbo-card Desktop plugin (ADR-0067).
 //
-// Input: `{schema: 'qbo-change-set/1', text, ledger}`: the gateway's change-set text and the same change as the Ledger app's
-// change-set payload (`ledger_change_set`), both from ONE `estmere_qbo_api_preview` result. Output: a bounded view model the
+// Input: `{schema: 'qbo-change-set/2', text, ledger, fingerprint}`: the gateway's change-set text and the same set as the Ledger app's
+// change-set payload (`ledger_change_set`: 1 to 25 items), both from ONE `estmere_qbo_api_preview` result (SCHEMA-batch.md in estmere-ops-platform). Output: a bounded view model the
 // plugin draws. Pure: nothing fetched; every string made safe to show (hidden and bidirectional characters become escapes);
 // the plugin draws it with createElement, never innerHTML, so nothing here can inject markup.
-export const CHANGE_SET_SCHEMA = 'qbo-change-set/1';
-const MAX_TEXT = 12_000;
+export const CHANGE_SET_SCHEMA = 'qbo-change-set/2';
+export const MAX_ITEMS = 25;
+const MAX_TEXT = 32_000; // the gateway refuses a card over 30000 characters, so nothing it makes is cut here
+const MAX_TEXT_LINES = 400;
 const MAX_LINES = 200;
 const MAX_FIELDS = 120;
 const MAX_STRING = 1_000;
@@ -41,12 +43,12 @@ export function safeBlock(value) {
         .replace(/\r\n?/g, '\n')
         .replace(/\t/g, '    ')
         .split('\n')
-        .slice(0, 400)
+        .slice(0, MAX_TEXT_LINES)
         .map(line => line.replace(HIDDEN, escapeChar).replace(LOOKALIKE_SPACE, escapeChar).replace(/\s+$/, ''))
         .join('\n');
 }
 // -- the gateway text: header rows and warnings -------------------------------------------------------------------
-const HEAD_LABEL = /^(Client|Company|Change|Date|Books|Reason|Fingerprint): *(.*)$/;
+const HEAD_LABEL = /^(Client|Company|Change|Date|Books|Reason|Set): *(.*)$/;
 function readHead(text) {
     const head = [];
     const warnings = [];
@@ -204,21 +206,17 @@ function operationOf(item, display, head) {
     }
     return 'update';
 }
-/** The bounded, safe view model of an approval's `change_set` field, or null when it is not one this card draws. */
-export function parseChangeSetCard(raw) {
-    if (!isObj(raw) || raw.schema !== CHANGE_SET_SCHEMA || !isObj(raw.ledger)) {
-        return null;
-    }
-    const items = Array.isArray(raw.ledger.items) ? raw.ledger.items : [];
-    const item = items.length === 1 && isObj(items[0]) ? items[0] : null;
-    if (!item) {
-        return null;
-    }
+const FIRST_LINE_FP = /fingerprint ([0-9a-f]{12})\s*$/;
+const ITEM_LINE = /^ITEM (\d+) of (\d+) {2,}fingerprint ([0-9a-f]{12})\s*$/;
+const HEAVY_RULE = /^={20,}$/;
+/** One change of the set: `item` is its ledger item, `text` its part of the card text, `position` its number on the card. */
+function parseItem(item, text, position, setHead) {
     const display = isObj(item.display) ? item.display : {};
     const beforeSide = isObj(item.before) ? item.before : {};
     const afterSide = isObj(item.after) ? item.after : {};
-    const text = safeBlock(raw.text);
-    const { head, warnings } = readHead(text);
+    const read = readHead(text);
+    const head = [...setHead, ...read.head];
+    const warnings = read.warnings;
     const operation = operationOf(item, display, head);
     const afterBody = (isObj(afterSide.journal) ? afterSide.journal : isObj(afterSide.txn) ? afterSide.txn : {});
     const beforeBody = (isObj(beforeSide.journal) ? beforeSide.journal : isObj(beforeSide.txn) ? beforeSide.txn : null);
@@ -266,7 +264,7 @@ export function parseChangeSetCard(raw) {
         entity,
         txnId: safeText(item.txn_id ?? display.txn_id).replace(/^new:.*/, ''),
         docNumber: safeText(display.doc_number),
-        headline: safeText(raw.ledger.headline) || `1 ${entity}`,
+        headline: `1 ${entity}`,
         head: head.filter(([label]) => label !== 'Reason'),
         warnings,
         alert,
@@ -282,7 +280,72 @@ export function parseChangeSetCard(raw) {
         why: why || safeText(head.find(([label]) => label === 'Reason')?.[1]),
         syncToken: safeText(display.details?.sync_token ?? item.sync_token),
         text,
+        fingerprint: '',
+        position,
         balance: hasSides ? { debit: sum('debit'), credit: sum('credit') } : null
+    };
+}
+/** The bounded, safe view model of a preview, or null when it is not a `qbo-change-set/2` this card draws. `raw` is `{schema, text, ledger, fingerprint}`. */
+export function parseChangeSetCard(raw) {
+    if (!isObj(raw) || raw.schema !== CHANGE_SET_SCHEMA || !isObj(raw.ledger) || typeof raw.text !== 'string' || raw.text.length > MAX_TEXT) {
+        return null;
+    }
+    const ledgerItems = Array.isArray(raw.ledger.items) ? raw.ledger.items : [];
+    if (ledgerItems.length < 1 || ledgerItems.length > MAX_ITEMS || !ledgerItems.every(isObj)) {
+        return null;
+    }
+    const text = safeBlock(raw.text);
+    const lines = text.split('\n');
+    const count = ledgerItems.length;
+    const problems = [];
+    const first = FIRST_LINE_FP.exec(lines[0] ?? '');
+    const fingerprint = first ? first[1] : '';
+    if (!fingerprint) {
+        problems.push('the first line of the change set has no fingerprint');
+    }
+    if (fingerprint && typeof raw.ledger.fingerprint === 'string' && raw.ledger.fingerprint !== fingerprint) {
+        problems.push('the drawing model and the text carry different fingerprints');
+    }
+    if (fingerprint && typeof raw.fingerprint === 'string' && raw.fingerprint !== fingerprint) {
+        problems.push('the preview result and the text carry different fingerprints');
+    }
+    // Header and one part per item (a set of two or more is cut at the heavy rules; a single change is the whole text).
+    let setHead = [];
+    const parts = [];
+    if (count === 1) {
+        parts.push(text);
+    }
+    else {
+        const cuts = lines.reduce((at, line, i) => (HEAVY_RULE.test(line.trim()) ? [...at, i] : at), []);
+        if (cuts.length !== count + 1) {
+            return null;
+        }
+        setHead = readHead(lines.slice(0, cuts[0]).join('\n')).head;
+        for (let i = 0; i < count; i++) {
+            parts.push(lines.slice(cuts[i] + 1, cuts[i + 1]).join('\n'));
+        }
+    }
+    const items = ledgerItems.map((item, index) => {
+        const card = parseItem(item, parts[index], index + 1, setHead);
+        const mark = count === 1 ? null : ITEM_LINE.exec(parts[index].split('\n')[0] ?? '');
+        card.fingerprint = count === 1 ? fingerprint : mark ? mark[3] : '';
+        if (count > 1 && (!mark || Number(mark[1]) !== index + 1 || Number(mark[2]) !== count)) {
+            problems.push(`item ${index + 1} is not where the text says it is`);
+        }
+        if (card.fingerprint && typeof item.fingerprint === 'string' && item.fingerprint !== card.fingerprint) {
+            problems.push(`item ${index + 1}: the drawing model and the text carry different fingerprints`);
+        }
+        return card;
+    });
+    return {
+        count,
+        destructive: items.filter(card => card.operation === 'delete' || card.operation === 'void').length,
+        fingerprint,
+        head: count === 1 ? items[0].head : setHead,
+        headline: safeText(raw.ledger.headline) || (count === 1 ? `1 ${items[0].entity}` : `${count} changes`),
+        items,
+        problems,
+        text
     };
 }
 // -- where the data comes from: the gateway's own preview result ------------------------------------------------------
@@ -326,8 +389,8 @@ export function previewFromEvent(event) {
     for (const obj of candidates(payload.result)) {
         const text = obj.change_set;
         const ledger = obj.ledger_change_set;
-        if (isPreviewId(obj.preview_id) && typeof text === 'string' && text.length > 0 && text.length <= 20_000 && isObj(ledger)) {
-            const wire = { ledger, schema: CHANGE_SET_SCHEMA, text };
+        if (isPreviewId(obj.preview_id) && typeof text === 'string' && text.length > 0 && text.length <= MAX_TEXT && isObj(ledger) && ledger.schema === CHANGE_SET_SCHEMA) {
+            const wire = { fingerprint: typeof obj.fingerprint === 'string' ? obj.fingerprint : '', ledger, schema: CHANGE_SET_SCHEMA, text };
             if (parseChangeSetCard(wire)) {
                 return { previewId: obj.preview_id, wire };
             }
@@ -335,15 +398,10 @@ export function previewFromEvent(event) {
     }
     return null;
 }
-/** The fingerprint of a change set: the gateway's `Fingerprint:` header row (batch/1) or, in the older layout, the closing line
- *  ("... until you approve. Fingerprint f10eca0cc181."). The approval card shows the same text, so it shows the same fingerprint. */
+/** The set fingerprint in the first line of a change-set text (`... fingerprint <12 hex>`): the same 12 characters the native approval card shows first. */
 export function fingerprintOf(text) {
-    const header = /^Fingerprint: *([0-9a-f]{8,64})\.?\s*$/m.exec(text);
-    if (header) {
-        return header[1];
-    }
-    const last = /Fingerprint ([0-9a-f]{8,64})\.?\s*$/m.exec(text);
-    return last ? last[1] : '';
+    const match = FIRST_LINE_FP.exec(String(text).split('\n', 1)[0] ?? '');
+    return match ? match[1] : '';
 }
 const squash = (value) => value.replace(/\s+/g, '').toLowerCase();
 /** Does the drawing say what the exact text says? Every drawn account and amount must be in the text (the gateway wraps long
@@ -373,18 +431,4 @@ export const WRITE_TOOL_LINE = /^Server: estie {4}Tool: estmere_qbo_api_write$/m
 /** True when `command` (a pending approval's text) is the approval for exactly this gateway text. */
 export function isApprovalFor(command, previewText) {
     return typeof command === 'string' && WRITE_TOOL_LINE.test(command) && normText(command).includes(normText(previewText));
-}
-// -- the batch directive ------------------------------------------------------------------------------------------------
-export const MAX_BATCH = 25;
-/** `preview_ids="a,b,c"` (and optional `fingerprints="x,y,z"`) -> `[{id, fingerprint}]`; anything not an id is dropped, never repaired. */
-export function parseBatchAttrs(attrs) {
-    const ids = typeof attrs?.preview_ids === 'string' ? attrs.preview_ids.split(',').map(v => v.trim()) : [];
-    const fps = typeof attrs?.fingerprints === 'string' ? attrs.fingerprints.split(',').map(v => v.trim()) : [];
-    const out = [];
-    for (let i = 0; i < ids.length && out.length < MAX_BATCH; i++) {
-        if (isPreviewId(ids[i]) && !out.some(item => item.id === ids[i])) {
-            out.push({ id: ids[i], fingerprint: /^[0-9a-f]{8,64}$/i.test(fps[i] ?? '') ? fps[i] : '' });
-        }
-    }
-    return out;
 }

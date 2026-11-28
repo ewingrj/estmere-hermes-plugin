@@ -17,6 +17,7 @@ describe('estmere store: ingest', () => {
     assert.equal(store.ingest(previewEvent(id(2), fixture('je-edit'), 'mcp__other__estmere_qbo_api_preview')), false)
     assert.equal(store.ingest(previewEvent(id(3), fixture('je-edit'), 'mcp__estie__estmere_qbo_api_read')), false)
     assert.equal(store.ingest({ payload: { name: TOOL, result: { preview_id: 'x', change_set: 'y', ledger_change_set: {} } }, type: 'tool.complete' }), false)
+    assert.equal(store.ingest(previewEvent(id(4), { ...fixture('je-edit'), ledger_change_set: { ...fixture('je-edit').ledger_change_set, schema: 'qbo-change-set/1' } })), false, 'an older schema is not drawn')
     assert.equal(store.wire(id(2)), undefined)
   })
 
@@ -93,7 +94,7 @@ describe('estmere store: answering the native approval', () => {
 
   it('never answers an approval that is not the QuickBooks write for exactly that text', async () => {
     // A Teams post whose body repeats the whole change set: the card shows the body on ONE line (JSON escapes), under its own tool line.
-    const body = fixture('je-edit').text
+    const body = fixture('je-edit').change_set
     const forged = { command: `Microsoft 365 wants to post something: post a message in a Teams chat.\n  Message: ${JSON.stringify(body)}\nNothing changes unless you approve it.\n\n── Technical details ──\nServer: m365    Tool: send-chat-message\nArguments:\n${JSON.stringify({ body })}`, request_id: 'req-teams' }
     const lookalike = { command: nativeCommand('je-edit').replace('Tool: estmere_qbo_api_write', 'Tool: send-chat-message'), request_id: 'req-other-tool' }
     const otherText = { command: filtered(nativeCommand('memo-only')), request_id: 'req-other-change' }

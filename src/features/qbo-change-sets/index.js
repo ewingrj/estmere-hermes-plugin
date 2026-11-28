@@ -1,4 +1,4 @@
-// Feature: QuickBooks change sets (ADR-0067). The Ledger-style card inline in the chat, a carousel for a batch, Approve / Skip answering the NATIVE approval.
+// Feature: QuickBooks change sets (ADR-0067). The Ledger-style card inline in the chat, a carousel for a set, Approve / Reject answering the NATIVE approval.
 //
 // Areas used (all present on the Desktop members run, v0.23.4): `ctx.onEvent('tool.complete')` and `TRANSCRIPT_DIRECTIVE_AREA`, plus `host.request`
 // for the two existing approval RPCs. Nothing here reaches the server except `approval.pending` and `approval.respond`.
@@ -33,8 +33,7 @@ function registerQboChangeSets({ ctx, sdk }) {
   const views = directiveView(store)
 
   ctx.registerMany([
-    { area: sdk.TRANSCRIPT_DIRECTIVE_AREA, data: { name: 'estmere-changeset', render: props => views.single({ attrs: props.attrs }) }, id: 'changeset' },
-    { area: sdk.TRANSCRIPT_DIRECTIVE_AREA, data: { name: 'estmere-changeset-batch', render: props => views.batch({ attrs: props.attrs }) }, id: 'changeset-batch' }
+    { area: sdk.TRANSCRIPT_DIRECTIVE_AREA, data: { name: 'estmere-changeset', render: props => views.single({ attrs: props.attrs }) }, id: 'changeset' }
   ])
 }
 
