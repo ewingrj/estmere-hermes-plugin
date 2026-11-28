@@ -431,6 +431,7 @@ function createStore({ request, sessionId, gatewayOpen = () => true, setTimer = 
   let timer = null
   let sweeping = null
   let budgetEnds = 0
+  let disposed = false
 
   const bump = () => {
     version += 1
@@ -438,7 +439,7 @@ function createStore({ request, sessionId, gatewayOpen = () => true, setTimer = 
   }
 
   const queued = () => [...decisions.values()].some(d => d.status === 'queued')
-  const wantsPolling = () => (refs > 0 || queued()) && mode !== 'native' && gatewayOpen()
+  const wantsPolling = () => !disposed && (refs > 0 || queued()) && mode !== 'native' && gatewayOpen()
 
   function ensureTimer() {
     if (wantsPolling() && !timer) {
@@ -493,7 +494,7 @@ function createStore({ request, sessionId, gatewayOpen = () => true, setTimer = 
     sweeping = (async () => {
       const sid = sessionId()
 
-      if (!request || !sid || !gatewayOpen()) {
+      if (disposed || !request || !sid || !gatewayOpen()) {
         return
       }
 
@@ -660,6 +661,14 @@ function createStore({ request, sessionId, gatewayOpen = () => true, setTimer = 
           }
         }
       }
+    },
+
+    /** The plugin was unloaded or reloaded: this store never asks or answers again. */
+    dispose() {
+      disposed = true
+      stopTimer()
+      listeners.clear()
+      decisions.clear()
     },
 
     sweep,
@@ -1192,6 +1201,9 @@ function registerQboChangeSets({ ctx, sdk }) {
     request: typeof host?.request === 'function' ? (method, params) => host.request(method, params) : null,
     sessionId: () => host?.state?.focusedSessionId?.get?.() ?? host?.state?.activeSessionId?.get?.() ?? null
   })
+
+  // A hot reload or an unload must stop this store: an old one still holding a decision would answer an approval after the new one took over.
+  ctx.onDispose(() => store.dispose())
 
   ctx.onEvent('tool.complete', event => {
     store.ingest(event)

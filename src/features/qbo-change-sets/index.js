@@ -23,6 +23,9 @@ function registerQboChangeSets({ ctx, sdk }) {
     sessionId: () => host?.state?.focusedSessionId?.get?.() ?? host?.state?.activeSessionId?.get?.() ?? null
   })
 
+  // A hot reload or an unload must stop this store: an old one still holding a decision would answer an approval after the new one took over.
+  ctx.onDispose(() => store.dispose())
+
   ctx.onEvent('tool.complete', event => {
     store.ingest(event)
   })

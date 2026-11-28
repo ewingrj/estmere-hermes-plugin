@@ -200,6 +200,21 @@ describe('estmere store: answering the native approval', () => {
     assert.equal(gw.calls.length, 0)
   })
 
+  it('a disposed store (plugin unloaded or hot-reloaded) never asks or answers again, even with a decision waiting', async () => {
+    const gw = fakeGateway()
+    const store = mk(gw)
+
+    store.ingest(previewEvent(id(1), fixture('je-edit')))
+    store.decide(id(1), 'once')
+    store.dispose()
+    gw.state.pending.push(row('je-edit', 'req-1'))
+    await store.sweep()
+    assert.equal(gw.calls.filter(c => c.method === 'approval.respond').length, 0)
+    assert.equal(store.decide(id(1), 'once'), true, 'recording is harmless; sending is not possible')
+    await store.sweep()
+    assert.equal(gw.calls.filter(c => c.method === 'approval.respond').length, 0)
+  })
+
   it('polls only while a card is on screen or a decision waits, and stops after', async () => {
     const timers = []
     const gw = fakeGateway()

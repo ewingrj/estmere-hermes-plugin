@@ -35,6 +35,7 @@ export function createStore({ request, sessionId, gatewayOpen = () => true, setT
   let timer = null
   let sweeping = null
   let budgetEnds = 0
+  let disposed = false
 
   const bump = () => {
     version += 1
@@ -42,7 +43,7 @@ export function createStore({ request, sessionId, gatewayOpen = () => true, setT
   }
 
   const queued = () => [...decisions.values()].some(d => d.status === 'queued')
-  const wantsPolling = () => (refs > 0 || queued()) && mode !== 'native' && gatewayOpen()
+  const wantsPolling = () => !disposed && (refs > 0 || queued()) && mode !== 'native' && gatewayOpen()
 
   function ensureTimer() {
     if (wantsPolling() && !timer) {
@@ -97,7 +98,7 @@ export function createStore({ request, sessionId, gatewayOpen = () => true, setT
     sweeping = (async () => {
       const sid = sessionId()
 
-      if (!request || !sid || !gatewayOpen()) {
+      if (disposed || !request || !sid || !gatewayOpen()) {
         return
       }
 
@@ -264,6 +265,14 @@ export function createStore({ request, sessionId, gatewayOpen = () => true, setT
           }
         }
       }
+    },
+
+    /** The plugin was unloaded or reloaded: this store never asks or answers again. */
+    dispose() {
+      disposed = true
+      stopTimer()
+      listeners.clear()
+      decisions.clear()
     },
 
     sweep,
