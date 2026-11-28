@@ -1,0 +1,4 @@
+# The release verification key: ONE line, 32 raw bytes of an ed25519 public key, base64.
+# UNSET until RJ runs `node release/keygen.mjs` on his own machine and pastes the printed public key here (see docs/SIGNING.md).
+# The private key is never on a server and never in this repository.
+UNSET
