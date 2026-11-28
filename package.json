@@ -1,0 +1,15 @@
+{
+  "name": "estmere-hermes-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Estmere plugin for Hermes Desktop: one plugin, features added over time. First feature: QuickBooks change-set cards.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/unit/*.test.mjs",
+    "keygen": "node release/keygen.mjs",
+    "release": "node release/sign.mjs",
+    "verify": "node release/verify.mjs"
+  },
+  "license": "UNLICENSED"
+}

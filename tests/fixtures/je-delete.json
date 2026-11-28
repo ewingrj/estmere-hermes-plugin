@@ -1,0 +1,185 @@
+{
+  "ledger": {
+    "digest": "608ee26991424435dc5444b05af1619743536afed1c7188cf29ad6e0cbd5fa7f",
+    "entity": "acme-co",
+    "headline": "1 JournalEntry to delete",
+    "id": "pv_synthetic",
+    "items": [
+      {
+        "after": {
+          "journal": {
+            "DocNumber": "J-1050",
+            "Id": "151",
+            "Line": [
+              {
+                "Amount": 500.0,
+                "Description": "Dup freight",
+                "DetailType": "JournalEntryLineDetail",
+                "Id": "0",
+                "JournalEntryLineDetail": {
+                  "AccountRef": {
+                    "value": "62"
+                  },
+                  "ClassRef": {
+                    "value": "2"
+                  },
+                  "PostingType": "Debit"
+                }
+              },
+              {
+                "Amount": 500.0,
+                "Description": "Dup freight",
+                "DetailType": "JournalEntryLineDetail",
+                "Id": "1",
+                "JournalEntryLineDetail": {
+                  "AccountRef": {
+                    "value": "12"
+                  },
+                  "Entity": {
+                    "EntityRef": {
+                      "type": "Customer",
+                      "value": "7"
+                    },
+                    "Type": "Customer"
+                  },
+                  "PostingType": "Credit"
+                }
+              }
+            ],
+            "PrivateNote": "Duplicate of J-1049",
+            "SyncToken": "0",
+            "TxnDate": "2026-09-28"
+          },
+          "op": "delete_je"
+        },
+        "before": {
+          "journal": {
+            "DocNumber": "J-1050",
+            "Id": "151",
+            "Line": [
+              {
+                "Amount": 500.0,
+                "Description": "Dup freight",
+                "DetailType": "JournalEntryLineDetail",
+                "Id": "0",
+                "JournalEntryLineDetail": {
+                  "AccountRef": {
+                    "value": "62"
+                  },
+                  "ClassRef": {
+                    "value": "2"
+                  },
+                  "PostingType": "Debit"
+                }
+              },
+              {
+                "Amount": 500.0,
+                "Description": "Dup freight",
+                "DetailType": "JournalEntryLineDetail",
+                "Id": "1",
+                "JournalEntryLineDetail": {
+                  "AccountRef": {
+                    "value": "12"
+                  },
+                  "Entity": {
+                    "EntityRef": {
+                      "type": "Customer",
+                      "value": "7"
+                    },
+                    "Type": "Customer"
+                  },
+                  "PostingType": "Credit"
+                }
+              }
+            ],
+            "PrivateNote": "Duplicate of J-1049",
+            "SyncToken": "0",
+            "TxnDate": "2026-09-28"
+          },
+          "op": "delete_je"
+        },
+        "display": {
+          "amount": 500.0,
+          "balanced": true,
+          "before_date": "2026-09-28",
+          "before_lines": [
+            {
+              "account": "6120 Shipping Expense",
+              "account_id": "62",
+              "amount": 500.0,
+              "class": "East",
+              "description": "Dup freight",
+              "entity": null,
+              "line_id": "0",
+              "posting_type": "Debit"
+            },
+            {
+              "account": "1200 Accounts Receivable",
+              "account_id": "12",
+              "amount": 500.0,
+              "class": null,
+              "description": "Dup freight",
+              "entity": "Beacon Lease",
+              "line_id": "1",
+              "posting_type": "Credit"
+            }
+          ],
+          "date": "2026-09-28",
+          "details": {
+            "sync_token": "0",
+            "txn_id": "151",
+            "txn_type": "JournalEntry"
+          },
+          "doc_number": "J-1050",
+          "lines": [
+            {
+              "account": "6120 Shipping Expense",
+              "account_id": "62",
+              "amount": 500.0,
+              "class": "East",
+              "description": "Dup freight",
+              "entity": null,
+              "line_id": "0",
+              "posting_type": "Debit"
+            },
+            {
+              "account": "1200 Accounts Receivable",
+              "account_id": "12",
+              "amount": 500.0,
+              "class": null,
+              "description": "Dup freight",
+              "entity": "Beacon Lease",
+              "line_id": "1",
+              "posting_type": "Credit"
+            }
+          ],
+          "memo": "Duplicate of J-1049",
+          "op": "delete_je",
+          "operation": "delete_je",
+          "txn": {
+            "doc_number": "J-1050",
+            "id": "151",
+            "lines": 2,
+            "type": "JournalEntry"
+          },
+          "txn_id": "151",
+          "why": {
+            "text": "Duplicate of J-1049; remove the second copy"
+          }
+        },
+        "evidence": "Duplicate of J-1049; remove the second copy",
+        "id": 1,
+        "status": "proposed",
+        "sync_token": "0",
+        "txn_id": "151",
+        "txn_type": "JournalEntry"
+      }
+    ],
+    "period": "2026-09-28",
+    "schema": "qbo-change-set/1",
+    "status": "proposed",
+    "summary": "Duplicate of J-1049; remove the second copy"
+  },
+  "schema": "qbo-change-set/1",
+  "text": "QUICKBOOKS CHANGE SET  [qbo-change-set/1]\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nChange:  DELETE JournalEntry Id 151 (J-1050)\nDate:    2026-09-28 (books closed through 2026-08-31; this is after it)\nReason:  Duplicate of J-1049; remove the second copy\n----------------------------------------------------------------------------\nTHE ENTRY TO BE DELETED\n #  Account                                   Debit       Credit\n 1  6120 Shipping Expense                    500.00\n     class East | memo Dup freight\n 2  1200 Accounts Receivable                              500.00\n     name Beacon Lease | memo Dup freight\n                                  Total       500.00       500.00\nDebits and credits are equal: balanced.\n----------------------------------------------------------------------------\nNothing is sent to QuickBooks until you approve. Fingerprint a5aa6dabe9f9."
+}

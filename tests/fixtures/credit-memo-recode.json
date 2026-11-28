@@ -1,0 +1,200 @@
+{
+  "ledger": {
+    "digest": "3b6614d27c28042be4a70b124404a308fd2dfb5f257abb313827c00b84ea9ce5",
+    "entity": "acme-co",
+    "headline": "1 CreditMemo to update",
+    "id": "pv_synthetic",
+    "items": [
+      {
+        "after": {
+          "op": "update_txn",
+          "txn": {
+            "CustomerRef": {
+              "value": "7"
+            },
+            "DocNumber": "CM-210",
+            "Id": "88",
+            "Line": [
+              {
+                "Amount": 250.0,
+                "Description": "Unit install credit",
+                "DetailType": "SalesItemLineDetail",
+                "Id": "1",
+                "SalesItemLineDetail": {
+                  "ClassRef": {
+                    "value": "2"
+                  },
+                  "ItemRef": {
+                    "value": "32"
+                  },
+                  "Qty": 1,
+                  "TaxCodeRef": {
+                    "value": "NON"
+                  },
+                  "UnitPrice": 250.0
+                }
+              },
+              {
+                "Amount": 75.0,
+                "Description": "Trip charge credit",
+                "DetailType": "SalesItemLineDetail",
+                "Id": "2",
+                "SalesItemLineDetail": {
+                  "ClassRef": {
+                    "value": "1"
+                  },
+                  "ItemRef": {
+                    "value": "31"
+                  },
+                  "Qty": 3,
+                  "TaxCodeRef": {
+                    "value": "NON"
+                  },
+                  "UnitPrice": 25.0
+                }
+              }
+            ],
+            "PrivateNote": "",
+            "SyncToken": "1",
+            "TxnDate": "2026-09-20",
+            "sparse": true
+          }
+        },
+        "before": {
+          "op": "update_txn",
+          "txn": {
+            "CustomerRef": {
+              "value": "7"
+            },
+            "DocNumber": "CM-210",
+            "Id": "88",
+            "Line": [
+              {
+                "Amount": 250.0,
+                "Description": "Unit install credit",
+                "DetailType": "SalesItemLineDetail",
+                "Id": "1",
+                "SalesItemLineDetail": {
+                  "ClassRef": {
+                    "value": "1"
+                  },
+                  "ItemRef": {
+                    "value": "31"
+                  },
+                  "Qty": 1,
+                  "TaxCodeRef": {
+                    "value": "NON"
+                  },
+                  "UnitPrice": 250.0
+                }
+              },
+              {
+                "Amount": 75.0,
+                "Description": "Trip charge credit",
+                "DetailType": "SalesItemLineDetail",
+                "Id": "2",
+                "SalesItemLineDetail": {
+                  "ClassRef": {
+                    "value": "1"
+                  },
+                  "ItemRef": {
+                    "value": "31"
+                  },
+                  "Qty": 3,
+                  "TaxCodeRef": {
+                    "value": "NON"
+                  },
+                  "UnitPrice": 25.0
+                }
+              }
+            ],
+            "PrivateNote": "",
+            "SyncToken": "1",
+            "TxnDate": "2026-09-20"
+          }
+        },
+        "display": {
+          "amount": 325.0,
+          "balanced": null,
+          "before_date": "2026-09-20",
+          "before_lines": [
+            {
+              "account": "Services:Install",
+              "account_id": "31",
+              "amount": 250.0,
+              "class": "West",
+              "description": "Unit install credit",
+              "entity": null,
+              "line_id": "1",
+              "posting_type": null
+            },
+            {
+              "account": "Services:Install",
+              "account_id": "31",
+              "amount": 75.0,
+              "class": "West",
+              "description": "Trip charge credit",
+              "entity": null,
+              "line_id": "2",
+              "posting_type": null
+            }
+          ],
+          "date": "2026-09-20",
+          "details": {
+            "sync_token": "1",
+            "txn_id": "88",
+            "txn_type": "CreditMemo"
+          },
+          "doc_number": "CM-210",
+          "lines": [
+            {
+              "account": "Services:Repair",
+              "account_id": "32",
+              "amount": 250.0,
+              "class": "East",
+              "description": "Unit install credit",
+              "entity": null,
+              "line_id": "1",
+              "posting_type": null
+            },
+            {
+              "account": "Services:Install",
+              "account_id": "31",
+              "amount": 75.0,
+              "class": "West",
+              "description": "Trip charge credit",
+              "entity": null,
+              "line_id": "2",
+              "posting_type": null
+            }
+          ],
+          "memo": null,
+          "op": "update_txn",
+          "operation": "update_txn",
+          "txn": {
+            "doc_number": "CM-210",
+            "id": "88",
+            "lines": 2,
+            "type": "CreditMemo"
+          },
+          "txn_id": "88",
+          "why": {
+            "text": "Recode the posted credit memo from Install to Repair, East"
+          }
+        },
+        "evidence": "Recode the posted credit memo from Install to Repair, East",
+        "id": 1,
+        "status": "proposed",
+        "sync_token": "1",
+        "txn_id": "88",
+        "txn_type": "CreditMemo"
+      }
+    ],
+    "period": "2026-09-20",
+    "schema": "qbo-change-set/1",
+    "status": "proposed",
+    "summary": "Recode the posted credit memo from Install to Repair, East"
+  },
+  "schema": "qbo-change-set/1",
+  "text": "QUICKBOOKS CHANGE SET  [qbo-change-set/1]\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nChange:  UPDATE CreditMemo Id 88 (CM-210)\nDate:    2026-09-20 (books closed through 2026-08-31; this is after it)\nReason:  Recode the posted credit memo from Install to Repair, East\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nLine 1 account/item  Services:Install         -> Services:Repair\nLine 1 class         West                     -> East\n----------------------------------------------------------------------------\nTHE ENTRY AFTER THIS CHANGE\n #  Account                                  Amount\n 1* Services:Repair                          250.00\n     class East | memo Unit install credit\n 2  Services:Install                          75.00\n     class West | memo Trip charge credit\n                                  Total       325.00\n* = a line this update changes\nLINES AS THEY ARE NOW (the ones this update changes or removes)\n #  Account                                  Amount\n 1  Services:Install                         250.00\n     class West | memo Unit install credit\n----------------------------------------------------------------------------\nNothing is sent to QuickBooks until you approve. Fingerprint 4b56de62c679."
+}

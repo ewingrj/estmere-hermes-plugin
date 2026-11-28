@@ -1,0 +1,154 @@
+{
+  "ledger": {
+    "digest": "e3979a1c2683fd55b193a437a3b73bb27695be92f0df03cb2d46348cb0db1343",
+    "entity": "acme-co",
+    "headline": "1 JournalEntry to create",
+    "id": "pv_synthetic",
+    "items": [
+      {
+        "after": {
+          "journal": {
+            "Line": [
+              {
+                "Amount": 190.0,
+                "Description": "Sep premium",
+                "DetailType": "JournalEntryLineDetail",
+                "JournalEntryLineDetail": {
+                  "AccountRef": {
+                    "value": "62"
+                  },
+                  "ClassRef": {
+                    "value": "2"
+                  },
+                  "Entity": {
+                    "EntityRef": {
+                      "type": "Vendor",
+                      "value": "9"
+                    },
+                    "Type": "Vendor"
+                  },
+                  "PostingType": "Debit"
+                }
+              },
+              {
+                "Amount": 40.0,
+                "Description": "Sep fee",
+                "DetailType": "JournalEntryLineDetail",
+                "JournalEntryLineDetail": {
+                  "AccountRef": {
+                    "value": "62"
+                  },
+                  "ClassRef": {
+                    "value": "1"
+                  },
+                  "Entity": {
+                    "EntityRef": {
+                      "type": "Vendor",
+                      "value": "9"
+                    },
+                    "Type": "Vendor"
+                  },
+                  "PostingType": "Debit"
+                }
+              },
+              {
+                "Amount": 230.0,
+                "Description": "Accrued",
+                "DetailType": "JournalEntryLineDetail",
+                "JournalEntryLineDetail": {
+                  "AccountRef": {
+                    "value": "21"
+                  },
+                  "Entity": {
+                    "EntityRef": {
+                      "type": "Vendor",
+                      "value": "9"
+                    },
+                    "Type": "Vendor"
+                  },
+                  "PostingType": "Credit"
+                }
+              }
+            ],
+            "PrivateNote": "Accrue September insurance",
+            "TxnDate": "2026-09-30"
+          },
+          "op": "create_je"
+        },
+        "before": {
+          "op": "create_je"
+        },
+        "display": {
+          "amount": 230.0,
+          "balanced": true,
+          "before_date": null,
+          "before_lines": [],
+          "date": "2026-09-30",
+          "details": {
+            "sync_token": null,
+            "txn_id": null,
+            "txn_type": "JournalEntry"
+          },
+          "doc_number": null,
+          "lines": [
+            {
+              "account": "6120 Shipping Expense",
+              "account_id": "62",
+              "amount": 190.0,
+              "class": "East",
+              "description": "Sep premium",
+              "entity": "Atlas Insurance",
+              "line_id": null,
+              "posting_type": "Debit"
+            },
+            {
+              "account": "6120 Shipping Expense",
+              "account_id": "62",
+              "amount": 40.0,
+              "class": "West",
+              "description": "Sep fee",
+              "entity": "Atlas Insurance",
+              "line_id": null,
+              "posting_type": "Debit"
+            },
+            {
+              "account": "2100 Accounts Payable",
+              "account_id": "21",
+              "amount": 230.0,
+              "class": null,
+              "description": "Accrued",
+              "entity": "Atlas Insurance",
+              "line_id": null,
+              "posting_type": "Credit"
+            }
+          ],
+          "memo": "Accrue September insurance",
+          "op": "create_je",
+          "operation": "create_je",
+          "txn": {
+            "doc_number": null,
+            "id": null,
+            "lines": 3,
+            "type": "JournalEntry"
+          },
+          "txn_id": null,
+          "why": {
+            "text": "Accrue the September insurance premium"
+          }
+        },
+        "evidence": "Accrue the September insurance premium",
+        "id": 1,
+        "status": "proposed",
+        "sync_token": null,
+        "txn_id": "new:pv_synthetic",
+        "txn_type": "JournalEntry"
+      }
+    ],
+    "period": "2026-09-30",
+    "schema": "qbo-change-set/1",
+    "status": "proposed",
+    "summary": "Accrue the September insurance premium"
+  },
+  "schema": "qbo-change-set/1",
+  "text": "QUICKBOOKS CHANGE SET  [qbo-change-set/1]\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nChange:  CREATE JournalEntry\nDate:    2026-09-30 (books closed through 2026-08-31; this is after it)\nReason:  Accrue the September insurance premium\n----------------------------------------------------------------------------\nWHAT THIS SETS\nPrivateNote           Accrue September insurance\nTxnDate               2026-09-30\n----------------------------------------------------------------------------\nTHE ENTRY TO BE POSTED\n #  Account                                   Debit       Credit\n 1  6120 Shipping Expense                    190.00\n     class East | name Atlas Insurance | memo Sep premium\n 2  6120 Shipping Expense                     40.00\n     class West | name Atlas Insurance | memo Sep fee\n 3  2100 Accounts Payable                                 230.00\n     name Atlas Insurance | memo Accrued\n                                  Total       230.00       230.00\nDebits and credits are equal: balanced.\n----------------------------------------------------------------------------\nNothing is sent to QuickBooks until you approve. Fingerprint c89b22350a86."
+}
