@@ -11,7 +11,7 @@ node "$repo/build.mjs"
 desk="$hermes/apps/desktop"
 mkdir -p "$desk/harness" "$desk/tests/fixtures"
 cp "$repo/harness/chat.tsx" "$repo/harness/chat.html" "$desk/harness/"
-cp "$repo/dist/plugin.js" "$desk/harness/plugin.js"
+cp "$repo/plugin.js" "$desk/harness/plugin.js"
 cp -R "$repo/tests/fixtures/." "$desk/tests/fixtures/"
 cd "$desk"
 node_modules/.bin/vite --host 127.0.0.1 --port "$port" --config vite.config.ts >"${TMPDIR:-/tmp}/estmere-vite.log" 2>&1 &

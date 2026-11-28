@@ -1,5 +1,5 @@
 // Runs inside a Hermes Desktop checkout (v0.23.4, the version members run): `sh scripts/test-in-hermes.sh <hermes checkout>` copies this file and the built
-// plugin there and runs vitest. It loads dist/plugin.js through the app's REAL runtime loader (import allowlist, SDK shim, error boundary), draws a directive through the
+// plugin there and runs vitest. It loads plugin.js through the app's REAL runtime loader (import allowlist, SDK shim, error boundary), draws a directive through the
 // app's real transcript-directive leaf, and answers through the app's real `$gateway` store, comparing with what the native card's own `answerApproval` sends.
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
@@ -22,7 +22,7 @@ if (!base) {
   throw new Error('set ESTMERE_PLUGIN_REPO to the estmere-hermes-plugin checkout')
 }
 
-const source = readFileSync(join(base, 'dist/plugin.js'), 'utf8')
+const source = readFileSync(join(base, 'plugin.js'), 'utf8')
 const fixture = (name: string) => JSON.parse(readFileSync(join(base, 'tests/fixtures', `${name}.json`), 'utf8')) as Record<string, unknown> & { change_set: string; fingerprint: string }
 const native = (name: string) => (JSON.parse(readFileSync(join(base, 'tests/fixtures/native', `${name}.native.json`), 'utf8')) as { command: string }).command
 // What the server's approval display filter does to the card text.

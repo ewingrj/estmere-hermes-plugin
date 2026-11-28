@@ -35,7 +35,7 @@ if (existsSync(dir)) throw new Error(`${dir} already exists: a published version
 
 execFileSync(process.execPath, [join(repo, 'build.mjs'), '--version', version], { stdio: 'inherit' })
 
-const pluginBytes = readFileSync(join(repo, 'dist/plugin.js'))
+const pluginBytes = readFileSync(join(repo, 'plugin.js'))
 const privateKey = privateKeyFromPem(readFileSync(keyPath), passphraseEnv ? process.env[passphraseEnv] : undefined)
 const manifestBytes = Buffer.from(`${JSON.stringify(makeManifest({ bytes: pluginBytes, created: new Date().toISOString(), version }), null, 2)}\n`)
 const signature = signBytes(privateKey, manifestBytes)
