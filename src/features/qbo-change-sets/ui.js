@@ -213,7 +213,7 @@ function ItemBody({ card, claimed, c, set }) {
   const [label, tone] = OPERATION[card.operation](card)
   const change = (card.head.find(([k]) => k === 'Change') || [])[1]
   const dateRow = card.head.find(([k]) => k === 'Date' || k === 'Books')
-  const other = card.head.filter(([k]) => !['Client', 'Company', 'Change', 'Date', 'Books', 'Fingerprint'].includes(k))
+  const other = card.head.filter(([k]) => !['Client', 'Company', 'Change', 'Date', 'Books', 'Set'].includes(k))
   const mismatch = claimed && fingerprint && claimed.toLowerCase() !== fingerprint
   // A drawing that does not say what the exact text says is not trusted: no colour, the text open.
   const trusted = agreement.agrees && !mismatch && set.problems.length === 0

@@ -23,16 +23,14 @@ if (!base) {
 }
 
 const source = readFileSync(join(base, 'dist/plugin.js'), 'utf8')
-const fixture = (name: string) => JSON.parse(readFileSync(join(base, 'tests/fixtures', `${name}.json`), 'utf8')) as { ledger: Record<string, unknown>; text: string }
+const fixture = (name: string) => JSON.parse(readFileSync(join(base, 'tests/fixtures', `${name}.json`), 'utf8')) as Record<string, unknown> & { change_set: string; fingerprint: string }
 const native = (name: string) => (JSON.parse(readFileSync(join(base, 'tests/fixtures/native', `${name}.native.json`), 'utf8')) as { command: string }).command
 // What the server's approval display filter does to the card text.
 const filtered = (text: string) => text.replace(/ {20,}/g, run => `⟨+${run.length} whitespace chars⟩`)
 const hex = (n: number) => n.toString(16).padStart(2, '0').repeat(16)
 
 function previewEvent(id: string, name: string) {
-  const fx = fixture(name)
-
-  return { payload: { args: {}, name: 'mcp__estie__estmere_qbo_api_preview', result: { result: JSON.stringify({ change_set: fx.text, ledger_change_set: fx.ledger, operation: 'preview', preview_id: id }) }, tool_id: `c-${id}` }, session_id: 's1', type: 'tool.complete' }
+  return { payload: { args: {}, name: 'mcp__estie__estmere_qbo_api_preview', result: { result: JSON.stringify({ ...fixture(name), preview_id: id }) }, tool_id: `c-${id}` }, session_id: 's1', type: 'tool.complete' }
 }
 
 /** A fake gateway: approval.pending lists `pending`; approval.respond removes the row. */
@@ -85,7 +83,6 @@ afterEach(() => {
 })
 
 const single = (id: string, fp = '') => render(<TranscriptDirectiveLeaf text={`::estmere-changeset{preview_id="${id}"${fp ? ` fingerprint="${fp}"` : ''}}`} />)
-const batch = (ids: string[]) => render(<TranscriptDirectiveLeaf text={`::estmere-changeset-batch{preview_ids="${ids.join(',')}"}`} />)
 
 describe('estmere plugin: one item', () => {
   it('Approve answers the pending native approval with exactly what the native card\'s own fallback sends, then shows Approved', async () => {
@@ -173,88 +170,91 @@ describe('estmere plugin: one item', () => {
   })
 })
 
-describe('estmere plugin: a batch (carousel)', () => {
-  const ids = [hex(11), hex(12), hex(13)]
-  const names = ['je-edit', 'credit-memo-recode', 'je-delete']
+describe('estmere plugin: a set (carousel)', () => {
+  const id = hex(11)
+  const fp = fixture('set-mixed').fingerprint
 
-  beforeEach(() => names.forEach((name, i) => emitGatewayEvent(previewEvent(ids[i], name) as never)))
+  beforeEach(() => emitGatewayEvent(previewEvent(id, 'set-mixed') as never))
 
-  it('flips through the items, with a red DELETE marker, and keeps the Ledger body per item', async () => {
+  it('flips through the items, with red DELETE/VOID markers, and keeps the Ledger body per item', async () => {
     fakeGateway()
-    const { container } = batch(ids)
+    const { container } = single(id, fp)
 
-    expect(container.querySelector('[data-carousel-position]')?.textContent).toBe('1 of 3')
-    expect(container.querySelectorAll('[data-carousel-dot]')).toHaveLength(3)
-    expect(container.querySelectorAll('[data-carousel-dot]')[2].textContent).toBe('DELETE 3')
+    expect(container.querySelector('[data-carousel-position]')?.textContent).toBe('1 of 4')
+    expect(Array.from(container.querySelectorAll('[data-carousel-dot]')).map(d => d.textContent)).toEqual(['1', '2', 'DELETE 3', 'VOID 4'])
+    expect(container.querySelector('[data-change-set-banner="danger"]')).toBeNull()
     click(container, '[data-carousel-next]')
-    expect(container.querySelector('[data-carousel-position]')?.textContent).toBe('2 of 3')
-    expect(container.querySelector('[data-change-set-body]')?.textContent).toMatch(/Edit CreditMemo/)
+    expect(container.querySelector('[data-carousel-position]')?.textContent).toBe('2 of 4')
+    expect(container.querySelector('[data-change-set-body]')?.textContent).toMatch(/CreditMemo/)
     click(container, '[data-carousel-next]')
     expect(container.querySelector('[data-change-set-body]')?.textContent).toMatch(/DELETE JournalEntry/)
-    expect(container.querySelector('[data-action="approve"]')?.textContent).toBe('Approve delete')
+    click(container, '[data-carousel-next]')
+    expect(container.querySelector('[data-change-set-body]')?.textContent).toMatch(/VOID Invoice/)
     expect(container.querySelector('[data-carousel-next]')?.hasAttribute('disabled')).toBe(true)
+    expect(container.querySelector('[data-action="approve"]')?.textContent).toBe('Approve all 4')
+    expect(container.querySelector('[data-action="skip"]')?.textContent).toBe('Reject all 4')
     fireEvent.keyDown(container.querySelector('[data-estmere-carousel]')!, { key: 'ArrowLeft' })
-    expect(container.querySelector('[data-carousel-position]')?.textContent).toBe('2 of 3')
+    expect(container.querySelector('[data-carousel-position]')?.textContent).toBe('3 of 4')
   })
 
-  it('Approve / Skip / Approve per item are answered one by one, in the order Hermes asks', async () => {
-    const gw = fakeGateway()
-    const { container } = batch(ids)
+  it('one native approval covers the set: Approve all asks again because of the delete and void, then answers that one approval once', async () => {
+    const gw = fakeGateway([{ command: filtered(native('set-mixed')), request_id: 'req-set' }])
+    const { container } = single(id, fp)
 
-    await waitFor(() => expect(gw.request).toHaveBeenCalled())
-    click(container, '[data-action="approve"]') // item 1
-    click(container, '[data-carousel-next]')
-    click(container, '[data-action="skip"]') // item 2
-    click(container, '[data-carousel-next]')
-    click(container, '[data-action="approve"]') // item 3, the delete
-    expect(responds(gw.request)).toHaveLength(0)
-
-    for (const [i, name] of names.entries()) {
-      gw.state.pending.push({ command: filtered(native(name)), request_id: `req-${i + 1}` })
-      await waitFor(() => expect(responds(gw.request)).toHaveLength(i + 1), { timeout: 4000 })
-    }
-
-    expect(responds(gw.request).map(p => [p.request_id, p.choice])).toEqual([['req-1', 'once'], ['req-2', 'deny'], ['req-3', 'once']])
-    expect(container.querySelector('[data-carousel-position]')?.parentElement?.textContent).toMatch(/DELETE/)
-  })
-
-  it('Approve all asks for a second click when the batch holds a delete or void, and sends the whole set after it', async () => {
-    const gw = fakeGateway([{ command: filtered(native('je-edit')), request_id: 'req-1' }])
-    const { container } = batch(ids)
-
-    await waitFor(() => expect(container.querySelector('[data-action="approve-all"]')).not.toBeNull())
-    click(container, '[data-action="approve-all"]')
-    expect(container.querySelector('[data-change-set-all]')?.textContent).toMatch(/including 1 delete\/void/)
+    await waitFor(() => expect(container.querySelector('[data-change-set-status="pending"]')).not.toBeNull())
+    click(container, '[data-action="approve"]')
+    expect(container.textContent).toMatch(/including 2 delete\/void/)
     expect(responds(gw.request)).toHaveLength(0)
     click(container, '[data-action="approve-all-confirm"]')
-
-    for (const [i, name] of names.entries()) {
-      if (i > 0) gw.state.pending.push({ command: filtered(native(name)), request_id: `req-${i + 1}` })
-      await waitFor(() => expect(responds(gw.request)).toHaveLength(i + 1), { timeout: 4000 })
-    }
-
-    expect(responds(gw.request).every(p => p.choice === 'once' && p.all === false)).toBe(true)
+    await waitFor(() => expect(container.querySelector('[data-change-set-status="approved"]')).not.toBeNull())
+    expect(responds(gw.request)).toEqual([{ all: false, choice: 'once', request_id: 'req-set', session_id: 's1' }])
   })
 
-  it('Skip the rest declines every undecided item', async () => {
-    const gw = fakeGateway()
-    const { container } = batch(ids)
+  it('Reject all declines the one approval and nothing else', async () => {
+    const gw = fakeGateway([{ command: filtered(native('set-mixed')), request_id: 'req-set' }, { command: filtered(native('je-edit')), request_id: 'req-other' }])
+    const { container } = single(id, fp)
 
-    await waitFor(() => expect(gw.request).toHaveBeenCalled())
-    click(container, '[data-action="skip-rest"]')
-    for (const [i, name] of names.entries()) {
-      gw.state.pending.push({ command: filtered(native(name)), request_id: `req-${i + 1}` })
-      await waitFor(() => expect(responds(gw.request)).toHaveLength(i + 1), { timeout: 4000 })
-    }
-
-    expect(responds(gw.request).every(p => p.choice === 'deny')).toBe(true)
+    await waitFor(() => expect(container.querySelector('[data-change-set-status="pending"]')).not.toBeNull())
+    click(container, '[data-action="skip"]')
+    await waitFor(() => expect(container.querySelector('[data-change-set-status="skipped"]')).not.toBeNull())
+    expect(responds(gw.request)).toEqual([{ all: false, choice: 'deny', request_id: 'req-set', session_id: 's1' }])
   })
 
-  it('a batch that names ids the gateway never returned draws notes, not content', () => {
+  it('a set of creates and edits without a delete needs no second click', async () => {
+    const two = hex(21)
+    const gw = fakeGateway([{ command: filtered(native('set-create-two')), request_id: 'req-two' }])
+
+    emitGatewayEvent(previewEvent(two, 'set-create-two') as never)
+    const { container } = single(two, fixture('set-create-two').fingerprint)
+
+    await waitFor(() => expect(container.querySelector('[data-change-set-status="pending"]')).not.toBeNull())
+    click(container, '[data-action="approve"]')
+    await waitFor(() => expect(responds(gw.request)).toHaveLength(1))
+  })
+
+  it('a different fingerprint in the message turns the card red and uncoloured', () => {
     fakeGateway()
-    const { container } = batch([hex(91), hex(92)])
+    const { container } = single(id, '0123456789ab')
+
+    expect(container.querySelector('[data-change-set-banner="danger"]')?.textContent).toMatch(/names fingerprint 0123456789ab/)
+  })
+
+  it('a set the gateway never returned draws a note, not content', () => {
+    fakeGateway()
+    const { container } = single(hex(91), fp)
 
     expect(container.querySelector('[data-estmere-changeset-note]')).not.toBeNull()
     expect(container.querySelector('[data-change-set-body]')).toBeNull()
+  })
+
+  it('a decision on a set never answers a different pending approval (another change, another set)', async () => {
+    const gw = fakeGateway([{ command: filtered(native('je-edit')), request_id: 'req-edit' }])
+    const { container } = single(id, fp)
+
+    await waitFor(() => expect(gw.request).toHaveBeenCalled())
+    click(container, '[data-action="approve"]')
+    click(container, '[data-action="approve-all-confirm"]')
+    await sleep(300)
+    expect(responds(gw.request)).toHaveLength(0)
   })
 })

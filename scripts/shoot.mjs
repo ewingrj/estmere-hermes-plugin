@@ -14,17 +14,16 @@ const click = selector => ({ click: selector })
 const wait = ms => ({ wait: ms })
 const status = kind => ({ waitFor: `[data-change-set-status="${kind}"]` })
 const SHOTS = [
-  { name: 'batch-01-first-item-waiting', scenario: 'batch', steps: [{ waitFor: '[data-change-set-status="pending"]' }, wait(300)] },
-  { name: 'batch-02-credit-memo-recode', scenario: 'batch', steps: [click('[data-carousel-next]'), wait(300)] },
-  { name: 'batch-03-delete-in-red', scenario: 'batch', steps: [click('[data-carousel-next]'), click('[data-carousel-next]'), wait(300)] },
-  { name: 'batch-04-approve-all-confirms-a-delete', scenario: 'batch', steps: [{ waitFor: '[data-action="approve-all"]' }, click('[data-action="approve-all"]'), wait(300)] },
-  {
-    name: 'batch-05-decisions-in-progress',
-    scenario: 'batch',
-    steps: [{ waitFor: '[data-change-set-status="pending"]' }, click('[data-action="approve"]'), status('approved'), click('[data-carousel-next]'), click('[data-action="skip"]'), wait(2500), click('[data-carousel-next]'), wait(400)]
-  },
+  { name: 'set-01-item-1-of-4-waiting', scenario: 'set', steps: [{ waitFor: '[data-change-set-status="pending"]' }, wait(300)] },
+  { name: 'set-02-credit-memo-recode', scenario: 'set', steps: [click('[data-carousel-next]'), wait(300)] },
+  { name: 'set-03-delete-in-red', scenario: 'set', steps: [click('[data-carousel-next]'), click('[data-carousel-next]'), wait(300)] },
+  { name: 'set-04-void-in-red', scenario: 'set', steps: [click('[data-carousel-next]'), click('[data-carousel-next]'), click('[data-carousel-next]'), wait(300)] },
+  { name: 'set-05-approve-all-confirms-delete-and-void', scenario: 'set', steps: [{ waitFor: '[data-action="approve"]' }, click('[data-action="approve"]'), wait(300)] },
+  { name: 'set-06-approved', scenario: 'set', steps: [{ waitFor: '[data-action="approve"]' }, click('[data-action="approve"]'), click('[data-action="approve-all-confirm"]'), status('approved'), wait(400)] },
+  { name: 'set-07-rejected', scenario: 'set', steps: [{ waitFor: '[data-action="skip"]' }, click('[data-action="skip"]'), status('skipped'), wait(400)] },
   { name: 'single-01-approve-or-reject', scenario: 'single', steps: [{ waitFor: '[data-change-set-status="pending"]' }, wait(300)] },
   { name: 'single-02-approved', scenario: 'single', steps: [{ waitFor: '[data-change-set-status="pending"]' }, click('[data-action="approve"]'), status('approved'), wait(400)] },
+  { name: 'delete-01-single-delete', scenario: 'delete', steps: [{ waitFor: '[data-change-set-status="pending"]' }, wait(300)] },
   { name: 'fallback-approve-on-the-card-below', scenario: 'native', steps: [{ waitFor: '[data-native-hint]' }, wait(300)] }
 ]
 
