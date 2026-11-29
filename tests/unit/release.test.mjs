@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, it } from 'node:test'
@@ -38,6 +38,20 @@ describe('release signing', () => {
     assert.match(must(node('release/verify.mjs', join(tmp, 'rel-a/9.9.9'), '--pub', pub)), /OK: estmere 9.9.9/)
     assert.deepEqual(readFileSync(join(tmp, 'rel-a/9.9.9/plugin.js')), readFileSync(join(tmp, 'rel-b/9.9.9/plugin.js')))
     assert.match(readFileSync(join(tmp, 'rel-a/9.9.9/plugin.js'), 'utf8'), /export const VERSION = "9.9.9"/)
+  })
+
+  it('signing never rewrites the repository\'s own plugin.js, and a failed signing leaves no release folder behind', () => {
+    const before = readFileSync(join(repo, 'plugin.js'))
+
+    must(node('release/sign.mjs', '--key', priv, '--version', '7.7.7', '--out', join(tmp, 'rel-keep'), '--public-key-file', pubFile))
+    assert.deepEqual(readFileSync(join(repo, 'plugin.js')), before)
+
+    const otherPub = must(node('release/keygen.mjs', '--out', join(tmp, 'wrongkey'))).trim().split('\n').pop()
+    const wrong = join(tmp, 'PUBLIC_KEY_WRONG')
+
+    writeFileSync(wrong, `${otherPub}\n`)
+    assert.notEqual(node('release/sign.mjs', '--key', priv, '--version', '7.7.8', '--out', join(tmp, 'rel-keep'), '--public-key-file', wrong).status, 0)
+    assert.equal(existsSync(join(tmp, 'rel-keep/7.7.8')), false)
   })
 
   it('rejects a tampered plugin, a tampered manifest, a wrong key, and a file other than plugin.js', () => {

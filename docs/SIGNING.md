@@ -44,7 +44,7 @@ node release/verify.mjs releases/0.1.0
 Publish (these are the commands the script prints):
 
 ```sh
-git add releases/0.1.0 plugin.js && git commit -m "release 0.1.0" && git push
+git add releases/0.1.0 && git commit -m "release 0.1.0" && git push
 gh release create v0.1.0 releases/0.1.0/plugin.js releases/0.1.0/manifest.json releases/0.1.0/manifest.json.sig --title "estmere plugin 0.1.0" --notes "Signed release 0.1.0."
 ```
 
