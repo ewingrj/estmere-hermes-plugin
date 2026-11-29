@@ -9,18 +9,17 @@ This repository holds only the plugin source, its build, its tests and signed re
 
 | feature | what it does |
 |---|---|
-| `qbo-change-sets` | Draws a QuickBooks change set the way the Ledger app does (green new/changed lines, red lines as they are now, totals and a Balanced badge, the reason, a details toggle, the exact text) **inline in the chat**, right before Hermes's own approval card. A set of 2 to 25 changes is one card you flip through (1 of N); deletes and voids are drawn in red under a DELETE / VOID label. Approve / Reject on the card answers **the same approval** the native card asks, through the Desktop's own connection; the native card stays as the fallback. |
+| `qbo-change-sets` | **One card, and it is the approval.** When Hermes asks for the yes on a QuickBooks change (`estmere_qbo_api_write`), the plugin draws the change set the way the Ledger app does (green new/changed lines, red lines as they are now, totals and a Balanced badge, the reason, the fingerprint) **above the composer of that chat**, with Approve / Reject, and hides the native approval card for the same request. A set of 2 to 25 changes is one card you flip through (1 of N); deletes and voids are drawn in red. Nothing depends on what the assistant writes. |
 
-### How the QuickBooks card stays honest
+### How the QuickBooks card works, and stays honest
 
-* It draws only what the Estie gateway **returned** for `estmere_qbo_api_preview` (read from the live `tool.complete` event, keyed by the gateway's `preview_id`). The agent's message can only *name* a preview
-  (`::estmere-changeset{preview_id="…" fingerprint="…"}`); it cannot supply a drawn character. A fingerprint in the message that differs from the preview's turns the card red.
-* The drawing is checked against the exact text (every account and amount drawn must appear in it) and the fingerprints in the text, the result and the drawing model must agree. If not, the card says so and draws no colour.
-* Approve / Reject use the two RPCs the native card itself uses: `approval.pending` to find the request, `approval.respond {session_id, request_id, choice: "once" | "deny", all: false}` to answer it. No new
-  server route, nothing the agent can call. It answers a pending approval only when (a) the approval is the QuickBooks write (core patch 0002's technical line), (b) its text holds the gateway's exact text for that
-  preview, and (c) the person already decided. It never sends `all: true`, `session` or `always`. If this Desktop cannot list pending approvals, the card shows **Approve on the card below ↓** and answers nothing.
-* A set is **one** native approval: one decision covers all of its changes (`SCHEMA-batch.md` in the Estmere platform repo is the contract). Per-change Skip inside a set is not offered: an approval carries no "which items".
+* **It is keyed to the chat it sits above.** The app tells the `composer.top` contribution which chat that composer belongs to; the card asks Hermes about *that* chat (`approval.pending {session_id}`) and answers *that* chat (`approval.respond {session_id, request_id, choice, all: false}`), never the focused or active chat. With two connections open it asks the active gateway first and, when that gateway does not hold the chat (`session-scoped RPC rejected ... not in memory`), finds the connection that does (`host.profileRoutes` / `host.requestProfile`), remembers it, and answers there and only there. A chat no connection holds gets no card and no buttons, and is asked again only on a back-off (4 s, 15 s, 60 s).
+* **It draws only what the Estie gateway returned** for `estmere_qbo_api_preview`, read from the `tool.complete` event of that chat (or, for a chat opened late, from the server's own replay `session.events.since`), keyed by the gateway's `preview_id`. The assistant's text decides nothing: the `::estmere-changeset{…}` line is a harmless fallback that renders as one line (and turns red if the fingerprint it names is not the gateway's); it never draws a second card.
+* **It takes over only an approval it can vouch for.** The pending approval's text must contain the gateway's exact text for exactly one preview of that chat (the approval is held to that text byte for byte by the gateway, ADR-0067 rule 6), the drawing must agree with that text (every account and amount drawn is in it), and nothing may be too large to draw (rule 10: the card shows every field the request sets). Otherwise the card does not appear and the native card, which shows the whole text, stays on screen with a one-line note.
+* **Hiding the native card** is a `<style>` rule keyed to the request, `[data-slot="tool-approval-card"][data-request-id="<id>"] {display: none}`, plus `display: none` on the stack frame when every card in it is taken over. It only changes `display`: the native card is still in the page, still answers its keys, and comes back the moment the Estmere card releases the request (a failed answer, the plugin unloading, an unmounted composer). If a Desktop update renames those attributes, the native card simply stays visible beside the Estmere card (two cards, both working) until this file is updated. No Desktop change is needed.
+* **Approve / Reject** send exactly what the native card's own fallback sends, once, only after a click on the card, only for a request that is pending now (nothing is queued), never `all: true`, `session` or `always`. A failed answer shows the reason and brings the native card back.
 * Every string from QuickBooks is escaped (hidden and bidirectional characters become visible `\uXXXX` escapes) and drawn with `createElement`, never `innerHTML`.
+* A set is **one** native approval: one decision covers all of its changes (`SCHEMA-batch.md` in the Estmere platform repo is the contract).
 
 ## Install and update
 
@@ -31,13 +30,13 @@ This repository holds only the plugin source, its build, its tests and signed re
 ## Develop
 
 ```sh
-npm test                  # unit tests (Node, no dependencies): model, store, release signing
+npm test                  # unit tests (Node, no dependencies): model, store (incl. two connections), release signing
 node build.mjs            # concatenate src/ into plugin.js (the same sources always give the same bytes)
 (cd updater && go test ./...)
 
 # against a Hermes Desktop checkout at v0.23.4 (the version members run), with node_modules installed:
-sh scripts/test-in-hermes.sh <hermes checkout>                       # the plugin through the app's real runtime loader, real directive leaf, real $gateway store
-CHROME=<headless chrome> sh scripts/shoot.sh <hermes checkout> <out> # screenshots of the real chat: inline card, then the native approval card
+sh scripts/test-in-hermes.sh <hermes checkout>   # the plugin through the app's real runtime loader, real composer.top slot, real native approval stack, two connections
+# the live proof (two real member runtimes, screenshots): see proof/README.md and scripts/shoot-live.sh
 ```
 
 `tests/fixtures/` are `estmere_qbo_api_preview` results made by the gateway's own code from fake data (`make_fixtures.py` lives in the platform repo); `tests/fixtures/native/` is the text Hermes's own approval card shows
