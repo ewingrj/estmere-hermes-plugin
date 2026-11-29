@@ -1,0 +1,13 @@
+{
+  "channel": "stable",
+  "created": "2026-11-29T00:58:47.024Z",
+  "file": "plugin.js",
+  "format": 1,
+  "id": "estmere",
+  "requires": {
+    "hermes_desktop": ">=0.23.4"
+  },
+  "sha256": "d89153eaa6a42bb3337bad7d571df61c7ed180c35fbf990bba22e2fc6bfed37f",
+  "size": 57687,
+  "version": "0.1.0"
+}
