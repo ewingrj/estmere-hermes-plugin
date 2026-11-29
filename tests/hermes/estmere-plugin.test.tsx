@@ -285,6 +285,27 @@ describe('estmere plugin: one card, drawn from the pending approval and the prev
     expect(displayed(nativeCard(container, 'req-other'))).not.toBe('none')
   })
 
+  it('hides the native card of THIS chat only: the same request id in another chat\'s stack is left alone', async () => {
+    const conn = connection('member', { s1: [{ command: filtered(native('je-edit')), request_id: 'req-1' }] })
+
+    wireConnections(conn)
+    $activeSessionId.set('s1')
+    const { container } = renderUi(chat('s1'))
+
+    emitGatewayEvent(previewEvent('s1', 'je-edit') as never)
+    park('s1', 'je-edit', 'req-1')
+    await waitFor(() => expect(displayed(nativeCard(container, 'req-1'))).toBe('none'))
+
+    const other = document.createElement('div')
+
+    other.innerHTML = '<section data-approval-stack="" data-session-id="another-chat"><article data-slot="tool-approval-card" data-request-id="req-1">other</article></section>'
+    document.body.appendChild(other)
+    await sleep(100)
+    expect(displayed(other.querySelector('article'))).not.toBe('none')
+    expect(displayed(other.querySelector('section'))).not.toBe('none')
+    other.remove()
+  })
+
   it('unloading the plugin brings the native card back and leaves no style behind', async () => {
     const conn = connection('member', { s1: [{ command: filtered(native('je-edit')), request_id: 'req-1' }] })
 

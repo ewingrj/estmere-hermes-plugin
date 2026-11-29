@@ -469,17 +469,23 @@ const ACTIVE = Object.freeze({ active: true })
 
 const REQUEST_ID_RE = /^[A-Za-z0-9_-]{1,120}$/
 const isRequestId = value => typeof value === 'string' && REQUEST_ID_RE.test(value)
+const SESSION_ID_RE = /^[A-Za-z0-9_.-]{1,120}$/
+const isSessionId = value => typeof value === 'string' && SESSION_ID_RE.test(value)
+
+/** The same connection: an `ACTIVE` route is the same only while the app's active gateway is still the one that answered. */
+const sameRoute = (a, b) => a === b || Boolean(a && b && a.active && b.active && (a.connectionId ?? null) === (b.connectionId ?? null))
 
 /**
  * @param {object} deps
  * @param {(route: object, method: string, params: object) => Promise<any>} deps.request  one JSON-RPC on a route (`ACTIVE` = `host.request`, else `host.requestProfile`)
+ * @param {() => object} [deps.activeRoute]   the route record of the active gateway right now (its connection id, when the app knows it): an approval is pinned to it
  * @param {() => Promise<object[]>} [deps.routes]   the other routes this Desktop has (`host.profileRoutes`): asked only when the active gateway does not know a chat
  * @param {() => boolean} [deps.gatewayOpen]
  * @param {typeof setInterval} [deps.setTimer]
  * @param {typeof clearInterval} [deps.clearTimer]
  * @param {() => number} [deps.now]
  */
-function createStore({ request, routes = async () => [], gatewayOpen = () => true, setTimer = setInterval, clearTimer = clearInterval, now = Date.now }) {
+function createStore({ request, routes = async () => [], activeRoute = () => ACTIVE, gatewayOpen = () => true, setTimer = setInterval, clearTimer = clearInterval, now = Date.now }) {
   const previews = new Map() // preview_id -> {wire, session: string | null}
   const cards = new Map() // preview_id -> {sessionId, requestId, status, choice, error, settledAt}
   const sessions = new Map() // session id -> {route, misses, retryAt, refs, until, recoverTries, recoverAt}
@@ -559,7 +565,7 @@ function createStore({ request, routes = async () => [], gatewayOpen = () => tru
       try {
         const result = await request(route, 'approval.pending', { session_id: sid })
 
-        s.route = route
+        s.route = route.active ? activeRoute() : route // pinned to the connection that answered, not to whichever gateway is active later
         s.misses = 0
         s.retryAt = 0
 
@@ -575,14 +581,30 @@ function createStore({ request, routes = async () => [], gatewayOpen = () => tru
     return null
   }
 
-  const candidatesFor = (sid, command) =>
-    [...previews].filter(([, p]) => (p.session === null || p.session === sid) && isApprovalFor(command, p.wire.text))
+  const candidatesFor = (sid, command) => [...previews].filter(([, p]) => p.session === sid && isApprovalFor(command, p.wire.text))
 
   /** One pass for one chat: read its pending approvals, tie each to exactly one preview, note the ones answered elsewhere. */
   async function pass(sid, mayRecover) {
     const rows = await pendingRows(sid)
 
-    if (rows === null || disposed) {
+    if (disposed) {
+      return
+    }
+
+    if (rows === null) {
+      // No connection answers for this chat any more: nothing here can be answered, so no card stays actionable and no native card stays hidden.
+      let lost = false
+
+      for (const card of cards.values()) {
+        if (card.sessionId === sid && (card.status === 'pending' || card.status === 'failed')) {
+          card.status = 'stale'
+          card.settledAt = now()
+          lost = true
+        }
+      }
+
+      if (lost) bump()
+
       return
     }
 
@@ -617,7 +639,7 @@ function createStore({ request, routes = async () => [], gatewayOpen = () => tru
     }
 
     for (const [previewId, card] of cards) {
-      if (card.sessionId === sid && card.status === 'pending' && live.get(previewId) !== card.requestId) {
+      if (card.sessionId === sid && (card.status === 'pending' || card.status === 'failed') && live.get(previewId) !== card.requestId) {
         card.status = 'answered' // gone from the pending list without our click: answered on the native card, timed out or cancelled
         card.settledAt = now()
         changed = true
@@ -659,7 +681,12 @@ function createStore({ request, routes = async () => [], gatewayOpen = () => tru
       return false
     }
 
-    const sid = typeof event?.session_id === 'string' && event.session_id ? event.session_id : null
+    const sid = typeof event?.session_id === 'string' && isSessionId(event.session_id) ? event.session_id : null
+
+    // A preview belongs to the chat it ran in. One that names no chat, or an id two chats both claim, is never drawn: the native card stays the approval.
+    if (!sid || !keep(preview.previewId, sid)) {
+      return false
+    }
 
     previews.delete(preview.previewId)
     previews.set(preview.previewId, { session: sid, wire: preview.wire })
@@ -671,11 +698,27 @@ function createStore({ request, routes = async () => [], gatewayOpen = () => tru
       cards.delete(oldest)
     }
 
-    if (sid) {
-      watch(sid)
-    }
-
+    watch(sid)
     bump()
+
+    return true
+  }
+
+  const contested = new Set() // preview ids two chats both claimed
+
+  function keep(previewId, sid) {
+    if (contested.has(previewId)) return false
+
+    const held = previews.get(previewId)
+
+    if (held && held.session !== sid) {
+      contested.add(previewId)
+      previews.delete(previewId)
+      cards.delete(previewId)
+      bump()
+
+      return false
+    }
 
     return true
   }
@@ -727,6 +770,10 @@ function createStore({ request, routes = async () => [], gatewayOpen = () => tru
       return false
     }
 
+    if (!keep(preview.previewId, event.session_id)) {
+      return false
+    }
+
     previews.delete(preview.previewId)
     previews.set(preview.previewId, { session: event.session_id, wire: preview.wire })
     bump()
@@ -736,6 +783,7 @@ function createStore({ request, routes = async () => [], gatewayOpen = () => tru
 
   async function respond(previewId, choice) {
     const card = cards.get(previewId)
+    const route = sessions.get(card.sessionId)?.route
 
     card.status = 'sending'
     card.choice = choice
@@ -744,10 +792,22 @@ function createStore({ request, routes = async () => [], gatewayOpen = () => tru
     bump()
 
     try {
-      const route = sessions.get(card.sessionId)?.route
+      if (disposed) throw new Error('The plugin was reloaded: answer on the approval card.')
+      if (!route) throw new Error('This chat is not reachable from here right now.')
+      if (route.active && !sameRoute(route, activeRoute())) throw new Error('The active connection changed since this card was drawn: answer on the approval card.')
 
-      if (!route) {
-        throw new Error('This chat is not reachable from here right now.')
+      // Fresh look on the same route, immediately before answering: the very request the card shows must still be pending, with the gateway's exact text.
+      const fresh = await request(route, 'approval.pending', { session_id: card.sessionId })
+      const text = previews.get(previewId)?.wire.text
+      const still = (Array.isArray(fresh?.approvals) ? fresh.approvals : []).some(r => r?.request_id === card.requestId && text !== undefined && isApprovalFor(r.command, text))
+
+      if (!still) {
+        card.status = 'failed'
+        card.error = 'That approval is no longer waiting (it may have been answered on the approval card).'
+        card.settledAt = now()
+        bump()
+
+        return
       }
 
       const result = await request(route, 'approval.respond', { all: false, choice, request_id: card.requestId, session_id: card.sessionId })
@@ -781,10 +841,11 @@ function createStore({ request, routes = async () => [], gatewayOpen = () => tru
     },
 
     /** Record the person's choice for a preview that is waiting, and answer it now. Nothing is queued: an approval that is not pending is never answered. */
-    decide(previewId, choice) {
+    decide(previewId, choice, requestId) {
       const card = cards.get(previewId)
 
-      if (!card || (choice !== 'once' && choice !== 'deny') || (card.status !== 'pending' && card.status !== 'failed')) {
+      // The click is for the request the card showed when it was drawn: a card that has since moved to another request answers nothing.
+      if (disposed || !card || card.requestId !== requestId || (choice !== 'once' && choice !== 'deny') || (card.status !== 'pending' && card.status !== 'failed')) {
         return Promise.resolve(false)
       }
 
@@ -832,13 +893,15 @@ function createStore({ request, routes = async () => [], gatewayOpen = () => tru
       }
     },
 
-    /** A mounted card takes over an approval request (the feature hides the native card for it). Returns the release. */
-    claim(requestId) {
-      if (!isRequestId(requestId)) {
+    /** A mounted card takes over an approval request of its chat (the feature hides the native card for exactly that request in exactly that chat). Returns the release. */
+    claim(sessionId, requestId) {
+      if (!isSessionId(sessionId) || !isRequestId(requestId)) {
         return () => {}
       }
 
-      claims.set(requestId, (claims.get(requestId) ?? 0) + 1)
+      const key = `${sessionId}\u0000${requestId}`
+
+      claims.set(key, (claims.get(key) ?? 0) + 1)
       bump()
 
       let released = false
@@ -846,10 +909,10 @@ function createStore({ request, routes = async () => [], gatewayOpen = () => tru
       return () => {
         if (!released) {
           released = true
-          claims.set(requestId, (claims.get(requestId) ?? 1) - 1)
+          claims.set(key, (claims.get(key) ?? 1) - 1)
 
-          if ((claims.get(requestId) ?? 0) <= 0) {
-            claims.delete(requestId)
+          if ((claims.get(key) ?? 0) <= 0) {
+            claims.delete(key)
           }
 
           bump()
@@ -857,7 +920,11 @@ function createStore({ request, routes = async () => [], gatewayOpen = () => tru
       }
     },
 
-    claimed: () => [...claims.keys()],
+    claimed: () => [...claims.keys()].map(key => {
+      const [sessionId, requestId] = key.split('\u0000')
+
+      return { requestId, sessionId }
+    }),
 
     /** The plugin was unloaded or reloaded: this store never asks or answers again. */
     dispose() {
@@ -870,7 +937,7 @@ function createStore({ request, routes = async () => [], gatewayOpen = () => tru
     subscribe: fn => (listeners.add(fn), () => listeners.delete(fn)),
     snapshot: () => version,
     /** For tests and diagnostics. */
-    debug: () => ({ answered: [...answered], cards: [...cards], claims: [...claims.keys()], previews: [...previews.keys()], routes: [...sessions].map(([sid, s]) => [sid, s.route]) })
+    debug: () => ({ answered: [...answered], cards: [...cards], claims: [...claims.keys()], contested: [...contested], previews: [...previews.keys()], routes: [...sessions].map(([sid, s]) => [sid, s.route]) })
   }
 }
 
@@ -878,9 +945,9 @@ function createStore({ request, routes = async () => [], gatewayOpen = () => tru
 // Hides the native approval card for the exact requests a mounted Estmere card has taken over, and nothing else.
 //
 // How: one <style> element in the document head holds one rule per taken-over request,
-//     [data-slot="tool-approval-card"][data-request-id="<id>"] { display: none !important }
+//     [data-approval-stack][data-session-id="<chat>"] [data-slot="tool-approval-card"][data-request-id="<id>"] { display: none !important }
 // plus a small observer that hides the empty frame the app's card stack leaves behind (marked `data-estmere-replaced`, so one `[data-estmere-replaced]` rule
-// does it). Both come from attributes the Desktop puts on its own approval card (`data-slot`, `data-request-id`, `data-approval-stack`). A rule for a request
+// does it). Both come from attributes the Desktop puts on its own approval card (`data-slot`, `data-request-id`, and on its stack `data-approval-stack`, `data-session-id`). A rule for a request
 // that is not on screen matches nothing; the moment the Estmere card releases the request (a failed answer, the card unmounted, the plugin unloaded) the rule
 // goes and the native card is back. It never clicks, answers or removes the native card: only `display`.
 //
@@ -890,7 +957,8 @@ function createStore({ request, routes = async () => [], gatewayOpen = () => tru
 const CARD = '[data-slot="tool-approval-card"]'
 const STACK = '[data-approval-stack]'
 
-const hideRule = requestId => `${CARD}[data-request-id="${requestId}"]`
+/** The rule for ONE request of ONE chat: the app's stack names its chat (`data-session-id`), so the same request id in another chat is not touched. */
+const hideRule = (sessionId, requestId) => `${STACK}[data-session-id="${sessionId}"] ${CARD}[data-request-id="${requestId}"]`
 
 /** @param {{store: any, document?: Document, MutationObserverImpl?: any}} deps */
 function installNativeHider({ store, document: doc = typeof document === 'undefined' ? null : document, MutationObserverImpl = typeof MutationObserver === 'undefined' ? null : MutationObserver }) {
@@ -905,20 +973,21 @@ function installNativeHider({ store, document: doc = typeof document === 'undefi
 
   const frames = () => {
     // The stack frame around a taken-over card: hidden only when every card in that frame is taken over.
-    const taken = new Set(store.claimed())
+    const taken = new Set(store.claimed().map(c => `${c.sessionId}\u0000${c.requestId}`))
 
     for (const stack of doc.querySelectorAll(STACK)) {
+      const sid = stack.getAttribute('data-session-id') || ''
       const cards = [...stack.querySelectorAll(CARD)]
-      const allTaken = cards.length > 0 && cards.every(card => taken.has(card.getAttribute('data-request-id') || ''))
+      const allTaken = cards.length > 0 && cards.every(card => taken.has(`${sid}\u0000${card.getAttribute('data-request-id') || ''}`))
 
       stack.toggleAttribute('data-estmere-replaced', allTaken)
     }
   }
 
   const apply = () => {
-    const ids = store.claimed().filter(isRequestId)
+    const taken = store.claimed().filter(c => isSessionId(c.sessionId) && isRequestId(c.requestId))
 
-    style.textContent = [...ids.map(id => `${hideRule(id)} { display: none !important; }`), `${STACK}[data-estmere-replaced] { display: none !important; }`].join('\n')
+    style.textContent = [...taken.map(c => `${hideRule(c.sessionId, c.requestId)} { display: none !important; }`), `${STACK}[data-estmere-replaced] { display: none !important; }`].join('\n')
     frames()
   }
 
@@ -1282,7 +1351,7 @@ function ChangeSetView({ previewId, sessionId, set, store }) {
   // The native card goes away only while this card can answer, and comes back at once when it cannot (a failed answer).
   const takesOver = status.kind !== 'failed' && Boolean(store.routeOf(sessionId))
 
-  useEffect(() => (takesOver && requestId ? store.claim(requestId) : undefined), [store, takesOver, requestId])
+  useEffect(() => (takesOver && requestId ? store.claim(sessionId, requestId) : undefined), [store, takesOver, requestId, sessionId])
 
   const many = set.count > 1
   const at = Math.min(index, set.count - 1)
@@ -1298,7 +1367,8 @@ function ChangeSetView({ previewId, sessionId, set, store }) {
   }
   const approveLabel = many ? `Approve all ${set.count}` : destructive ? `Approve ${set.items[0].operation}` : 'Approve'
   const rejectLabel = many ? `Reject all ${set.count}` : 'Reject'
-  const decide = choice => (setConfirm(false), void store.decide(previewId, choice))
+  // The click is bound to the request this card was drawn for; if the chat has moved on to another request the store answers nothing.
+  const decide = choice => (setConfirm(false), void store.decide(previewId, choice, requestId))
   // A set with a delete or a void asks once more: a delete cannot be undone from here.
   const needsConfirm = many && destructive
 
@@ -1484,6 +1554,7 @@ function DirectiveLine({ claimed, id, store }) {
     answered: 'Answered on the approval card.',
     approved: 'Approved ✓',
     failed: 'The approval card is waiting for your answer.',
+    stale: 'The approval card is waiting for your answer.',
     none: 'QuickBooks change set. The decision is on the approval card.',
     pending: 'Waiting for your decision above the message box.',
     rejected: 'Rejected. Nothing was changed.',
@@ -1534,12 +1605,14 @@ function registerQboChangeSets({ ctx, sdk }) {
         return Promise.reject(new Error(`estmere: ${method} is not one of this plugin's calls`))
       }
 
-      if (route === ACTIVE) {
+      if (route && route.active) {
         return host.request(method, params)
       }
 
       return typeof host.requestProfile === 'function' ? host.requestProfile(route, method, params) : Promise.reject(new Error('no route to that connection on this Desktop'))
     },
+    // The route record of the active gateway right now: an approval is pinned to the connection that answered for it, and answers nothing if the app's active gateway has since changed.
+    activeRoute: () => ({ active: true, connectionId: typeof host.activeConnectionId === 'function' ? (host.activeConnectionId() ?? null) : null }),
     routes: async () => (typeof host.profileRoutes === 'function' ? ((await host.profileRoutes()) ?? []) : [])
   })
 

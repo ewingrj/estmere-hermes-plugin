@@ -8,7 +8,7 @@
 // `host.profileRoutes` / `host.requestProfile` (to reach the connection a chat lives on when it is not the active one), and `TRANSCRIPT_DIRECTIVE_AREA`.
 // Nothing here reaches the server except `approval.pending`, `approval.respond` and the read-only `session.events.since`.
 import { installNativeHider } from './hide-native.js'
-import { ACTIVE, createStore } from './store.js'
+import { createStore } from './store.js'
 import { composerTopView, directiveView } from './ui.js'
 
 const METHODS = new Set(['approval.pending', 'approval.respond', 'session.events.since'])
@@ -34,12 +34,14 @@ function registerQboChangeSets({ ctx, sdk }) {
         return Promise.reject(new Error(`estmere: ${method} is not one of this plugin's calls`))
       }
 
-      if (route === ACTIVE) {
+      if (route && route.active) {
         return host.request(method, params)
       }
 
       return typeof host.requestProfile === 'function' ? host.requestProfile(route, method, params) : Promise.reject(new Error('no route to that connection on this Desktop'))
     },
+    // The route record of the active gateway right now: an approval is pinned to the connection that answered for it, and answers nothing if the app's active gateway has since changed.
+    activeRoute: () => ({ active: true, connectionId: typeof host.activeConnectionId === 'function' ? (host.activeConnectionId() ?? null) : null }),
     routes: async () => (typeof host.profileRoutes === 'function' ? ((await host.profileRoutes()) ?? []) : [])
   })
 

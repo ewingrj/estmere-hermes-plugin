@@ -344,7 +344,7 @@ function ChangeSetView({ previewId, sessionId, set, store }) {
   // The native card goes away only while this card can answer, and comes back at once when it cannot (a failed answer).
   const takesOver = status.kind !== 'failed' && Boolean(store.routeOf(sessionId))
 
-  useEffect(() => (takesOver && requestId ? store.claim(requestId) : undefined), [store, takesOver, requestId])
+  useEffect(() => (takesOver && requestId ? store.claim(sessionId, requestId) : undefined), [store, takesOver, requestId, sessionId])
 
   const many = set.count > 1
   const at = Math.min(index, set.count - 1)
@@ -360,7 +360,8 @@ function ChangeSetView({ previewId, sessionId, set, store }) {
   }
   const approveLabel = many ? `Approve all ${set.count}` : destructive ? `Approve ${set.items[0].operation}` : 'Approve'
   const rejectLabel = many ? `Reject all ${set.count}` : 'Reject'
-  const decide = choice => (setConfirm(false), void store.decide(previewId, choice))
+  // The click is bound to the request this card was drawn for; if the chat has moved on to another request the store answers nothing.
+  const decide = choice => (setConfirm(false), void store.decide(previewId, choice, requestId))
   // A set with a delete or a void asks once more: a delete cannot be undone from here.
   const needsConfirm = many && destructive
 
@@ -546,6 +547,7 @@ function DirectiveLine({ claimed, id, store }) {
     answered: 'Answered on the approval card.',
     approved: 'Approved ✓',
     failed: 'The approval card is waiting for your answer.',
+    stale: 'The approval card is waiting for your answer.',
     none: 'QuickBooks change set. The decision is on the approval card.',
     pending: 'Waiting for your decision above the message box.',
     rejected: 'Rejected. Nothing was changed.',
