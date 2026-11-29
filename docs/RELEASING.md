@@ -10,7 +10,7 @@ Engineering prepares the version; RJ's Mac signs and publishes it.
 3. Test on the real Desktop if the UI changed: `sh scripts/test-in-hermes.sh <hermes checkout at v0.23.4>` and, for the screenshots, `scripts/shoot.sh`.
 4. Choose `x.y.z`: it must be higher than the last release (updaters refuse an older version than the one installed).
 
-Rebuild the updater binaries only when `updater/` changed (`sh release/build-updater.sh`, Go 1.22+; they hold only the public key) and attach them with `gh release upload vX.Y.Z releases/updater/* --clobber`.
+Rebuild the updater binaries only when `updater/` changed (the Windows per-person setup in estmere-ops-platform, `platform/hermes/profiles/estmere-member/desktop/`, pins the updater's tag and sha256: bump those there and rebuild the installers too; a new plugin release needs nothing there) (`sh release/build-updater.sh`, Go 1.22+; they hold only the public key) and attach them with `gh release upload vX.Y.Z releases/updater/* --clobber`.
 
 ## 2. Engineering asks RJ's Mac to sign and publish
 
