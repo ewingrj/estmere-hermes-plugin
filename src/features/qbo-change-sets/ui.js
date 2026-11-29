@@ -183,7 +183,7 @@ function Fields({ card, c }) {
         )
       )
     ),
-    card.fieldsMore > 0 ? h('div', { style: { ...muted, fontSize: '0.6875rem' } }, `…and ${card.fieldsMore} more fields (the exact text below lists the change in full).`) : null
+    null
   )
 }
 
@@ -205,26 +205,21 @@ const cardOf = wire => {
 
 const isDestructive = card => card.operation === 'delete' || card.operation === 'void'
 
-function ItemBody({ card, claimed, c, set }) {
+function ItemBody({ card, c, set }) {
   const fingerprint = set.fingerprint
   const destructive = isDestructive(card)
   const edit = card.operation === 'update'
-  const agreement = agreesWithText(card)
   const [label, tone] = OPERATION[card.operation](card)
   const change = (card.head.find(([k]) => k === 'Change') || [])[1]
   const dateRow = card.head.find(([k]) => k === 'Date' || k === 'Books')
   const other = card.head.filter(([k]) => !['Client', 'Company', 'Change', 'Date', 'Books', 'Set'].includes(k))
-  const mismatch = claimed && fingerprint && claimed.toLowerCase() !== fingerprint
-  // A drawing that does not say what the exact text says is not trusted: no colour, the text open.
-  const trusted = agreement.agrees && !mismatch && set.problems.length === 0
-  const drawn = trusted ? card : { ...card, lines: card.lines.map(l => ({ ...l, mark: '' })), beforeLines: card.beforeLines.map(l => ({ ...l, mark: '' })) }
+  // The card is only drawn when assess() found the drawing and the gateway's text in agreement, so the colour is always trusted here.
+  const trusted = true
+  const drawn = card
 
   return h(
     'div',
     { 'data-change-set-body': '', 'data-change-set-operation': card.operation, style: { display: 'grid', gap: 6, padding: '10px' } },
-    mismatch ? h(Banner, { c }, `This message names fingerprint ${claimed}, but the change set the gateway prepared is ${fingerprint}. Trust only the fingerprint on the approval card.`) : null,
-    set.problems.length ? h(Banner, { c }, `The gateway's preview does not agree with itself (${set.problems.join('; ')}). Read the exact text below and the approval card; do not rely on the drawing.`) : null,
-    !agreement.agrees ? h(Banner, { c }, `This drawing does not match the exact text (${agreement.missing.join(', ')}). Read the exact text below and the approval card; do not rely on the drawing.`) : null,
     h(
       'div',
       { style: { alignItems: 'baseline', display: 'flex', flexWrap: 'wrap', fontSize: '0.875rem', gap: 8 } },
@@ -259,38 +254,24 @@ function ItemBody({ card, claimed, c, set }) {
       { 'data-change-set-fingerprint': fingerprint, style: { alignItems: 'baseline', borderTop: '1px solid var(--ui-stroke-tertiary)', display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 6 } },
       h('span', { style: { ...muted, fontSize: '0.6875rem' } }, set.count > 1 ? 'Set fingerprint' : 'Fingerprint'),
       h('span', { style: { fontFamily: mono, fontWeight: 600 } }, fingerprint || '(none in the text)'),
-      set.count > 1 ? h('span', { style: { ...muted, fontSize: '0.6875rem' } }, `· this change ${card.fingerprint || '-'}`) : null,
-      h('span', { style: { ...muted, fontSize: '0.6875rem' } }, 'The first line of the approval card below shows the same fingerprint.')
-    ),
-    h('details', { 'data-change-set-details': '', style: { ...muted, fontSize: '0.6875rem' } }, h('summary', { style: { cursor: 'pointer' } }, 'Details'), h('div', { style: { paddingTop: 4 } }, `SyncToken ${card.syncToken || '-'} · ${card.entity} id ${card.txnId || '(new)'}`)),
-    h(
-      'details',
-      { 'data-change-set-text': '', open: !agreement.agrees || undefined, style: { ...muted, fontSize: '0.6875rem' } },
-      h('summary', { style: { cursor: 'pointer' } }, set.count > 1 ? `Exact text of the whole set (what the approval is held to)` : 'Exact text of this change set (what the approval is held to)'),
-      h('pre', { style: { color: 'var(--ui-text-primary)', fontFamily: mono, margin: 0, maxHeight: 224, overflow: 'auto', overflowWrap: 'anywhere', paddingTop: 4, whiteSpace: 'pre-wrap' } }, card.text)
+      set.count > 1 ? h('span', { style: { ...muted, fontSize: '0.6875rem' } }, `· this change ${card.fingerprint || '-'}`) : null
     )
   )
 }
 
 // -- status and buttons ------------------------------------------------------------------------------------------------------
 function statusLine(status, set, c) {
-  const verb = set.count > 1 ? `set of ${set.count}` : set.items[0].operation === 'delete' || set.items[0].operation === 'void' ? set.items[0].operation : 'change'
-
   switch (status.kind) {
     case 'pending':
-      return { colour: c.accent, text: 'Waiting for your decision. This is the same request as the approval card below.' }
-    case 'queued':
-      return { colour: status.choice === 'once' ? c.green : undefined, text: status.choice === 'once' ? `Approved. It is sent when the assistant submits this ${verb}.` : `Rejected. It is declined when the assistant submits this ${verb}.` }
+      return { colour: c.accent, text: 'Waiting for your decision.' }
     case 'sending':
       return { text: 'Sending your answer…' }
     case 'approved':
       return { colour: c.green, text: set.count > 1 ? `Approved ✓ all ${set.count} changes` : 'Approved ✓' }
-    case 'skipped':
+    case 'rejected':
       return { text: set.count > 1 ? `Rejected. Nothing was changed: none of the ${set.count} changes was sent.` : 'Rejected. Nothing was changed.' }
-    case 'answered':
-      return { text: 'Answered on the approval card.' }
     case 'failed':
-      return { colour: c.red, text: `Could not send your answer: ${status.error || 'unknown error'}. You can answer on the approval card.` }
+      return { colour: c.red, text: `Could not send your answer: ${status.error || 'unknown error'}. The approval card is back: answer there.` }
     default:
       return null
   }
@@ -320,44 +301,56 @@ const Button = ({ children, onClick, disabled, kind = 'secondary', c, label, ...
     children
   )
 
-const dotColour = (card, status, c) => (status.kind === 'approved' ? c.green : status.kind === 'skipped' || status.kind === 'answered' ? 'var(--ui-text-tertiary)' : status.kind === 'failed' ? c.red : isDestructive(card) ? c.red : 'var(--ui-stroke-secondary)')
+const dotColour = (card, status, c) => (status.kind === 'approved' ? c.green : status.kind === 'rejected' || status.kind === 'answered' ? 'var(--ui-text-tertiary)' : status.kind === 'failed' ? c.red : isDestructive(card) ? c.red : 'var(--ui-stroke-secondary)')
+
+/**
+ * Whether this window can draw the change set AND be trusted to stand in for the approval card. Not drawn, not taken over, when the drawing says something the
+ * gateway's text does not (every account and amount drawn must be in the text), the gateway's own fields disagree with each other, or there are more fields
+ * than the card can show (ADR-0067 rule 10: the card shows every field the request sets, so a card that cannot is not the approval). The native card then
+ * stays on screen and shows the whole text.
+ */
+export function assess(set) {
+  if (!set) {
+    return { ok: false, reasons: ['the gateway’s preview is not in this window'] }
+  }
+
+  const reasons = []
+
+  if (set.problems.length) reasons.push(`the preview does not agree with itself (${set.problems.join('; ')})`)
+
+  for (const item of set.items) {
+    const agreement = agreesWithText(item)
+
+    if (!agreement.agrees) reasons.push(`the drawing does not match the text (${agreement.missing.join(', ')})`)
+    if (item.fieldsMore > 0) reasons.push(`${item.fieldsMore} fields are too many to draw`)
+  }
+
+  return { ok: reasons.length === 0, reasons: [...new Set(reasons)] }
+}
 
 // -- the card ------------------------------------------------------------------------------------------------------------------
-function ChangeSetView({ claimed, id, store }) {
+// ONE card: it is the approval. It mounts above the composer of the chat the approval belongs to, and the feature hides the native card for the very same
+// request while this one is mounted (hide-native.js). Approve / Reject answer that request on the connection that chat lives on.
+function ChangeSetView({ previewId, sessionId, set, store }) {
   const c = palette(useDark())
 
   useSyncExternalStore(store.subscribe, store.snapshot)
-  useEffect(() => store.retain(), [store])
 
   const [index, setIndex] = useState(0)
   const [confirm, setConfirm] = useState(false)
-  const set = cardOf(store.wire(id))
-  const status = store.statusOf(id)
-  const missing = !set
+  const status = store.statusOf(previewId)
+  const card0 = store.cardsFor(sessionId).find(item => item.previewId === previewId)
+  const requestId = card0 ? card0.requestId : ''
+  // The native card goes away only while this card can answer, and comes back at once when it cannot (a failed answer).
+  const takesOver = status.kind !== 'failed' && Boolean(store.routeOf(sessionId))
 
-  // A preview this window did not see live is fetched once from the server's replay of the chat's events (see store.recover).
-  useEffect(() => {
-    if (!missing) {
-      return undefined
-    }
-
-    void store.recover(id)
-
-    const again = setInterval(() => void store.recover(id), 5000)
-
-    return () => clearInterval(again)
-  }, [store, id, missing])
-
-  if (!set) {
-    return h(Note, null, 'This window does not have the gateway’s preview for this change (looked it up from the chat’s recent events too). The approval card below shows the full text, so you can still decide there.')
-  }
+  useEffect(() => (takesOver && requestId ? store.claim(sessionId, requestId) : undefined), [store, takesOver, requestId, sessionId])
 
   const many = set.count > 1
   const at = Math.min(index, set.count - 1)
   const card = set.items[at]
-  const buttons = store.mode() !== 'native'
   const line = statusLine(status, set, c)
-  const editable = ['undecided', 'pending', 'queued', 'failed'].includes(status.kind)
+  const editable = status.kind === 'pending' || status.kind === 'failed'
   const destructive = set.destructive > 0
   const client = (set.head.find(([k]) => k === 'Client') || [])[1]
   const company = (set.head.find(([k]) => k === 'Company') || [])[1]
@@ -365,10 +358,10 @@ function ChangeSetView({ claimed, id, store }) {
     setConfirm(false)
     setIndex(Math.max(0, Math.min(set.count - 1, at + delta)))
   }
-  const what = many ? `all ${set.count}` : destructive ? set.items[0].operation : ''
   const approveLabel = many ? `Approve all ${set.count}` : destructive ? `Approve ${set.items[0].operation}` : 'Approve'
   const rejectLabel = many ? `Reject all ${set.count}` : 'Reject'
-  const decide = choice => (setConfirm(false), store.decide(id, choice))
+  // The click is bound to the request this card was drawn for; if the chat has moved on to another request the store answers nothing.
+  const decide = choice => (setConfirm(false), void store.decide(previewId, choice, requestId))
   // A set with a delete or a void asks once more: a delete cannot be undone from here.
   const needsConfirm = many && destructive
 
@@ -377,6 +370,7 @@ function ChangeSetView({ claimed, id, store }) {
     {
       'data-estmere-changeset': set.fingerprint,
       'data-estmere-carousel': many ? set.count : undefined,
+      'data-estmere-request': requestId || undefined,
       onKeyDown: event => {
         if (event.key === 'ArrowLeft') go(-1)
         else if (event.key === 'ArrowRight') go(1)
@@ -384,9 +378,12 @@ function ChangeSetView({ claimed, id, store }) {
       style: {
         border: status.kind === 'pending' ? `2px solid ${c.accent}` : '1px solid var(--ui-stroke-secondary)',
         borderRadius: 8,
+        display: 'flex',
+        flexDirection: 'column',
         fontSize: '0.8125rem',
         lineHeight: 1.45,
-        margin: '8px 0',
+        margin: '0 0 8px',
+        maxHeight: 'min(62vh, 560px)',
         maxWidth: 760,
         overflow: 'hidden'
       },
@@ -451,12 +448,12 @@ function ChangeSetView({ claimed, id, store }) {
           )
         )
       : null,
-    h(ItemBody, { c, card, claimed, set }),
+    h('div', { style: { minHeight: 0, overflowY: 'auto' } }, h(ItemBody, { c, card, set })),
     h(
       'footer',
       { 'data-change-set-actions': '', style: { alignItems: 'center', borderTop: '1px solid var(--ui-stroke-tertiary)', display: 'flex', flexWrap: 'wrap', gap: 8, padding: '8px 10px' } },
       line ? h('div', { 'data-change-set-status': status.kind, style: { color: line.colour || 'var(--ui-text-secondary, inherit)', flex: 1, fontSize: '0.75rem', fontWeight: 500, minWidth: 200 } }, line.text) : h('div', { style: { flex: 1 } }),
-      buttons && editable
+      editable
         ? confirm
           ? [
               h('span', { key: 'sure', style: { color: c.red, flex: '1 1 100%', fontSize: '0.75rem', fontWeight: 600 } }, `Approve all ${set.count} changes, including ${set.destructive} delete/void? This cannot be undone from here.`),
@@ -467,32 +464,100 @@ function ChangeSetView({ claimed, id, store }) {
               h(Button, { c, 'data-action': 'skip', key: 'skip', onClick: () => decide('deny') }, rejectLabel),
               h(Button, { c, 'data-action': 'approve', key: 'approve', kind: destructive ? 'danger' : 'primary', onClick: () => (needsConfirm ? setConfirm(true) : decide('once')) }, approveLabel)
             ]
-        : null,
-      !buttons && status.kind !== 'answered'
-        ? h('div', { 'data-native-hint': '', style: { color: status.kind === 'pending' ? c.accent : 'var(--ui-text-secondary, inherit)', fontSize: '0.75rem', fontWeight: 600 } }, 'Approve on the card below ↓')
         : null
     ),
-    many && buttons && editable && !confirm
-      ? h('div', { 'data-change-set-all': '', style: { ...muted, borderTop: '1px solid var(--ui-stroke-tertiary)', fontSize: '0.6875rem', padding: '6px 10px' } }, `One approval covers all ${set.count} changes, in this order. Approving ${what} sends them one by one; each is checked, written and read back on its own.`)
+    many && editable && !confirm
+      ? h('div', { 'data-change-set-all': '', style: { ...muted, borderTop: '1px solid var(--ui-stroke-tertiary)', fontSize: '0.6875rem', padding: '6px 10px' } }, `One approval covers all ${set.count} changes, in this order. Each is checked, written and read back on its own.`)
       : null
   )
 }
 
+function Note({ children, attr }) {
+  return h('div', { [attr || 'data-estmere-changeset-note']: '', style: { ...muted, border: '1px dashed var(--ui-stroke-secondary)', borderRadius: 8, fontSize: '0.75rem', margin: '0 0 8px', maxWidth: 760, padding: '6px 10px' } }, children)
+}
+
+/**
+ * What the feature registers above every composer. It asks the store for THIS composer's chat (the id the app hands the composer), never for the focused or
+ * active chat, so with two chats or two connections open each card belongs to its own chat and answers on its own connection. Nothing is drawn unless Hermes
+ * is asking a QuickBooks approval in this chat that the gateway's preview matches; otherwise this renders null and the native card is the whole story.
+ */
+export function composerTopView(store, useComposerSession) {
+  return function EstmereComposerTop() {
+    const { sessionId } = useComposerSession()
+
+    useSyncExternalStore(store.subscribe, store.snapshot)
+    useEffect(() => store.retain(sessionId), [sessionId])
+
+    // A card that has just been answered stays a few seconds, then goes: re-read when that time is up.
+    const [, tick] = useState(0)
+    const items = sessionId ? store.cardsFor(sessionId) : []
+    const settling = items.some(item => item.status === 'approved' || item.status === 'rejected')
+
+    useEffect(() => {
+      if (!settling) return undefined
+
+      const timer = setTimeout(() => tick(n => n + 1), 6100)
+
+      return () => clearTimeout(timer)
+    }, [settling, items.length])
+
+    return h(
+      'div',
+      { 'data-estmere-composer-top': '' },
+      items.map(item => {
+        const set = cardOf(store.wire(item.previewId))
+        const verdict = assess(set)
+
+        return verdict.ok
+          ? h(ChangeSetView, { key: item.previewId, previewId: item.previewId, sessionId, set, store })
+          : h(Note, { attr: 'data-estmere-changeset-declined', key: item.previewId }, `This QuickBooks approval is not drawn here (${verdict.reasons.join('; ')}). Decide on the approval card: it shows the whole text.`)
+      })
+    )
+  }
+}
+
 const cleanFp = value => (typeof value === 'string' && /^[0-9a-f]{8,64}$/i.test(value) ? value : '')
 
-/** `::estmere-changeset{preview_id fingerprint}`: the agent only NAMES a preview (and the set fingerprint it expects). */
+/**
+ * `::estmere-changeset{preview_id fingerprint}` is a harmless fallback now: the card does not depend on it. If the agent writes it anyway, it renders as one
+ * line (never a second card) that says where the decision is and what became of it, and turns red if the fingerprint it names is not the gateway's.
+ */
 export function directiveView(store) {
   return {
     single: ({ attrs }) => {
       const id = attrs && attrs.preview_id
+      const claimed = cleanFp(attrs && attrs.fingerprint)
 
-      return isPreviewId(id)
-        ? h(ChangeSetView, { claimed: cleanFp(attrs.fingerprint), id, store })
-        : h(Note, null, 'A change-set preview was named here without a valid id, so nothing is drawn. The approval card has the full text.')
+      return isPreviewId(id) ? h(DirectiveLine, { claimed, id, store }) : null
     }
   }
 }
 
-function Note({ children }) {
-  return h('div', { 'data-estmere-changeset-note': '', style: { ...muted, border: '1px dashed var(--ui-stroke-secondary)', borderRadius: 8, fontSize: '0.75rem', margin: '8px 0', maxWidth: 760, padding: '8px 10px' } }, children)
+function DirectiveLine({ claimed, id, store }) {
+  useSyncExternalStore(store.subscribe, store.snapshot)
+
+  const set = cardOf(store.wire(id))
+  const status = store.statusOf(id)
+  const c = palette(useDark())
+
+  if (!set) return null
+
+  const mismatch = claimed && set.fingerprint && claimed.toLowerCase() !== set.fingerprint
+  const where = {
+    answered: 'Answered on the approval card.',
+    approved: 'Approved ✓',
+    failed: 'The approval card is waiting for your answer.',
+    stale: 'The approval card is waiting for your answer.',
+    none: 'QuickBooks change set. The decision is on the approval card.',
+    pending: 'Waiting for your decision above the message box.',
+    rejected: 'Rejected. Nothing was changed.',
+    sending: 'Sending your answer…'
+  }[status.kind]
+
+  return h(
+    'div',
+    { 'data-estmere-directive-line': status.kind, style: { color: mismatch ? c.red : 'var(--ui-text-secondary, inherit)', fontSize: '0.75rem', margin: '4px 0' } },
+    mismatch ? `This message names fingerprint ${claimed}, but the gateway’s change set is ${set.fingerprint}. Trust only the fingerprint on the approval. ` : '',
+    `${set.headline} · fingerprint ${set.fingerprint || '(none)'} · ${where}`
+  )
 }

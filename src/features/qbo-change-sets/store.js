@@ -1,42 +1,57 @@
-// The state behind the QuickBooks change-set cards, with no React and no SDK in it (the feature hands it two functions), so it is tested in plain Node.
+// The state behind the QuickBooks change-set card, with no React and no SDK in it (the feature hands it three functions), so it is tested in plain Node.
 //
-// previews   what the Estie gateway returned for estmere_qbo_api_preview, by preview_id (from the `tool.complete` event; memory only)
-// decisions  what the person chose on an item (Approve / Skip), until it has been sent
-// pending    which approvals Hermes is asking about right now, found with `approval.pending` and tied to a preview by the gateway's exact text
+// The card belongs to ONE chat: the chat whose composer it sits above. Everything here is keyed by that chat's runtime session id and answered on the
+// connection that chat lives on, never on whatever chat or connection happens to be focused or active in the app.
 //
-// Answering uses only the two RPCs the Desktop already has: `approval.pending` and `approval.respond` {session_id, request_id, choice, all:false}
-// (what the native card's buttons send when their live request is not at hand). One approval is answered at most once, only when its text is the very
-// text the gateway made for that item, and only after the person decided that item.
+// previews   what the Estie gateway returned for estmere_qbo_api_preview, by preview_id (from the `tool.complete` event of the chat it ran in; memory only)
+// cards      the approvals Hermes is asking about right now, found with `approval.pending` for the chat and tied to a preview by the gateway's exact text
+// claims     the approval requests a mounted card has taken over (the native card for exactly those is hidden by the feature; see hide-native.js)
+//
+// Answering uses only RPCs the Desktop already has: `approval.pending`, `approval.respond` {session_id, request_id, choice, all:false} (what the native card's
+// buttons send) and the read-only `session.events.since`. One approval is answered at most once, only when its text is the very text the gateway made for that
+// preview, only after the person pressed Approve or Reject on the card for it, and only through the route that answered `approval.pending` for that chat.
 
-import { isApprovalFor, previewFromEvent } from './model.js'
+import { isApprovalFor, previewFromEvent, WRITE_TOOL_LINE } from './model.js'
 
 export const MAX_KEPT = 48
 export const RECOVER_TRIES = 3
+export const SETTLE_MS = 6000
 const RECOVER_GAP_MS = 4000
 const POLL_MS = 1200
 const POLL_BUDGET_MS = 15 * 60 * 1000
+const NO_ROUTE_BACKOFF_MS = [4000, 15000, 60000]
+
+/** The route `host.request` uses: the app's active gateway. Any other route is a descriptor from `host.profileRoutes()`. */
+export const ACTIVE = Object.freeze({ active: true })
+
+const REQUEST_ID_RE = /^[A-Za-z0-9_-]{1,120}$/
+export const isRequestId = value => typeof value === 'string' && REQUEST_ID_RE.test(value)
+const SESSION_ID_RE = /^[A-Za-z0-9_.-]{1,120}$/
+export const isSessionId = value => typeof value === 'string' && SESSION_ID_RE.test(value)
+
+/** The same connection: an `ACTIVE` route is the same only while the app's active gateway is still the one that answered. */
+const sameRoute = (a, b) => a === b || Boolean(a && b && a.active && b.active && (a.connectionId ?? null) === (b.connectionId ?? null))
 
 /**
  * @param {object} deps
- * @param {(method: string, params: object) => Promise<any>} deps.request  the Desktop's gateway JSON-RPC (`host.request`)
- * @param {() => string | null} deps.sessionId                              the focused chat's runtime session id
+ * @param {(route: object, method: string, params: object) => Promise<any>} deps.request  one JSON-RPC on a route (`ACTIVE` = `host.request`, else `host.requestProfile`)
+ * @param {() => object} [deps.activeRoute]   the route record of the active gateway right now (its connection id, when the app knows it): an approval is pinned to it
+ * @param {() => Promise<object[]>} [deps.routes]   the other routes this Desktop has (`host.profileRoutes`): asked only when the active gateway does not know a chat
  * @param {() => boolean} [deps.gatewayOpen]
  * @param {typeof setInterval} [deps.setTimer]
  * @param {typeof clearInterval} [deps.clearTimer]
+ * @param {() => number} [deps.now]
  */
-export function createStore({ request, sessionId, gatewayOpen = () => true, setTimer = setInterval, clearTimer = clearInterval }) {
-  const previews = new Map() // preview_id -> {ledger, schema, text}
-  const decisions = new Map() // preview_id -> {choice: 'once'|'deny', status: 'queued'|'sending'|'done'|'failed', error?: string}
-  const requestOf = new Map() // preview_id -> request_id currently pending for it
-  const seen = new Set() // preview_ids whose approval has been seen pending
+export function createStore({ request, routes = async () => [], activeRoute = () => ACTIVE, gatewayOpen = () => true, setTimer = setInterval, clearTimer = clearInterval, now = Date.now }) {
+  const previews = new Map() // preview_id -> {wire, session: string | null}
+  const cards = new Map() // preview_id -> {sessionId, requestId, status, choice, error, settledAt}
+  const sessions = new Map() // session id -> {route, misses, retryAt, refs, until, recoverTries, recoverAt}
   const answered = new Set() // request_ids already answered by this store
+  const claims = new Map() // request_id -> number of mounted cards holding it
   const listeners = new Set()
   let version = 0
-  let mode = request ? 'unknown' : 'native' // 'unknown' | 'buttons' | 'native' (no way to answer from here: the native card is the way)
-  let refs = 0
   let timer = null
-  let sweeping = null
-  let budgetEnds = 0
+  const sweeping = new Map() // session id -> promise
   let disposed = false
 
   const bump = () => {
@@ -44,20 +59,28 @@ export function createStore({ request, sessionId, gatewayOpen = () => true, setT
     listeners.forEach(fn => fn())
   }
 
-  const queued = () => [...decisions.values()].some(d => d.status === 'queued')
-  const wantsPolling = () => !disposed && (refs > 0 || queued()) && mode !== 'native' && gatewayOpen()
+  const session = sid => {
+    if (!sessions.has(sid)) {
+      sessions.set(sid, { misses: 0, recoverAt: 0, recoverTries: 0, refs: 0, retryAt: 0, route: null, until: 0 })
+    }
+
+    return sessions.get(sid)
+  }
+
+  const wantsPolling = s => !disposed && (s.refs > 0 && s.until > now())
 
   function ensureTimer() {
-    if (wantsPolling() && !timer) {
-      budgetEnds = Date.now() + POLL_BUDGET_MS
+    if (!timer && !disposed && [...sessions.values()].some(wantsPolling)) {
       timer = setTimer(() => {
-        if (!wantsPolling() || Date.now() > budgetEnds) {
-          stopTimer()
+        const live = [...sessions].filter(([, s]) => wantsPolling(s))
+
+        if (!live.length || !gatewayOpen()) {
+          if (!live.length) stopTimer()
 
           return
         }
 
-        void sweep()
+        for (const [sid] of live) void sweep(sid)
       }, POLL_MS)
     }
   }
@@ -69,115 +92,145 @@ export function createStore({ request, sessionId, gatewayOpen = () => true, setT
     }
   }
 
-  async function respond(previewId, requestId, choice) {
-    const decision = decisions.get(previewId)
+  /** The route whose gateway holds this chat, found by asking `approval.pending` for it: the active gateway first, then the other routes. null when none knows it. */
+  async function pendingRows(sid) {
+    const s = session(sid)
 
-    decision.status = 'sending'
-    answered.add(requestId)
-    bump()
+    if (s.route) {
+      try {
+        const result = await request(s.route, 'approval.pending', { session_id: sid })
+
+        return Array.isArray(result?.approvals) ? result.approvals : []
+      } catch {
+        s.route = null // the chat moved or its socket was replaced: look again
+      }
+    }
+
+    if (now() < s.retryAt) {
+      return null
+    }
+
+    let candidates = [ACTIVE]
 
     try {
-      const result = await request('approval.respond', { all: false, choice, request_id: requestId, session_id: sessionId() })
-      const resolved = result && typeof result === 'object' ? Number(result.resolved) : 0
-
-      decision.status = resolved > 0 ? 'done' : 'failed'
-      decision.error = resolved > 0 ? undefined : 'That approval is no longer waiting (it may have been answered on the card).'
-    } catch (error) {
-      answered.delete(requestId)
-      decision.status = 'failed'
-      decision.error = error instanceof Error ? error.message : String(error)
+      candidates = candidates.concat(await routes())
+    } catch {
+      // No route inventory on this Desktop: the active gateway is the only candidate.
     }
 
-    bump()
+    for (const route of candidates) {
+      try {
+        const result = await request(route, 'approval.pending', { session_id: sid })
+
+        s.route = route.active ? activeRoute() : route // pinned to the connection that answered, not to whichever gateway is active later
+        s.misses = 0
+        s.retryAt = 0
+
+        return Array.isArray(result?.approvals) ? result.approvals : []
+      } catch {
+        // This gateway does not hold the chat (or is not reachable): the next one may.
+      }
+    }
+
+    s.retryAt = now() + NO_ROUTE_BACKOFF_MS[Math.min(s.misses, NO_ROUTE_BACKOFF_MS.length - 1)]
+    s.misses += 1
+
+    return null
   }
 
-  /** One pass: read the pending approvals, tie them to previews, answer the ones the person already decided. */
-  function sweep() {
-    if (sweeping) {
-      return sweeping
+  const candidatesFor = (sid, command) => [...previews].filter(([, p]) => p.session === sid && isApprovalFor(command, p.wire.text))
+
+  /** One pass for one chat: read its pending approvals, tie each to exactly one preview, note the ones answered elsewhere. */
+  async function pass(sid, mayRecover) {
+    const rows = await pendingRows(sid)
+
+    if (disposed) {
+      return
     }
 
-    sweeping = (async () => {
-      const sid = sessionId()
+    if (rows === null) {
+      // No connection answers for this chat any more: nothing here can be answered, so no card stays actionable and no native card stays hidden.
+      let lost = false
 
-      if (disposed || !request || !sid || !gatewayOpen()) {
-        return
-      }
-
-      let rows
-
-      try {
-        const result = await request('approval.pending', { session_id: sid })
-
-        rows = Array.isArray(result?.approvals) ? result.approvals : []
-
-        if (mode === 'unknown') {
-          mode = 'buttons'
-          bump()
-        }
-      } catch {
-        // No such RPC on this build, or no session yet: the buttons stay off and the native card is the way to answer.
-        if (mode === 'unknown') {
-          mode = 'native'
-          stopTimer()
-          bump()
-        }
-
-        return
-      }
-
-      const next = new Map()
-
-      for (const row of rows) {
-        const id = typeof row?.request_id === 'string' ? row.request_id : ''
-
-        if (!id || answered.has(id)) {
-          continue
-        }
-
-        const matches = [...previews].filter(([, wire]) => isApprovalFor(row.command, wire.text))
-
-        if (matches.length === 1) {
-          next.set(matches[0][0], id) // two previews with the same text would be ambiguous: left to the native card
+      for (const card of cards.values()) {
+        if (card.sessionId === sid && (card.status === 'pending' || card.status === 'failed')) {
+          card.status = 'stale'
+          card.settledAt = now()
+          lost = true
         }
       }
 
-      let changed = next.size !== requestOf.size
+      if (lost) bump()
 
-      for (const [previewId, id] of next) {
-        if (requestOf.get(previewId) !== id) {
-          changed = true
-        }
+      return
+    }
 
-        seen.add(previewId)
+    const live = new Map() // preview_id -> request_id
+    let writeWithoutPreview = false
+
+    for (const row of rows) {
+      const id = row?.request_id
+
+      if (!isRequestId(id) || answered.has(id)) {
+        continue
       }
 
-      requestOf.clear()
-      next.forEach((id, previewId) => requestOf.set(previewId, id))
+      const matches = candidatesFor(sid, row.command)
 
-      if (changed) {
-        bump()
+      if (matches.length === 1) {
+        live.set(matches[0][0], id) // two previews with the same text would be ambiguous: left to the native card
+      } else if (matches.length === 0 && typeof row.command === 'string' && WRITE_TOOL_LINE.test(row.command)) {
+        writeWithoutPreview = true
       }
+    }
 
-      for (const [previewId, id] of next) {
-        const decision = decisions.get(previewId)
+    let changed = false
 
-        if (decision && decision.status === 'queued') {
-          await respond(previewId, id, decision.choice)
-        }
+    for (const [previewId, requestId] of live) {
+      const card = cards.get(previewId)
+
+      if (!card || card.requestId !== requestId) {
+        cards.set(previewId, { choice: null, error: undefined, requestId, sessionId: sid, settledAt: 0, status: 'pending' })
+        changed = true
       }
+    }
 
-      if (!wantsPolling()) {
-        stopTimer()
+    for (const [previewId, card] of cards) {
+      if (card.sessionId === sid && (card.status === 'pending' || card.status === 'failed') && live.get(previewId) !== card.requestId) {
+        card.status = 'answered' // gone from the pending list without our click: answered on the native card, timed out or cancelled
+        card.settledAt = now()
+        changed = true
       }
-    })().finally(() => {
-      sweeping = null
+    }
+
+    if (changed) {
+      bump()
+    }
+
+    if (writeWithoutPreview && mayRecover && (await recover(sid))) {
+      await pass(sid, false)
+    }
+  }
+
+  function sweep(sid) {
+    if (sweeping.has(sid)) {
+      return sweeping.get(sid)
+    }
+
+    if (disposed || !sid || !gatewayOpen()) {
+      return Promise.resolve()
+    }
+
+    const run = pass(sid, true).finally(() => {
+      sweeping.delete(sid)
     })
 
-    return sweeping
+    sweeping.set(sid, run)
+
+    return run
   }
 
-  /** Keep a preview the gateway returned (from a `tool.complete` event). */
+  /** Keep a preview the gateway returned (from a `tool.complete` event of a chat), and watch that chat's approvals for a while. */
   function ingest(event) {
     const preview = previewFromEvent(event)
 
@@ -185,146 +238,262 @@ export function createStore({ request, sessionId, gatewayOpen = () => true, setT
       return false
     }
 
+    const sid = typeof event?.session_id === 'string' && isSessionId(event.session_id) ? event.session_id : null
+
+    // A preview belongs to the chat it ran in. One that names no chat, or an id two chats both claim, is never drawn: the native card stays the approval.
+    if (!sid || !keep(preview.previewId, sid)) {
+      return false
+    }
+
     previews.delete(preview.previewId)
-    previews.set(preview.previewId, preview.wire)
+    previews.set(preview.previewId, { session: sid, wire: preview.wire })
 
     while (previews.size > MAX_KEPT) {
       const oldest = previews.keys().next().value
 
       previews.delete(oldest)
-      decisions.delete(oldest)
-      requestOf.delete(oldest)
-      seen.delete(oldest)
+      cards.delete(oldest)
     }
 
+    watch(sid)
     bump()
 
     return true
   }
 
-  // A preview this window never saw live (the app was reopened or reconnected, a chat was opened late, an event was dropped) is fetched from the server's own
-  // replay of that chat's events: `session.events.since`, the read-only RPC the app itself uses to catch up after a reconnect. Only `tool.complete` events of
-  // the exact preview tool are kept, by the same rule as a live one, so what is drawn is still what the gateway returned. A few tries per preview, spaced out.
-  const recoverTries = new Map() // preview_id -> {n, at}
-  let recovering = null
+  const contested = new Set() // preview ids two chats both claimed
 
-  function recover(previewId) {
-    if (previews.has(previewId) || recovering || !request || disposed || !gatewayOpen() || mode === 'native') {
-      return recovering ?? Promise.resolve(previews.has(previewId))
-    }
+  function keep(previewId, sid) {
+    if (contested.has(previewId)) return false
 
-    const sid = sessionId()
-    const tried = recoverTries.get(previewId) ?? { at: 0, n: 0 }
+    const held = previews.get(previewId)
 
-    if (!sid || tried.n >= RECOVER_TRIES || Date.now() - tried.at < RECOVER_GAP_MS) {
-      return Promise.resolve(false)
-    }
-
-    recoverTries.set(previewId, { at: Date.now(), n: tried.n + 1 })
-    recovering = (async () => {
-      try {
-        const result = await request('session.events.since', { last_seen: 0, session_id: sid })
-
-        for (const event of Array.isArray(result?.events) ? result.events : []) {
-          if (event && event.type === 'tool.complete') {
-            ingest({ payload: event.payload, type: 'tool.complete' })
-          }
-        }
-      } catch {
-        // An older server without the method: the live event (or the native card) is all there is.
-      }
-
-      recovering = null
+    if (held && held.session !== sid) {
+      contested.add(previewId)
+      previews.delete(previewId)
+      cards.delete(previewId)
       bump()
 
-      return previews.has(previewId)
-    })()
+      return false
+    }
 
-    return recovering
+    return true
   }
+
+  /** A preview was just made in this chat: look for its approval for the next 15 minutes (a preview lives that long). */
+  function watch(sid) {
+    const s = session(sid)
+
+    s.until = now() + POLL_BUDGET_MS
+    ensureTimer()
+    void sweep(sid)
+  }
+
+  // A preview this window never saw live (the app was reopened or reconnected, the chat was opened late, an event was dropped) is fetched from the server's
+  // own replay of that chat's events: `session.events.since`, the read-only RPC the app itself uses to catch up after a reconnect. Only `tool.complete`
+  // events of the exact preview tool are kept, by the same rule as a live one, so what is drawn is still what the gateway returned. A few tries per chat.
+  async function recover(sid) {
+    const s = session(sid)
+
+    if (disposed || !s.route || s.recoverTries >= RECOVER_TRIES || now() - s.recoverAt < RECOVER_GAP_MS) {
+      return false
+    }
+
+    s.recoverAt = now()
+    s.recoverTries += 1
+
+    let found = false
+
+    try {
+      const result = await request(s.route, 'session.events.since', { last_seen: 0, session_id: sid })
+
+      for (const event of Array.isArray(result?.events) ? result.events : []) {
+        if (event && event.type === 'tool.complete') {
+          found = ingestQuiet({ payload: event.payload, session_id: sid, type: 'tool.complete' }) || found
+        }
+      }
+    } catch {
+      // An older server without the method: the live event (or the native card) is all there is.
+    }
+
+    return found
+  }
+
+  // Ingest without starting another watch/sweep (recover() runs inside a sweep).
+  function ingestQuiet(event) {
+    const preview = previewFromEvent(event)
+
+    if (!preview) {
+      return false
+    }
+
+    if (!keep(preview.previewId, event.session_id)) {
+      return false
+    }
+
+    previews.delete(preview.previewId)
+    previews.set(preview.previewId, { session: event.session_id, wire: preview.wire })
+    bump()
+
+    return true
+  }
+
+  async function respond(previewId, choice) {
+    const card = cards.get(previewId)
+    const route = sessions.get(card.sessionId)?.route
+
+    card.status = 'sending'
+    card.choice = choice
+    card.error = undefined
+    answered.add(card.requestId)
+    bump()
+
+    try {
+      if (disposed) throw new Error('The plugin was reloaded: answer on the approval card.')
+      if (!route) throw new Error('This chat is not reachable from here right now.')
+      if (route.active && !sameRoute(route, activeRoute())) throw new Error('The active connection changed since this card was drawn: answer on the approval card.')
+
+      // Fresh look on the same route, immediately before answering: the very request the card shows must still be pending, with the gateway's exact text.
+      const fresh = await request(route, 'approval.pending', { session_id: card.sessionId })
+      const text = previews.get(previewId)?.wire.text
+      const still = (Array.isArray(fresh?.approvals) ? fresh.approvals : []).some(r => r?.request_id === card.requestId && text !== undefined && isApprovalFor(r.command, text))
+
+      if (!still) {
+        card.status = 'failed'
+        card.error = 'That approval is no longer waiting (it may have been answered on the approval card).'
+        card.settledAt = now()
+        bump()
+
+        return
+      }
+
+      const result = await request(route, 'approval.respond', { all: false, choice, request_id: card.requestId, session_id: card.sessionId })
+      const resolved = result && typeof result === 'object' ? Number(result.resolved) : 0
+
+      card.status = resolved > 0 ? (choice === 'once' ? 'approved' : 'rejected') : 'failed'
+      card.error = resolved > 0 ? undefined : 'That approval is no longer waiting (it may have been answered on the approval card).'
+      card.settledAt = now()
+    } catch (error) {
+      answered.delete(card.requestId)
+      card.status = 'failed'
+      card.error = error instanceof Error ? error.message : String(error)
+    }
+
+    bump()
+  }
+
+  const visible = card => card.status === 'pending' || card.status === 'sending' || card.status === 'failed' || ((card.status === 'approved' || card.status === 'rejected') && now() - card.settledAt < SETTLE_MS)
 
   return {
     ingest,
     recover,
+    sweep,
 
-    wire: id => previews.get(id),
-    mode: () => mode,
+    wire: id => previews.get(id)?.wire,
+    previewIds: () => [...previews.keys()],
 
-    /** Record the person's choice for an item; it is sent as soon as (or while) Hermes asks about it. */
-    decide(previewId, choice) {
-      if (!previews.has(previewId) || (choice !== 'once' && choice !== 'deny')) {
-        return false
-      }
-
-      const existing = decisions.get(previewId)
-
-      if (existing && (existing.status === 'sending' || existing.status === 'done')) {
-        return false
-      }
-
-      decisions.set(previewId, { choice, status: 'queued' })
-      bump()
-      ensureTimer()
-      void sweep()
-
-      return true
+    /** The previews to draw above this chat's composer: the ones Hermes is asking about, and a just-answered one for a few seconds. */
+    cardsFor(sid) {
+      return [...cards].filter(([, card]) => card.sessionId === sid && visible(card)).map(([previewId, card]) => ({ previewId, ...card }))
     },
 
-    /** Where an item stands. */
+    /** Record the person's choice for a preview that is waiting, and answer it now. Nothing is queued: an approval that is not pending is never answered. */
+    decide(previewId, choice, requestId) {
+      const card = cards.get(previewId)
+
+      // The click is for the request the card showed when it was drawn: a card that has since moved to another request answers nothing.
+      if (disposed || !card || card.requestId !== requestId || (choice !== 'once' && choice !== 'deny') || (card.status !== 'pending' && card.status !== 'failed')) {
+        return Promise.resolve(false)
+      }
+
+      return respond(previewId, choice).then(() => true)
+    },
+
+    /** Where a preview stands: 'none' before any approval for it has been seen. */
     statusOf(previewId) {
-      const decision = decisions.get(previewId)
+      const card = cards.get(previewId)
 
-      if (decision) {
-        if (decision.status === 'done') {
-          return { kind: decision.choice === 'once' ? 'approved' : 'skipped' }
-        }
-
-        if (decision.status === 'failed') {
-          return { error: decision.error, kind: 'failed' }
-        }
-
-        return { choice: decision.choice, kind: decision.status === 'sending' ? 'sending' : 'queued' }
-      }
-
-      if (requestOf.has(previewId)) {
-        return { kind: 'pending' }
-      }
-
-      return { kind: seen.has(previewId) ? 'answered' : 'undecided' }
+      return card ? { error: card.error, kind: card.status } : { kind: 'none' }
     },
 
-    /** A card is on screen: keep looking for its approvals. Returns the release function. */
-    retain() {
-      refs += 1
+    /** The route that answered for this chat (null until one did) - what the card's buttons would use. */
+    routeOf: sid => sessions.get(sid)?.route ?? null,
+
+    /** A card for this chat is on screen: look once now (it may have opened late), and keep looking while it has a preview to find. */
+    retain(sid) {
+      if (!sid) {
+        return () => {}
+      }
+
+      const s = session(sid)
+
+      s.refs += 1
+
+      if (s.until <= now() && [...previews.values()].some(p => p.session === sid)) {
+        s.until = now() + POLL_BUDGET_MS
+      }
+
       ensureTimer()
-      void sweep()
+      void sweep(sid)
 
       let released = false
 
       return () => {
         if (!released) {
           released = true
-          refs = Math.max(0, refs - 1)
+          s.refs = Math.max(0, s.refs - 1)
 
-          if (!wantsPolling()) {
+          if (![...sessions.values()].some(wantsPolling)) {
             stopTimer()
           }
         }
       }
     },
 
+    /** A mounted card takes over an approval request of its chat (the feature hides the native card for exactly that request in exactly that chat). Returns the release. */
+    claim(sessionId, requestId) {
+      if (!isSessionId(sessionId) || !isRequestId(requestId)) {
+        return () => {}
+      }
+
+      const key = `${sessionId}\u0000${requestId}`
+
+      claims.set(key, (claims.get(key) ?? 0) + 1)
+      bump()
+
+      let released = false
+
+      return () => {
+        if (!released) {
+          released = true
+          claims.set(key, (claims.get(key) ?? 1) - 1)
+
+          if ((claims.get(key) ?? 0) <= 0) {
+            claims.delete(key)
+          }
+
+          bump()
+        }
+      }
+    },
+
+    claimed: () => [...claims.keys()].map(key => {
+      const [sessionId, requestId] = key.split('\u0000')
+
+      return { requestId, sessionId }
+    }),
+
     /** The plugin was unloaded or reloaded: this store never asks or answers again. */
     dispose() {
       disposed = true
       stopTimer()
       listeners.clear()
-      decisions.clear()
+      claims.clear()
     },
 
-    sweep,
     subscribe: fn => (listeners.add(fn), () => listeners.delete(fn)),
     snapshot: () => version,
     /** For tests and diagnostics. */
-    debug: () => ({ answered: [...answered], decisions: [...decisions], pending: [...requestOf], previews: [...previews.keys()] })
+    debug: () => ({ answered: [...answered], cards: [...cards], claims: [...claims.keys()], contested: [...contested], previews: [...previews.keys()], routes: [...sessions].map(([sid, s]) => [sid, s.route]) })
   }
 }
