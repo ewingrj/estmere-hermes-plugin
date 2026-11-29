@@ -20,7 +20,7 @@ import { RootTooltipProvider } from '../src/components/ui/tooltip'
 import { emitGatewayEvent } from '../src/contrib/events'
 import { loadRuntimePlugin } from '../src/contrib/runtime-loader'
 import { ProfileI18nProvider as I18nProvider } from '../src/i18n/profile-provider'
-import { $gateway, configureGatewayRegistry, gatewayRouteState, requestGatewayForAgent } from '../src/store/gateway'
+import { $gateway, configureGatewayRegistry, ensureGatewayForAgent, requestGatewayForAgent } from '../src/store/gateway'
 import { approvalKindFields, receiveApprovalRequest } from '../src/store/prompts'
 import { rememberServerRequest } from '../src/store/server-requests'
 import { $activeSessionId, $gatewayState } from '../src/store/session'
@@ -49,7 +49,7 @@ const routes = ['conn-a', 'conn-b'].map((connectionId, i) => ({ connectionId, mo
 }
 
 // -- what the real app's stream wiring does, in small: per-chat messages from the events, approvals parked from the server request ---------------
-interface Chat { directiveSent?: boolean; id: string; label: string; messages: ThreadMessage[]; preview?: { fingerprint: string; id: string }; user: string }
+interface Chat { directiveSent?: boolean; live?: boolean; parked?: Set<string>; id: string; label: string; messages: ThreadMessage[]; preview?: { fingerprint: string; id: string }; user: string }
 const chats = new Map<string, Chat>()
 const listeners = new Set<() => void>()
 let version = 0
@@ -110,8 +110,15 @@ function onServerRequest(request: { id: string; method: string; params: Record<s
   if (request.method !== 'approval') return
 
   const p = request.params
-
   const owner = chats.get(str(p.session_id))
+  const rid = str(p.request_id) || request.id
+
+  if (owner) {
+    owner.parked ??= new Set()
+    if (owner.parked.has(rid)) return
+    owner.parked.add(rid)
+  }
+
 
   if (directive && owner?.preview && !owner.directiveSent) {
     owner.directiveSent = true
@@ -138,14 +145,13 @@ function onServerRequest(request: { id: string; method: string; params: Record<s
 // as live ones; an approval is parked for the native card exactly once.
 function pump(connectionId: string, chat: Chat) {
   let seen = 0
-  const parked = new Set<string>()
 
   const tick = async () => {
     try {
       const since = await requestGatewayForAgent<{ events?: Array<{ payload?: Record<string, unknown>; type: string }> }>(connectionId, 'default', 'session.events.since', { last_seen: 0, session_id: chat.id })
       const events = since.events ?? []
 
-      for (const ev of events.slice(seen)) onEvent({ ...ev, session_id: chat.id })
+      if (!chat.live) for (const ev of events.slice(seen)) onEvent({ ...ev, session_id: chat.id })
       seen = events.length
 
       const pending = await requestGatewayForAgent<{ approvals?: Array<Record<string, unknown>> }>(connectionId, 'default', 'approval.pending', { session_id: chat.id })
@@ -153,8 +159,7 @@ function pump(connectionId: string, chat: Chat) {
       for (const row of pending.approvals ?? []) {
         const id = str(row.request_id)
 
-        if (id && !parked.has(id)) {
-          parked.add(id)
+        if (id) {
           onServerRequest({ id: `srq-${id}`, method: 'approval', params: { ...row, session_id: chat.id } })
         }
       }
@@ -213,18 +218,35 @@ function Page() {
     started = true
     void (async () => {
       try {
-        configureGatewayRegistry({ onEvent, onServerRequest } as never)
+        // Events and server requests that reach us from the registry's own sockets are live ones; the pump below only fills in what a socket did not deliver.
+        const live = (event: { payload?: Record<string, unknown>; session_id?: string; type: string }) => {
+          const chat = event.session_id ? chats.get(event.session_id) : undefined
+
+          if (chat && !/gateway\./.test(event.type)) chat.live = true
+          onEvent(event)
+        }
+
+        configureGatewayRegistry({ onEvent: live, onServerRequest } as never)
         $gatewayState.set('open' as never)
         if (which !== 'none') await loadRuntimePlugin(which === 'old' ? oldPlugin : newPlugin, 'live harness')
         // Connection A is the app's ACTIVE gateway; B is open beside it.
         await requestGatewayForAgent('conn-a', 'default', 'client.capabilities', { server_requests: true })
-        $gateway.set(gatewayRouteState('conn-a', 'default').gateway)
+        await ensureGatewayForAgent('conn-a', 'default') // the app's own activation: `$gateway` (what `host.request` hits) becomes connection A's socket
+        if (!$gateway.get()) throw new Error('the active gateway is not set after ensureGatewayForAgent')
 
         const a = await open('conn-a', 'Connection A · member runtime (the active gateway)', 'Please fix that posted journal entry as we discussed.')
         const b = await open('conn-b', 'Connection B · second connection, open in the same app', 'Please fix the memo on that entry.')
 
         $activeSessionId.set(focus === 'other' ? b.id : a.id)
         ;(window as unknown as { __chats: unknown }).__chats = { a: a.id, b: b.id }
+        // For the proof: what the ACTIVE gateway answers when asked about a chat that lives on the other connection (what the previous release did).
+        ;(window as unknown as { __askActive: unknown }).__askActive = async (sid: string) => {
+          try {
+            return { ok: await $gateway.get()!.request('approval.pending', { session_id: sid }) }
+          } catch (e) {
+            return { error: String((e as Error)?.message ?? e).slice(0, 200) }
+          }
+        }
         setReady([a, b])
       } catch (e) {
         setError(String((e as Error)?.stack ?? e))

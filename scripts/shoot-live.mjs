@@ -103,7 +103,9 @@ await scenario('04-previous-release-0.1.1-same-state', 'plugin=old&focus=other&d
   await page.waitForSelector('[data-pane="a"] [data-estmere-changeset]', { timeout: 30000 })
   await page.waitForTimeout(6000)
 
-  return { approveButtonsOnOldCard: await page.locator('[data-pane="a"] [data-estmere-changeset] [data-action]').count(), oldCardHint: await text(page, '[data-pane="a"] [data-native-hint]'), oldCardStatus: await text(page, '[data-pane="a"] [data-change-set-status]'), nativeCardDisplay: await display(page, nativeA) }
+  const asked = await page.evaluate(() => window.__askActive(window.__chats.b))
+
+  return { activeGatewayAnswersAboutChatB: asked, approveButtonsOnOldCard: await page.locator('[data-pane="a"] [data-estmere-changeset] [data-action]').count(), oldCardHint: await text(page, '[data-pane="a"] [data-native-hint]'), oldCardStatus: await text(page, '[data-pane="a"] [data-change-set-status]'), nativeCardDisplay: await display(page, nativeA) }
 })
 
 fs.writeFileSync(path.join(out, 'live-run.json'), JSON.stringify(log, null, 2))
