@@ -26,7 +26,7 @@ This repository holds only the plugin source, its build, its tests and signed re
 
 * **A Mac:** [docs/INSTALL-MAC.md](docs/INSTALL-MAC.md).
 * **Updates for Mac and Windows:** [docs/UPDATES.md](docs/UPDATES.md): a small signed-release updater (`updater/`, Go, standard library only) that verifies an ed25519 signature before it replaces `plugin.js`.
-* **Making a release (maintainers):** [docs/SIGNING.md](docs/SIGNING.md). The release private key is made on a maintainer's own machine and is never in this repository or on any server.
+* **Making a release:** [docs/RELEASING.md](docs/RELEASING.md) (engineering prepares, RJ's Mac signs with Touch ID). One-time key setup: [docs/SIGNING.md](docs/SIGNING.md). The release private key is made on a maintainer's own machine and is never in this repository or on any server.
 
 ## Develop
 

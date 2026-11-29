@@ -1,3 +1,5 @@
+> The key now lives in 1Password; releases are signed with `release/sign-with-1password.sh <version>` (see [RELEASING.md](RELEASING.md)). This page is the one-time key setup and the manual route.
+
 # Signing a release (RJ, on your own machine)
 
 Members' updaters accept a `plugin.js` only if its sha256 is named in a `manifest.json` carrying an **ed25519 signature** from your key. The private key is made once, on your own computer, and **never goes
