@@ -1,20 +1,37 @@
 // Runs inside a Hermes Desktop checkout (v0.23.4, the version members run): `sh scripts/test-in-hermes.sh <hermes checkout>` copies this file and the built
-// plugin there and runs vitest. It loads plugin.js through the app's REAL runtime loader (import allowlist, SDK shim, error boundary), draws a directive through the
-// app's real transcript-directive leaf, and answers through the app's real `$gateway` store, comparing with what the native card's own `answerApproval` sends.
-import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
+// plugin there and runs vitest. The plugin is loaded through the app's REAL runtime loader (import allowlist, SDK shim, error boundary); the card is drawn by
+// the app's REAL `composer.top` slot, beside the app's REAL native approval stack (`PendingApprovalStack`); answers go through the app's real `$gateway` store and
+// its real `host.requestProfile` route (only the sockets behind the gateways are fakes). Two connections: an ACTIVE gateway and a second route.
+import { AssistantRuntimeProvider, type ThreadMessage, useExternalStoreRuntime } from '@assistant-ui/react'
+import { act, cleanup, fireEvent, render as renderUi, waitFor } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { ReactNode } from 'react'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { ComposerTopSlot } from '@/app/chat/composer/composer-top-slot'
+import { PendingApprovalStack } from '@/components/assistant-ui/tool/approval'
 import { TranscriptDirectiveLeaf } from '@/components/assistant-ui/transcript-directive'
 import type { HermesGateway } from '@/hermes'
 import { $gateway } from '@/store/gateway'
-import { answerApproval } from '@/store/prompts'
+import { answerApproval, clearAllPrompts, setApprovalRequest } from '@/store/prompts'
 import { $activeSessionId, $gatewayState } from '@/store/session'
+import { stubMenuDomApis, stubResizeObserver } from '@/test/jsdom'
 
 import { emitGatewayEvent } from './events'
 import { loadRuntimePlugin, unloadRuntimePlugin } from './runtime-loader'
 import { routeBlobImportsToDataUrls } from './runtime-loader.test-helpers'
+
+const routed = vi.hoisted(() => ({ byConnection: {} as Record<string, (method: string, params: Record<string, unknown>) => Promise<unknown>> }))
+
+vi.mock('@/store/gateway', async importOriginal => {
+  const original = await importOriginal<typeof import('@/store/gateway')>()
+
+  return {
+    ...original,
+    requestGatewayForAgent: vi.fn(async (connectionId: string, _profile: string, method: string, params: Record<string, unknown>) => routed.byConnection[connectionId](method, params))
+  }
+})
 
 const base = process.env.ESTMERE_PLUGIN_REPO
 
@@ -23,282 +40,309 @@ if (!base) {
 }
 
 const source = readFileSync(join(base, 'plugin.js'), 'utf8')
-const fixture = (name: string) => JSON.parse(readFileSync(join(base, 'tests/fixtures', `${name}.json`), 'utf8')) as Record<string, unknown> & { change_set: string; fingerprint: string }
+const fixture = (name: string) => JSON.parse(readFileSync(join(base, 'tests/fixtures', `${name}.json`), 'utf8')) as Record<string, unknown> & { change_set: string; fingerprint: string; preview_id: string }
 const native = (name: string) => (JSON.parse(readFileSync(join(base, 'tests/fixtures/native', `${name}.native.json`), 'utf8')) as { command: string }).command
 // What the server's approval display filter does to the card text.
 const filtered = (text: string) => text.replace(/ {20,}/g, run => `⟨+${run.length} whitespace chars⟩`)
-const hex = (n: number) => n.toString(16).padStart(2, '0').repeat(16)
-
 const realPayload = (name: string) => JSON.parse(readFileSync(join(base, 'tests/fixtures/events', `${name}.tool-complete.json`), 'utf8')) as { result: { result: string } }
 
-/** The tool.complete the member runtime REALLY sends (made by the real tui_gateway code), with the preview id of the test. */
-function previewEvent(id: string, name: string) {
+/** The tool.complete the member runtime REALLY sends (made by the real tui_gateway code), for a chat, with the preview id of the test. */
+function previewEvent(sessionId: string, name: string, id?: string) {
   const payload = realPayload(name)
-  const inner = JSON.parse(payload.result.result) as { data: Record<string, unknown> }
 
-  inner.data.preview_id = id
+  if (id) {
+    const inner = JSON.parse(payload.result.result) as { data: Record<string, unknown> }
 
-  return { payload: { ...payload, result: { result: JSON.stringify(inner) } }, session_id: 's1', type: 'tool.complete' }
+    inner.data.preview_id = id
+    payload.result = { result: JSON.stringify(inner) }
+  }
+
+  return { payload, session_id: sessionId, type: 'tool.complete' }
 }
 
-/** A fake gateway: approval.pending lists `pending`; approval.respond removes the row. */
-function fakeGateway(pending: Array<{ command: string; request_id: string }> = [], opts: { events?: unknown[]; noPending?: boolean } = {}) {
-  const state = { pending: [...pending] }
+/** A fake gateway socket (one connection): holds chats by runtime id, refuses the rest the way the real one does. */
+function connection(name: string, chats: Record<string, Array<{ command: string; request_id: string }>>, opts: { failRespond?: boolean } = {}) {
+  const calls: Array<{ method: string; params: Record<string, unknown> }> = []
 
-  const request = vi.fn(async (method: string, params: Record<string, unknown>) => {
-    if (method === 'session.events.since') return { events: opts.events ?? [], latest_seq: 0, truncated: false }
+  const request = async (method: string, params: Record<string, unknown>) => {
+    calls.push({ method, params })
 
-    if (method === 'approval.pending') {
-      if (opts.noPending) throw new Error('unknown method approval.pending')
+    const rows = chats[String(params.session_id)]
 
-      return { approvals: state.pending.map(r => ({ ...r })) }
-    }
+    if (!rows) throw new Error(`session-scoped RPC rejected: method=${method} session_id='${params.session_id}' not in memory (${name})`)
+    if (method === 'session.events.since') return { events: [], latest_seq: 0, truncated: false }
+    if (method === 'approval.pending') return { approvals: rows.map(r => ({ ...r })) }
 
     if (method === 'approval.respond') {
-      const at = state.pending.findIndex(r => r.request_id === params.request_id)
+      if (opts.failRespond) throw new Error('socket closed')
+
+      const at = rows.findIndex(r => r.request_id === params.request_id)
 
       if (at < 0) return { resolved: 0 }
-      state.pending.splice(at, 1)
+      rows.splice(at, 1)
 
       return { resolved: 1 }
     }
 
     throw new Error(`unexpected ${method}`)
-  })
+  }
 
-  $gateway.set({ request } as unknown as HermesGateway)
-
-  return { request, state }
+  return { calls, request, responds: () => calls.filter(c => c.method === 'approval.respond').map(c => c.params) }
 }
 
-const responds = (request: ReturnType<typeof vi.fn>) => request.mock.calls.filter(c => c[0] === 'approval.respond').map(c => c[1] as Record<string, unknown>)
+type Conn = ReturnType<typeof connection>
+
+/** Make the app's active gateway `active` and `others` its other connections (reachable through host.requestProfile). */
+function wireConnections(active: Conn, others: Record<string, Conn> = {}) {
+  $gateway.set({ request: active.request } as unknown as HermesGateway)
+  routed.byConnection = Object.fromEntries(Object.entries(others).map(([id, c]) => [id, c.request]))
+  ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+    getProfileRoutes: async () => Object.keys(others).map(id => ({ connectionId: id, mode: 'remote', profile: 'default', targetProfile: 'default' }))
+  }
+}
+
+function Runtime({ children }: { children: ReactNode }) {
+  const runtime = useExternalStoreRuntime<ThreadMessage>({ isRunning: false, messages: [], onNew: async () => {} })
+
+  return <AssistantRuntimeProvider runtime={runtime}>{children}</AssistantRuntimeProvider>
+}
+
+/** The chat's transcript bottom (the native approval stack) and the composer's top slot for the same chat. */
+const chat = (sessionId: string) => (
+  <Runtime>
+    <PendingApprovalStack />
+    <ComposerTopSlot sessionId={sessionId} />
+  </Runtime>
+)
+
+const park = (sessionId: string, name: string, requestId: string) =>
+  act(() => void setApprovalRequest({ choices: ['once', 'deny'], command: native(name), description: 'change the books in QuickBooks', requestId, serverRequestId: `srq-${requestId}`, sessionId }))
+
+const nativeCard = (container: HTMLElement, requestId: string) => container.querySelector<HTMLElement>(`[data-slot="tool-approval-card"][data-request-id="${requestId}"]`)
+const displayed = (el: Element | null) => (el ? getComputedStyle(el).display : 'absent')
 const click = (container: HTMLElement, selector: string) => act(() => void fireEvent.click(container.querySelector(selector)!))
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+const cardOf = (container: HTMLElement) => container.querySelector('[data-estmere-changeset]')
 
-let restore: () => void
+beforeAll(() => {
+  stubMenuDomApis()
+  stubResizeObserver()
+})
 
 beforeEach(async () => {
-  restore = routeBlobImportsToDataUrls()
+  vi.restoreAllMocks()
   $gatewayState.set('open' as never)
-  $activeSessionId.set('s1')
+  routeBlobImportsToDataUrls()
   expect(await loadRuntimePlugin(source, 'estmere test')).toBe('estmere')
 })
 
 afterEach(() => {
   cleanup()
   unloadRuntimePlugin('estmere')
+  clearAllPrompts()
   $gateway.set(null)
   $activeSessionId.set(null)
-  restore()
+  delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
 })
 
-const single = (id: string, fp = '') => render(<TranscriptDirectiveLeaf text={`::estmere-changeset{preview_id="${id}"${fp ? ` fingerprint="${fp}"` : ''}}`} />)
+describe('estmere plugin: one card, drawn from the pending approval and the preview, with no directive from the assistant', () => {
+  it('the card appears by itself, the native card for that request is hidden, and Approve answers it exactly as the native card would', async () => {
+    const conn = connection('member', { s1: [{ command: filtered(native('je-edit')), request_id: 'req-1' }] })
 
-describe('estmere plugin: the first live test (real event shape, late directive, a preview never seen live)', () => {
-  it('draws the card from the REAL tool.complete event, and also when the directive is only written later (after the approval is already pending)', async () => {
-    const id = hex(31)
+    wireConnections(conn)
+    $activeSessionId.set('s1')
+    const { container } = renderUi(chat('s1'))
 
-    fakeGateway([{ command: filtered(native('je-edit')), request_id: 'req-1' }])
-    emitGatewayEvent(previewEvent(id, 'je-edit') as never)
-    // The turn's first message had no directive: the card is drawn when a later message carries it.
-    const { container } = single(id, fixture('je-edit').fingerprint)
+    emitGatewayEvent(previewEvent('s1', 'je-edit') as never)
+    park('s1', 'je-edit', 'req-1')
 
-    await waitFor(() => expect(container.querySelector('[data-change-set-status="pending"]')).not.toBeNull())
+    await waitFor(() => expect(cardOf(container)).not.toBeNull())
+    expect(container.querySelector('[data-change-set-status="pending"]')?.textContent).toMatch(/Waiting for your decision/)
     expect(container.querySelector('[data-change-set-body]')?.textContent).toMatch(/Edit journal/)
-    expect(container.querySelector('[data-change-set-banner="danger"]')).toBeNull()
+    // ONE card: the native one is still in the DOM (so its own keys and fallbacks keep working) but is not displayed, and neither is its empty frame.
+    expect(nativeCard(container, 'req-1')).not.toBeNull()
+    await waitFor(() => expect(displayed(nativeCard(container, 'req-1'))).toBe('none'))
+    expect(displayed(container.querySelector('[data-approval-stack]'))).toBe('none')
+    // No Details toggle, no exact-text toggle.
+    expect(container.querySelector('[data-change-set-details], [data-change-set-text], details')).toBeNull()
+
+    click(container, '[data-action="approve"]')
+    await waitFor(() => expect(container.querySelector('[data-change-set-status="approved"]')).not.toBeNull())
+    expect(conn.responds()).toEqual([{ all: false, choice: 'once', request_id: 'req-1', session_id: 's1' }])
+
+    // What the native card's own fallback sends for the same request.
+    const nativeSide = connection('native', { s1: [] })
+
+    await answerApproval({ request: nativeSide.request } as never, { requestId: 'req-1', serverRequestId: undefined, sessionId: 's1' } as never, 'once')
+    expect(nativeSide.responds()[0]).toMatchObject(conn.responds()[0])
   })
 
-  it('recovers a preview this window never saw live, from the server\'s replay of the chat\'s events', async () => {
-    const id = hex(32)
+  it('Reject sends deny', async () => {
+    const conn = connection('member', { s1: [{ command: filtered(native('je-edit')), request_id: 'req-1' }] })
 
-    fakeGateway([{ command: filtered(native('je-edit')), request_id: 'req-1' }], { events: [{ payload: previewEvent(id, 'je-edit').payload, type: 'tool.complete' }] })
-    const { container } = single(id, fixture('je-edit').fingerprint)
+    wireConnections(conn)
+    $activeSessionId.set('s1')
+    const { container } = renderUi(chat('s1'))
 
-    await waitFor(() => expect(container.querySelector('[data-change-set-body]')).not.toBeNull(), { timeout: 4000 })
-    await waitFor(() => expect(container.querySelector('[data-change-set-status="pending"]')).not.toBeNull())
+    emitGatewayEvent(previewEvent('s1', 'je-edit') as never)
+    park('s1', 'je-edit', 'req-1')
+    await waitFor(() => expect(cardOf(container)).not.toBeNull())
+    click(container, '[data-action="skip"]')
+    await waitFor(() => expect(container.querySelector('[data-change-set-status="rejected"]')?.textContent).toMatch(/Rejected/))
+    expect(conn.responds()).toEqual([{ all: false, choice: 'deny', request_id: 'req-1', session_id: 's1' }])
   })
 
-  it('without any way to get it, the card says so plainly and the native card stays the way to decide', async () => {
-    fakeGateway()
-    const { container } = single(hex(33), fixture('je-edit').fingerprint)
+  it('a preview made earlier is drawn too when the card is opened late (the composer mounts after the approval is pending)', async () => {
+    const conn = connection('member', { s1: [{ command: filtered(native('je-edit')), request_id: 'req-1' }] })
 
-    await sleep(200)
-    expect(container.querySelector('[data-estmere-changeset-note]')?.textContent).toMatch(/approval card below shows the full text/)
-    expect(container.querySelector('[data-action="approve"]')).toBeNull()
+    wireConnections(conn)
+    $activeSessionId.set('s1')
+    emitGatewayEvent(previewEvent('s1', 'je-edit') as never)
+    park('s1', 'je-edit', 'req-1')
+
+    const { container } = renderUi(chat('s1'))
+
+    await waitFor(() => expect(cardOf(container)).not.toBeNull())
+  })
+
+  it('the assistant\'s directive is one line, never a second card, and a wrong fingerprint in it turns it red', async () => {
+    const conn = connection('member', { s1: [{ command: filtered(native('je-edit')), request_id: 'req-1' }] })
+
+    wireConnections(conn)
+    $activeSessionId.set('s1')
+    emitGatewayEvent(previewEvent('s1', 'je-edit') as never)
+
+    const id = fixture('je-edit').preview_id
+    const line = renderUi(<TranscriptDirectiveLeaf text={`::estmere-changeset{preview_id="${id}" fingerprint="0123456789ab"}`} />)
+
+    await waitFor(() => expect(line.container.querySelector('[data-estmere-directive-line]')).not.toBeNull())
+    expect(line.container.querySelector('[data-estmere-directive-line]')?.textContent).toMatch(/names fingerprint 0123456789ab/)
+    expect(line.container.querySelector('[data-estmere-changeset], [data-action]')).toBeNull()
+  })
+
+  it('a drawing that disagrees with the gateway\'s text is NOT the approval: the native card stays on screen and a one-line note says why', async () => {
+    const conn = connection('member', { s1: [{ command: filtered(native('je-edit')), request_id: 'req-1' }] })
+    const ev = previewEvent('s1', 'je-edit')
+    const inner = JSON.parse(ev.payload.result.result) as { data: { ledger_change_set: unknown } }
+    // The gateway's text is untouched; only the drawing's data says something else (an account the text does not contain).
+    const rewrite = (node: unknown): unknown =>
+      typeof node === 'string' ? node.replace(/Shipping Expense/g, 'Zzyzx Holdings') : Array.isArray(node) ? node.map(rewrite) : node && typeof node === 'object' ? Object.fromEntries(Object.entries(node).map(([k, v]) => [k, rewrite(v)])) : node
+
+    inner.data.ledger_change_set = rewrite(inner.data.ledger_change_set)
+    ev.payload.result = { result: JSON.stringify(inner) }
+    wireConnections(conn)
+    $activeSessionId.set('s1')
+    const { container } = renderUi(chat('s1'))
+
+    emitGatewayEvent(ev as never)
+    park('s1', 'je-edit', 'req-1')
+    await waitFor(() => expect(container.querySelector('[data-estmere-changeset-declined]')).not.toBeNull())
+    expect(container.querySelector('[data-action]')).toBeNull()
+    expect(displayed(nativeCard(container, 'req-1'))).not.toBe('none')
+  })
+
+  it('a failed answer shows the reason and brings the native card back', async () => {
+    const conn = connection('member', { s1: [{ command: filtered(native('je-edit')), request_id: 'req-1' }] }, { failRespond: true })
+
+    wireConnections(conn)
+    $activeSessionId.set('s1')
+    const { container } = renderUi(chat('s1'))
+
+    emitGatewayEvent(previewEvent('s1', 'je-edit') as never)
+    park('s1', 'je-edit', 'req-1')
+    await waitFor(() => expect(displayed(nativeCard(container, 'req-1'))).toBe('none'))
+    click(container, '[data-action="approve"]')
+    await waitFor(() => expect(container.querySelector('[data-change-set-status="failed"]')?.textContent).toMatch(/socket closed/))
+    await waitFor(() => expect(displayed(nativeCard(container, 'req-1'))).not.toBe('none'))
+  })
+
+  it('without approval.pending on this build there is no card and the native card is the whole story', async () => {
+    const request = vi.fn(async () => {
+      throw new Error('unknown method approval.pending')
+    })
+
+    $gateway.set({ request } as unknown as HermesGateway)
+    $activeSessionId.set('s1')
+    const { container } = renderUi(chat('s1'))
+
+    emitGatewayEvent(previewEvent('s1', 'je-edit') as never)
+    park('s1', 'je-edit', 'req-1')
+    await sleep(300)
+    expect(cardOf(container)).toBeNull()
+    expect(displayed(nativeCard(container, 'req-1'))).not.toBe('none')
+  })
+
+  it('an approval that is not the QuickBooks write is never hidden', async () => {
+    const conn = connection('member', { s1: [{ command: filtered(native('je-edit')), request_id: 'req-1' }] })
+
+    wireConnections(conn)
+    $activeSessionId.set('s1')
+    const { container } = renderUi(chat('s1'))
+
+    emitGatewayEvent(previewEvent('s1', 'je-edit') as never)
+    act(() => void setApprovalRequest({ choices: ['once', 'deny'], command: 'rm -rf /tmp/x', description: 'dangerous command', requestId: 'req-other', serverRequestId: 'srq-o', sessionId: 's1' }))
+    await sleep(300)
+    expect(displayed(nativeCard(container, 'req-other'))).not.toBe('none')
+  })
+
+  it('unloading the plugin brings the native card back and leaves no style behind', async () => {
+    const conn = connection('member', { s1: [{ command: filtered(native('je-edit')), request_id: 'req-1' }] })
+
+    wireConnections(conn)
+    $activeSessionId.set('s1')
+    const { container } = renderUi(chat('s1'))
+
+    emitGatewayEvent(previewEvent('s1', 'je-edit') as never)
+    park('s1', 'je-edit', 'req-1')
+    await waitFor(() => expect(displayed(nativeCard(container, 'req-1'))).toBe('none'))
+    unloadRuntimePlugin('estmere')
+    await waitFor(() => expect(displayed(nativeCard(container, 'req-1'))).not.toBe('none'))
+    expect(document.querySelector('style[data-estmere-hide-native]')).toBeNull()
   })
 })
 
-describe('estmere plugin: one item', () => {
-  it('Approve answers the pending native approval with exactly what the native card\'s own fallback sends, then shows Approved', async () => {
-    const id = hex(1)
-    const gw = fakeGateway([{ command: filtered(native('je-edit')), request_id: 'req-1' }])
+describe('estmere plugin: two connections open in the same app', () => {
+  it('a chat on the SECOND connection while the other Hermes is the active gateway: the card finds its own connection, answers there, and the active one never hears about it', async () => {
+    const personal = connection('personal-hermes', { 'p-chat': [] }) // the active gateway: the other Hermes, with its own chat focused
+    const member = connection('member-runtime', { 'm-chat': [{ command: filtered(native('je-edit')), request_id: 'req-m' }] })
 
-    emitGatewayEvent(previewEvent(id, 'je-edit') as never)
-    const { container } = single(id)
+    wireConnections(personal, { 'conn-member': member })
+    $activeSessionId.set('m-chat')
+    const { container } = renderUi(chat('m-chat'))
 
-    await waitFor(() => expect(container.querySelector('[data-change-set-status="pending"]')).not.toBeNull())
+    emitGatewayEvent(previewEvent('m-chat', 'je-edit') as never)
+    park('m-chat', 'je-edit', 'req-m')
+    await waitFor(() => expect(cardOf(container)).not.toBeNull(), { timeout: 4000 })
+    await waitFor(() => expect(displayed(nativeCard(container, 'req-m'))).toBe('none'))
+
     click(container, '[data-action="approve"]')
     await waitFor(() => expect(container.querySelector('[data-change-set-status="approved"]')).not.toBeNull())
-
-    const ours = responds(gw.request)
-
-    expect(ours).toEqual([{ all: false, choice: 'once', request_id: 'req-1', session_id: 's1' }])
-
-    // The native card, answering the same request without a live server request in hand, sends the same call.
-    const nativeGw = fakeGateway()
-
-    await answerApproval({ request: nativeGw.request } as never, { requestId: 'req-1', serverRequestId: undefined, sessionId: 's1' } as never, 'once')
-    expect(responds(nativeGw.request)[0]).toMatchObject(ours[0])
+    expect(member.responds()).toEqual([{ all: false, choice: 'once', request_id: 'req-m', session_id: 'm-chat' }])
+    expect(personal.responds()).toEqual([])
+    expect(personal.calls.every(c => c.params.session_id === 'm-chat')).toBe(true)
+    expect(personal.calls.some(c => c.params.session_id === 'p-chat')).toBe(false)
   })
 
-  it('highlights the inline card while its approval is pending (same request as the card below)', async () => {
-    const id = hex(2)
+  it('two chats with the same approval pending, one per connection, each card answers its OWN connection', async () => {
+    const personal = connection('personal-hermes', { 'p-chat': [{ command: filtered(native('je-edit')), request_id: 'req-p' }] })
+    const member = connection('member-runtime', { 'm-chat': [{ command: filtered(native('je-edit')), request_id: 'req-m' }] })
 
-    fakeGateway([{ command: filtered(native('je-edit')), request_id: 'req-1' }])
-    emitGatewayEvent(previewEvent(id, 'je-edit') as never)
-    const { container } = single(id)
+    wireConnections(personal, { 'conn-member': member })
+    const left = renderUi(chat('p-chat'))
+    const right = renderUi(chat('m-chat'))
 
-    await waitFor(() => expect(container.querySelector('[data-change-set-status="pending"]')?.textContent).toMatch(/same request as the approval card below/))
-  })
+    emitGatewayEvent(previewEvent('p-chat', 'je-edit', 'a'.repeat(32)) as never)
+    emitGatewayEvent(previewEvent('m-chat', 'je-edit', 'b'.repeat(32)) as never)
+    // The same text is pending in both chats: each card is tied to the preview of ITS chat only.
+    await waitFor(() => expect(cardOf(left.container)).not.toBeNull(), { timeout: 4000 })
+    await waitFor(() => expect(cardOf(right.container)).not.toBeNull(), { timeout: 4000 })
 
-  it('a decision made before Hermes asks waits, then is sent when the approval appears', async () => {
-    const id = hex(3)
-    const gw = fakeGateway()
+    click(right.container, '[data-action="approve"]')
+    await waitFor(() => expect(right.container.querySelector('[data-change-set-status="approved"]')).not.toBeNull())
+    click(left.container, '[data-action="skip"]')
+    await waitFor(() => expect(left.container.querySelector('[data-change-set-status="rejected"]')).not.toBeNull())
 
-    emitGatewayEvent(previewEvent(id, 'je-edit') as never)
-    const { container } = single(id)
-
-    await waitFor(() => expect(gw.request).toHaveBeenCalled())
-    click(container, '[data-action="skip"]')
-    await waitFor(() => expect(container.querySelector('[data-change-set-status="queued"]')).not.toBeNull())
-    expect(responds(gw.request)).toHaveLength(0)
-    gw.state.pending.push({ command: filtered(native('je-edit')), request_id: 'req-late' })
-    await waitFor(() => expect(container.querySelector('[data-change-set-status="skipped"]')).not.toBeNull(), { timeout: 4000 })
-    expect(responds(gw.request)).toEqual([{ all: false, choice: 'deny', request_id: 'req-late', session_id: 's1' }])
-  })
-
-  it('without approval.pending it falls back: no buttons, "Approve on the card below"', async () => {
-    const id = hex(4)
-
-    fakeGateway([], { noPending: true })
-    emitGatewayEvent(previewEvent(id, 'je-edit') as never)
-    const { container } = single(id)
-
-    await waitFor(() => expect(container.querySelector('[data-native-hint]')?.textContent).toMatch(/Approve on the card below/))
-    expect(container.querySelector('[data-action="approve"]')).toBeNull()
-  })
-
-  it('answers nothing it cannot tie to the preview\'s exact text', async () => {
-    const id = hex(5)
-    const gw = fakeGateway([{ command: filtered(native('memo-only')), request_id: 'req-other' }])
-
-    emitGatewayEvent(previewEvent(id, 'je-edit') as never)
-    const { container } = single(id)
-
-    await waitFor(() => expect(gw.request).toHaveBeenCalled())
-    click(container, '[data-action="approve"]')
-    await sleep(300)
-    expect(responds(gw.request)).toHaveLength(0)
-    expect(container.querySelector('[data-change-set-status="queued"]')).not.toBeNull()
-  })
-
-  it('a missing preview draws a plain note, and a different fingerprint in the message shows a warning', async () => {
-    fakeGateway()
-    expect(single(hex(6)).container.querySelector('[data-estmere-changeset-note]')?.textContent).toMatch(/does not have the gateway/)
-    cleanup()
-
-    emitGatewayEvent(previewEvent(hex(7), 'je-edit') as never)
-    const { container } = single(hex(7), '0123456789ab')
-
-    expect(container.querySelector('[data-change-set-banner="danger"]')?.textContent).toMatch(/names fingerprint 0123456789ab/)
-  })
-})
-
-describe('estmere plugin: a set (carousel)', () => {
-  const id = hex(11)
-  const fp = fixture('set-mixed').fingerprint
-
-  beforeEach(() => emitGatewayEvent(previewEvent(id, 'set-mixed') as never))
-
-  it('flips through the items, with red DELETE/VOID markers, and keeps the Ledger body per item', async () => {
-    fakeGateway()
-    const { container } = single(id, fp)
-
-    expect(container.querySelector('[data-carousel-position]')?.textContent).toBe('1 of 4')
-    expect(Array.from(container.querySelectorAll('[data-carousel-dot]')).map(d => d.textContent)).toEqual(['1', '2', 'DELETE 3', 'VOID 4'])
-    expect(container.querySelector('[data-change-set-banner="danger"]')).toBeNull()
-    click(container, '[data-carousel-next]')
-    expect(container.querySelector('[data-carousel-position]')?.textContent).toBe('2 of 4')
-    expect(container.querySelector('[data-change-set-body]')?.textContent).toMatch(/CreditMemo/)
-    click(container, '[data-carousel-next]')
-    expect(container.querySelector('[data-change-set-body]')?.textContent).toMatch(/DELETE JournalEntry/)
-    click(container, '[data-carousel-next]')
-    expect(container.querySelector('[data-change-set-body]')?.textContent).toMatch(/VOID Invoice/)
-    expect(container.querySelector('[data-carousel-next]')?.hasAttribute('disabled')).toBe(true)
-    expect(container.querySelector('[data-action="approve"]')?.textContent).toBe('Approve all 4')
-    expect(container.querySelector('[data-action="skip"]')?.textContent).toBe('Reject all 4')
-    fireEvent.keyDown(container.querySelector('[data-estmere-carousel]')!, { key: 'ArrowLeft' })
-    expect(container.querySelector('[data-carousel-position]')?.textContent).toBe('3 of 4')
-  })
-
-  it('one native approval covers the set: Approve all asks again because of the delete and void, then answers that one approval once', async () => {
-    const gw = fakeGateway([{ command: filtered(native('set-mixed')), request_id: 'req-set' }])
-    const { container } = single(id, fp)
-
-    await waitFor(() => expect(container.querySelector('[data-change-set-status="pending"]')).not.toBeNull())
-    click(container, '[data-action="approve"]')
-    expect(container.textContent).toMatch(/including 2 delete\/void/)
-    expect(responds(gw.request)).toHaveLength(0)
-    click(container, '[data-action="approve-all-confirm"]')
-    await waitFor(() => expect(container.querySelector('[data-change-set-status="approved"]')).not.toBeNull())
-    expect(responds(gw.request)).toEqual([{ all: false, choice: 'once', request_id: 'req-set', session_id: 's1' }])
-  })
-
-  it('Reject all declines the one approval and nothing else', async () => {
-    const gw = fakeGateway([{ command: filtered(native('set-mixed')), request_id: 'req-set' }, { command: filtered(native('je-edit')), request_id: 'req-other' }])
-    const { container } = single(id, fp)
-
-    await waitFor(() => expect(container.querySelector('[data-change-set-status="pending"]')).not.toBeNull())
-    click(container, '[data-action="skip"]')
-    await waitFor(() => expect(container.querySelector('[data-change-set-status="skipped"]')).not.toBeNull())
-    expect(responds(gw.request)).toEqual([{ all: false, choice: 'deny', request_id: 'req-set', session_id: 's1' }])
-  })
-
-  it('a set of creates and edits without a delete needs no second click', async () => {
-    const two = hex(21)
-    const gw = fakeGateway([{ command: filtered(native('set-create-two')), request_id: 'req-two' }])
-
-    emitGatewayEvent(previewEvent(two, 'set-create-two') as never)
-    const { container } = single(two, fixture('set-create-two').fingerprint)
-
-    await waitFor(() => expect(container.querySelector('[data-change-set-status="pending"]')).not.toBeNull())
-    click(container, '[data-action="approve"]')
-    await waitFor(() => expect(responds(gw.request)).toHaveLength(1))
-  })
-
-  it('a different fingerprint in the message turns the card red and uncoloured', () => {
-    fakeGateway()
-    const { container } = single(id, '0123456789ab')
-
-    expect(container.querySelector('[data-change-set-banner="danger"]')?.textContent).toMatch(/names fingerprint 0123456789ab/)
-  })
-
-  it('a set the gateway never returned draws a note, not content', () => {
-    fakeGateway()
-    const { container } = single(hex(91), fp)
-
-    expect(container.querySelector('[data-estmere-changeset-note]')).not.toBeNull()
-    expect(container.querySelector('[data-change-set-body]')).toBeNull()
-  })
-
-  it('a decision on a set never answers a different pending approval (another change, another set)', async () => {
-    const gw = fakeGateway([{ command: filtered(native('je-edit')), request_id: 'req-edit' }])
-    const { container } = single(id, fp)
-
-    await waitFor(() => expect(gw.request).toHaveBeenCalled())
-    click(container, '[data-action="approve"]')
-    click(container, '[data-action="approve-all-confirm"]')
-    await sleep(300)
-    expect(responds(gw.request)).toHaveLength(0)
+    expect(member.responds()).toEqual([{ all: false, choice: 'once', request_id: 'req-m', session_id: 'm-chat' }])
+    expect(personal.responds()).toEqual([{ all: false, choice: 'deny', request_id: 'req-p', session_id: 'p-chat' }])
   })
 })
