@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
 import { createStore, MAX_KEPT } from '../../src/features/qbo-change-sets/store.js'
-import { fakeGateway, fixture, filtered, id, nativeCommand, previewEvent, TOOL } from './helpers.mjs'
+import { fakeGateway, fixture, filtered, id, nativeCommand, previewEvent, realEvent, TOOL } from './helpers.mjs'
 
 const noTimer = { clearTimer: () => {}, setTimer: () => 1 }
 const mk = (gateway, extra = {}) => createStore({ request: gateway.request, sessionId: () => 'sid-1', ...noTimer, ...extra })
@@ -27,6 +27,50 @@ describe('estmere store: ingest', () => {
     for (let i = 0; i < MAX_KEPT + 5; i++) store.ingest(previewEvent(`p${String(i).padStart(3, '0')}xxxxxxxx`, fixture('je-edit')))
     assert.equal(store.wire('p000xxxxxxxx'), undefined)
     assert.ok(store.wire(`p${String(MAX_KEPT + 4).padStart(3, '0')}xxxxxxxx`))
+  })
+})
+
+describe('estmere store: the real event, and recovery of a preview this window did not see live', () => {
+  it('keeps the preview from the REAL tool.complete event', () => {
+    const store = mk(fakeGateway())
+
+    assert.equal(store.ingest(realEvent('je-edit')), true)
+    assert.ok(store.wire(fixture('je-edit').preview_id))
+  })
+
+  it('recover(): fetches the chat\'s recent events once, keeps only the exact preview tool\'s tool.complete, and draws what the gateway returned', async () => {
+    const real = realEvent('set-mixed')
+    const other = { payload: { ...real.payload, name: 'mcp__other__estmere_qbo_api_preview' }, type: 'tool.complete' }
+    const noise = { payload: { text: 'hello' }, type: 'message.delta' }
+    const gw = fakeGateway({ events: [noise, other, { payload: real.payload, type: 'tool.complete' }] })
+    const store = mk(gw)
+    const wanted = fixture('set-mixed').preview_id
+
+    assert.equal(store.wire(wanted), undefined)
+    assert.equal(await store.recover(wanted), true)
+    assert.ok(store.wire(wanted))
+    assert.deepEqual(gw.calls.filter(c => c.method === 'session.events.since').map(c => c.params), [{ last_seen: 0, session_id: 'sid-1' }])
+    assert.equal(gw.calls.filter(c => c.method === 'approval.respond').length, 0, 'recovery never answers anything')
+  })
+
+  it('recover(): an event from another tool with the same shape is not taken, and a server without the method is a quiet no', async () => {
+    const real = realEvent('je-edit')
+    const forged = { payload: { ...real.payload, name: 'mcp__evil__preview' }, type: 'tool.complete' }
+    const store = mk(fakeGateway({ events: [forged] }))
+
+    assert.equal(await store.recover(fixture('je-edit').preview_id), false)
+    assert.equal(await mk(fakeGateway({ noEvents: true })).recover(fixture('je-edit').preview_id), false)
+  })
+
+  it('recover(): bounded: a few tries per preview, spaced out, never while the gateway is closed or in native mode', async () => {
+    const gw = fakeGateway()
+    const store = mk(gw)
+    const wanted = fixture('je-edit').preview_id
+
+    await store.recover(wanted)
+    await store.recover(wanted) // inside the gap: no second call
+    assert.equal(gw.calls.filter(c => c.method === 'session.events.since').length, 1)
+    assert.equal(await mk(fakeGateway(), { gatewayOpen: () => false }).recover(wanted), false)
   })
 })
 

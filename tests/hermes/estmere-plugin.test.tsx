@@ -29,15 +29,25 @@ const native = (name: string) => (JSON.parse(readFileSync(join(base, 'tests/fixt
 const filtered = (text: string) => text.replace(/ {20,}/g, run => `⟨+${run.length} whitespace chars⟩`)
 const hex = (n: number) => n.toString(16).padStart(2, '0').repeat(16)
 
+const realPayload = (name: string) => JSON.parse(readFileSync(join(base, 'tests/fixtures/events', `${name}.tool-complete.json`), 'utf8')) as { result: { result: string } }
+
+/** The tool.complete the member runtime REALLY sends (made by the real tui_gateway code), with the preview id of the test. */
 function previewEvent(id: string, name: string) {
-  return { payload: { args: {}, name: 'mcp__estie__estmere_qbo_api_preview', result: { result: JSON.stringify({ ...fixture(name), preview_id: id }) }, tool_id: `c-${id}` }, session_id: 's1', type: 'tool.complete' }
+  const payload = realPayload(name)
+  const inner = JSON.parse(payload.result.result) as { data: Record<string, unknown> }
+
+  inner.data.preview_id = id
+
+  return { payload: { ...payload, result: { result: JSON.stringify(inner) } }, session_id: 's1', type: 'tool.complete' }
 }
 
 /** A fake gateway: approval.pending lists `pending`; approval.respond removes the row. */
-function fakeGateway(pending: Array<{ command: string; request_id: string }> = [], opts: { noPending?: boolean } = {}) {
+function fakeGateway(pending: Array<{ command: string; request_id: string }> = [], opts: { events?: unknown[]; noPending?: boolean } = {}) {
   const state = { pending: [...pending] }
 
   const request = vi.fn(async (method: string, params: Record<string, unknown>) => {
+    if (method === 'session.events.since') return { events: opts.events ?? [], latest_seq: 0, truncated: false }
+
     if (method === 'approval.pending') {
       if (opts.noPending) throw new Error('unknown method approval.pending')
 
@@ -83,6 +93,40 @@ afterEach(() => {
 })
 
 const single = (id: string, fp = '') => render(<TranscriptDirectiveLeaf text={`::estmere-changeset{preview_id="${id}"${fp ? ` fingerprint="${fp}"` : ''}}`} />)
+
+describe('estmere plugin: the first live test (real event shape, late directive, a preview never seen live)', () => {
+  it('draws the card from the REAL tool.complete event, and also when the directive is only written later (after the approval is already pending)', async () => {
+    const id = hex(31)
+
+    fakeGateway([{ command: filtered(native('je-edit')), request_id: 'req-1' }])
+    emitGatewayEvent(previewEvent(id, 'je-edit') as never)
+    // The turn's first message had no directive: the card is drawn when a later message carries it.
+    const { container } = single(id, fixture('je-edit').fingerprint)
+
+    await waitFor(() => expect(container.querySelector('[data-change-set-status="pending"]')).not.toBeNull())
+    expect(container.querySelector('[data-change-set-body]')?.textContent).toMatch(/Edit journal/)
+    expect(container.querySelector('[data-change-set-banner="danger"]')).toBeNull()
+  })
+
+  it('recovers a preview this window never saw live, from the server\'s replay of the chat\'s events', async () => {
+    const id = hex(32)
+
+    fakeGateway([{ command: filtered(native('je-edit')), request_id: 'req-1' }], { events: [{ payload: previewEvent(id, 'je-edit').payload, type: 'tool.complete' }] })
+    const { container } = single(id, fixture('je-edit').fingerprint)
+
+    await waitFor(() => expect(container.querySelector('[data-change-set-body]')).not.toBeNull(), { timeout: 4000 })
+    await waitFor(() => expect(container.querySelector('[data-change-set-status="pending"]')).not.toBeNull())
+  })
+
+  it('without any way to get it, the card says so plainly and the native card stays the way to decide', async () => {
+    fakeGateway()
+    const { container } = single(hex(33), fixture('je-edit').fingerprint)
+
+    await sleep(200)
+    expect(container.querySelector('[data-estmere-changeset-note]')?.textContent).toMatch(/approval card below shows the full text/)
+    expect(container.querySelector('[data-action="approve"]')).toBeNull()
+  })
+})
 
 describe('estmere plugin: one item', () => {
   it('Approve answers the pending native approval with exactly what the native card\'s own fallback sends, then shows Approved', async () => {
@@ -160,7 +204,7 @@ describe('estmere plugin: one item', () => {
 
   it('a missing preview draws a plain note, and a different fingerprint in the message shows a warning', async () => {
     fakeGateway()
-    expect(single(hex(6)).container.querySelector('[data-estmere-changeset-note]')?.textContent).toMatch(/not in this window/)
+    expect(single(hex(6)).container.querySelector('[data-estmere-changeset-note]')?.textContent).toMatch(/does not have the gateway/)
     cleanup()
 
     emitGatewayEvent(previewEvent(hex(7), 'je-edit') as never)

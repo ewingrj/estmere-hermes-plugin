@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
 import { agreesWithText, fingerprintOf, isApprovalFor, MAX_ITEMS, normText, parseChangeSetCard, previewFromEvent, safeText } from '../../src/features/qbo-change-sets/model.js'
-import { filtered, fixture, id, nativeCommand, previewEvent } from './helpers.mjs'
+import { filtered, fixture, id, nativeCommand, previewEvent, realEvent } from './helpers.mjs'
 
 const wire = name => {
   const fx = fixture(name)
@@ -138,6 +138,27 @@ describe('model: the set', () => {
 
     assert.equal(previewFromEvent(previewEvent(id(8), fx))?.previewId, id(8))
     assert.equal(previewFromEvent(previewEvent(id(9), fixture('set-mixed')))?.wire.fingerprint, fixture('set-mixed').fingerprint)
+  })
+
+  it('reads the preview from the REAL event: the gateway envelope {result: "<json>"} -> {outcome, reason, data: preview} (the first live test missed it one level up)', () => {
+    for (const name of ALL) {
+      const got = previewFromEvent(realEvent(name))
+
+      assert.ok(got, `${name}: no preview found in the real event`)
+      assert.equal(got.previewId, fixture(name).preview_id)
+      assert.equal(got.wire.fingerprint, fixture(name).fingerprint)
+      assert.ok(parseChangeSetCard(got.wire), name)
+    }
+  })
+
+  it('a failed or refused preview, or an envelope without data, yields nothing (and never throws)', () => {
+    const ev = realEvent('je-edit')
+    const refused = { ...ev, payload: { ...ev.payload, result: { result: JSON.stringify({ outcome: 'needs_clarification', reason: 'x', message: 'no' }) } } }
+    const error = { ...ev, payload: { ...ev.payload, result: { error: 'boom' } } }
+
+    assert.equal(previewFromEvent(refused), null)
+    assert.equal(previewFromEvent(error), null)
+    assert.equal(previewFromEvent({ payload: { name: ev.payload.name, result: null }, type: 'tool.complete' }), null)
   })
 
   it('draws hostile strings as escapes', () => {

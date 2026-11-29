@@ -11,6 +11,8 @@
 import { isApprovalFor, previewFromEvent } from './model.js'
 
 export const MAX_KEPT = 48
+export const RECOVER_TRIES = 3
+const RECOVER_GAP_MS = 4000
 const POLL_MS = 1200
 const POLL_BUDGET_MS = 15 * 60 * 1000
 
@@ -175,31 +177,75 @@ export function createStore({ request, sessionId, gatewayOpen = () => true, setT
     return sweeping
   }
 
-  return {
-    /** Keep a preview the gateway returned (from a `tool.complete` event). */
-    ingest(event) {
-      const preview = previewFromEvent(event)
+  /** Keep a preview the gateway returned (from a `tool.complete` event). */
+  function ingest(event) {
+    const preview = previewFromEvent(event)
 
-      if (!preview) {
-        return false
+    if (!preview) {
+      return false
+    }
+
+    previews.delete(preview.previewId)
+    previews.set(preview.previewId, preview.wire)
+
+    while (previews.size > MAX_KEPT) {
+      const oldest = previews.keys().next().value
+
+      previews.delete(oldest)
+      decisions.delete(oldest)
+      requestOf.delete(oldest)
+      seen.delete(oldest)
+    }
+
+    bump()
+
+    return true
+  }
+
+  // A preview this window never saw live (the app was reopened or reconnected, a chat was opened late, an event was dropped) is fetched from the server's own
+  // replay of that chat's events: `session.events.since`, the read-only RPC the app itself uses to catch up after a reconnect. Only `tool.complete` events of
+  // the exact preview tool are kept, by the same rule as a live one, so what is drawn is still what the gateway returned. A few tries per preview, spaced out.
+  const recoverTries = new Map() // preview_id -> {n, at}
+  let recovering = null
+
+  function recover(previewId) {
+    if (previews.has(previewId) || recovering || !request || disposed || !gatewayOpen() || mode === 'native') {
+      return recovering ?? Promise.resolve(previews.has(previewId))
+    }
+
+    const sid = sessionId()
+    const tried = recoverTries.get(previewId) ?? { at: 0, n: 0 }
+
+    if (!sid || tried.n >= RECOVER_TRIES || Date.now() - tried.at < RECOVER_GAP_MS) {
+      return Promise.resolve(false)
+    }
+
+    recoverTries.set(previewId, { at: Date.now(), n: tried.n + 1 })
+    recovering = (async () => {
+      try {
+        const result = await request('session.events.since', { last_seen: 0, session_id: sid })
+
+        for (const event of Array.isArray(result?.events) ? result.events : []) {
+          if (event && event.type === 'tool.complete') {
+            ingest({ payload: event.payload, type: 'tool.complete' })
+          }
+        }
+      } catch {
+        // An older server without the method: the live event (or the native card) is all there is.
       }
 
-      previews.delete(preview.previewId)
-      previews.set(preview.previewId, preview.wire)
-
-      while (previews.size > MAX_KEPT) {
-        const oldest = previews.keys().next().value
-
-        previews.delete(oldest)
-        decisions.delete(oldest)
-        requestOf.delete(oldest)
-        seen.delete(oldest)
-      }
-
+      recovering = null
       bump()
 
-      return true
-    },
+      return previews.has(previewId)
+    })()
+
+    return recovering
+  }
+
+  return {
+    ingest,
+    recover,
 
     wire: id => previews.get(id),
     mode: () => mode,

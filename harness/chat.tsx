@@ -37,7 +37,8 @@ const meta = { custom: {}, steps: [], unstable_annotations: [], unstable_data: [
 const many = (fixture.count as number) > 1
 
 const user = (mid: string, text: string) => ({ attachments: [], content: [{ text, type: 'text' }], createdAt: at, id: mid, metadata: { custom: {} }, role: 'user' }) as unknown as ThreadMessage
-const previewResult = { result: JSON.stringify({ ...fixture, preview_id: id }) }
+// The shape the member runtime really sends: the MCP envelope {result: "<json>"} around the gateway's {outcome, reason, data}.
+const previewResult = { result: JSON.stringify({ outcome: 'success', reason: 'ok', data: { ...fixture, operation: 'preview', preview_id: id } }) }
 const directive = `::estmere-changeset{preview_id="${id}" fingerprint="${fixture.fingerprint}"}`
 
 const messages: ThreadMessage[] = [

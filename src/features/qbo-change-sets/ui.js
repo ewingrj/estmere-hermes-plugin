@@ -333,9 +333,23 @@ function ChangeSetView({ claimed, id, store }) {
   const [confirm, setConfirm] = useState(false)
   const set = cardOf(store.wire(id))
   const status = store.statusOf(id)
+  const missing = !set
+
+  // A preview this window did not see live is fetched once from the server's replay of the chat's events (see store.recover).
+  useEffect(() => {
+    if (!missing) {
+      return undefined
+    }
+
+    void store.recover(id)
+
+    const again = setInterval(() => void store.recover(id), 5000)
+
+    return () => clearInterval(again)
+  }, [store, id, missing])
 
   if (!set) {
-    return h(Note, null, 'The gateway’s preview for this change is not in this window (it is drawn only while the chat is open when it is prepared). The approval card shows the full text.')
+    return h(Note, null, 'This window does not have the gateway’s preview for this change (looked it up from the chat’s recent events too). The approval card below shows the full text, so you can still decide there.')
   }
 
   const many = set.count > 1

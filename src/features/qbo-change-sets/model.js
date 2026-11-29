@@ -362,7 +362,7 @@ export const isPreviewId = (value) => typeof value === 'string' && PREVIEW_ID_RE
 // The result as the event carries it: an object, or JSON text; an MCP envelope may hold the payload under `result` (an
 // object or JSON text) or `structuredContent`. Bounded, and only the first level of each is read.
 function candidates(result, out = [], depth = 0) {
-    if (depth > 3 || out.length > 8) {
+    if (depth > 4 || out.length > 12) {
         return out;
     }
     if (typeof result === 'string' && result.length <= 400_000 && /^\s*[[{]/.test(result)) {
@@ -375,8 +375,11 @@ function candidates(result, out = [], depth = 0) {
     }
     if (isObj(result)) {
         out.push(result);
+        // The shapes the member runtime really sends: {result: "<json>"} (the MCP envelope), whose JSON is the gateway's
+        // {outcome, reason, data: <the tool's own result>}. The preview is under `data`.
         candidates(result.structuredContent, out, depth + 1);
         candidates(result.result, out, depth + 1);
+        candidates(result.data, out, depth + 1);
     }
     return out;
 }

@@ -9,6 +9,9 @@ export const nativeCommand = name => JSON.parse(readFileSync(join(here, '../fixt
 /** What the server's approval display filter does to a card: runs of 20+ spaces become a marker. */
 export const filtered = text => text.replace(/ {20,}/g, run => `⟨+${run.length} whitespace chars⟩`)
 
+/** The tool.complete event the member runtime REALLY emits for a fixture preview (made by the real tui_gateway code: see make_events.py in the platform repo). */
+export const realEvent = name => ({ payload: JSON.parse(readFileSync(join(here, '../fixtures/events', `${name}.tool-complete.json`), 'utf8')), session_id: 's1', type: 'tool.complete' })
+
 export const TOOL = 'mcp__estie__estmere_qbo_api_preview'
 export const previewEvent = (id, fx, tool = TOOL) => ({
   payload: { args: {}, name: tool, result: { result: JSON.stringify({ ...fx, preview_id: id }) }, tool_id: `call-${id}` },
@@ -18,11 +21,17 @@ export const previewEvent = (id, fx, tool = TOOL) => ({
 export const id = n => String(n).padStart(2, '0').repeat(16).slice(0, 32).replace(/[^0-9a-f]/g, 'a')
 
 /** A fake Desktop gateway: `approval.pending` / `approval.respond` over a mutable list of pending rows. */
-export function fakeGateway({ pending = [], failPending = false } = {}) {
+export function fakeGateway({ pending = [], failPending = false, events = [], noEvents = false } = {}) {
   const calls = []
   const state = { pending: [...pending] }
   const request = async (method, params) => {
     calls.push({ method, params })
+
+    if (method === 'session.events.since') {
+      if (noEvents) throw new Error('unknown method session.events.since')
+
+      return { events: events.map(e => ({ ...e })), latest_seq: events.length, truncated: false }
+    }
 
     if (method === 'approval.pending') {
       if (failPending) throw new Error(`unknown method ${method}`)
