@@ -1,40 +1,65 @@
-// Feature: QuickBooks change sets (ADR-0067). The Ledger-style card inline in the chat, a carousel for a set, Approve / Reject answering the NATIVE approval.
+// Feature: QuickBooks change sets (ADR-0067). ONE card, and it is the approval.
 //
-// Areas used (all present on the Desktop members run, v0.23.4): `ctx.onEvent('tool.complete')` and `TRANSCRIPT_DIRECTIVE_AREA`, plus `host.request`
-// for the two existing approval RPCs. Nothing here reaches the server except `approval.pending` and `approval.respond`.
-import { directiveView } from './ui.js'
-import { createStore } from './store.js'
+// Where it lives: above the composer of the chat the approval belongs to (`composer.top`, whose contribution is told its own chat's session id by the app),
+// so it is drawn from what Hermes is asking in THAT chat and what the gateway returned for the preview in THAT chat, with no help from the assistant's text.
+// The assistant's `::estmere-changeset{…}` line is only a harmless fallback (one line, never a second card).
+//
+// Areas used (all present on the Desktop members run, v0.23.4): `ctx.onEvent('tool.complete')`, `composer.top` + `useComposerSession`, `host.request`,
+// `host.profileRoutes` / `host.requestProfile` (to reach the connection a chat lives on when it is not the active one), and `TRANSCRIPT_DIRECTIVE_AREA`.
+// Nothing here reaches the server except `approval.pending`, `approval.respond` and the read-only `session.events.since`.
+import { installNativeHider } from './hide-native.js'
+import { ACTIVE, createStore } from './store.js'
+import { composerTopView, directiveView } from './ui.js'
+
+const METHODS = new Set(['approval.pending', 'approval.respond', 'session.events.since'])
 
 /** @param {{ctx: any, sdk: any}} deps */
 function registerQboChangeSets({ ctx, sdk }) {
-  // An older Desktop without the directive area: do nothing, the approval card is complete on its own.
-  if (typeof sdk.TRANSCRIPT_DIRECTIVE_AREA !== 'string') {
+  const host = sdk.host
+  const canCompose = typeof sdk.useComposerSession === 'function' && typeof sdk.COMPOSER_AREAS?.top === 'string'
+
+  // An older Desktop without composer.top: do nothing, the native approval card is complete on its own.
+  if (!canCompose || typeof host?.request !== 'function') {
     return
   }
 
-  const host = sdk.host
   const store = createStore({
     gatewayOpen: () => {
       const state = host?.state?.gateway?.get?.()
 
       return state === undefined || state === 'open'
     },
-    request: typeof host?.request === 'function' ? (method, params) => host.request(method, params) : null,
-    sessionId: () => host?.state?.focusedSessionId?.get?.() ?? host?.state?.activeSessionId?.get?.() ?? null
+    request: (route, method, params) => {
+      if (!METHODS.has(method)) {
+        return Promise.reject(new Error(`estmere: ${method} is not one of this plugin's calls`))
+      }
+
+      if (route === ACTIVE) {
+        return host.request(method, params)
+      }
+
+      return typeof host.requestProfile === 'function' ? host.requestProfile(route, method, params) : Promise.reject(new Error('no route to that connection on this Desktop'))
+    },
+    routes: async () => (typeof host.profileRoutes === 'function' ? ((await host.profileRoutes()) ?? []) : [])
   })
 
   // A hot reload or an unload must stop this store: an old one still holding a decision would answer an approval after the new one took over.
   ctx.onDispose(() => store.dispose())
+  ctx.onDispose(installNativeHider({ store }))
 
   ctx.onEvent('tool.complete', event => {
     store.ingest(event)
   })
 
-  const views = directiveView(store)
+  const contributions = [{ area: sdk.COMPOSER_AREAS.top, id: 'changeset-card', render: composerTopView(store, sdk.useComposerSession) }]
 
-  ctx.registerMany([
-    { area: sdk.TRANSCRIPT_DIRECTIVE_AREA, data: { name: 'estmere-changeset', render: props => views.single({ attrs: props.attrs }) }, id: 'changeset' }
-  ])
+  if (typeof sdk.TRANSCRIPT_DIRECTIVE_AREA === 'string') {
+    const views = directiveView(store)
+
+    contributions.push({ area: sdk.TRANSCRIPT_DIRECTIVE_AREA, data: { name: 'estmere-changeset', render: props => views.single({ attrs: props.attrs }) }, id: 'changeset' })
+  }
+
+  ctx.registerMany(contributions)
 }
 
 export const qboChangeSetsFeature = { id: 'qbo-change-sets', register: registerQboChangeSets }

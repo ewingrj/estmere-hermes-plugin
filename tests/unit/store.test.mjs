@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { createStore, MAX_KEPT } from '../../src/features/qbo-change-sets/store.js'
-import { fakeGateway, fixture, filtered, id, nativeCommand, previewEvent, realEvent, TOOL } from './helpers.mjs'
+import { ACTIVE, createStore, MAX_KEPT, SETTLE_MS } from '../../src/features/qbo-change-sets/store.js'
+import { fakeConnection, fixture, filtered, id, nativeCommand, previewEvent, realEvent, TOOL, wire } from './helpers.mjs'
 
 const noTimer = { clearTimer: () => {}, setTimer: () => 1 }
-const mk = (gateway, extra = {}) => createStore({ request: gateway.request, sessionId: () => 'sid-1', ...noTimer, ...extra })
 const row = (name, requestId) => ({ command: filtered(nativeCommand(name)), request_id: requestId })
+const inSession = (event, sid) => ({ ...event, session_id: sid })
+const mk = (w, extra = {}) => createStore({ request: w.request, routes: w.routes, ...noTimer, ...extra })
+const single = conn => wire(conn)
 
 describe('estmere store: ingest', () => {
   it('keeps the gateway\'s preview from the exact tool and ignores everything else', () => {
-    const store = mk(fakeGateway())
+    const store = mk(single(fakeConnection('a')))
 
     assert.equal(store.ingest(previewEvent(id(1), fixture('je-edit'))), true)
     assert.ok(store.wire(id(1)))
@@ -21,254 +23,309 @@ describe('estmere store: ingest', () => {
     assert.equal(store.wire(id(2)), undefined)
   })
 
-  it('keeps at most MAX_KEPT previews', () => {
-    const store = mk(fakeGateway())
+  it('keeps at most MAX_KEPT previews, and the REAL tool.complete event is accepted', () => {
+    const store = mk(single(fakeConnection('a')))
 
     for (let i = 0; i < MAX_KEPT + 5; i++) store.ingest(previewEvent(`p${String(i).padStart(3, '0')}xxxxxxxx`, fixture('je-edit')))
     assert.equal(store.wire('p000xxxxxxxx'), undefined)
     assert.ok(store.wire(`p${String(MAX_KEPT + 4).padStart(3, '0')}xxxxxxxx`))
+    assert.equal(mk(single(fakeConnection('a'))).ingest(realEvent('je-edit')), true)
   })
 })
 
-describe('estmere store: the real event, and recovery of a preview this window did not see live', () => {
-  it('keeps the preview from the REAL tool.complete event', () => {
-    const store = mk(fakeGateway())
+describe('estmere store: one card per pending approval, in the chat it belongs to', () => {
+  it('finds the pending QuickBooks approval of THE chat and draws it only for that chat', async () => {
+    const conn = fakeConnection('a', { 's-1': [row('je-edit', 'req-1')], 's-2': [] })
+    const store = mk(single(conn))
 
-    assert.equal(store.ingest(realEvent('je-edit')), true)
-    assert.ok(store.wire(fixture('je-edit').preview_id))
+    store.ingest(inSession(realEvent('je-edit'), 's-1'))
+    await store.sweep('s-1')
+    await store.sweep('s-2')
+
+    assert.deepEqual(store.cardsFor('s-1').map(c => [c.previewId, c.requestId, c.status]), [[fixture('je-edit').preview_id, 'req-1', 'pending']])
+    assert.deepEqual(store.cardsFor('s-2'), [], 'another chat gets no card')
+    assert.deepEqual(store.cardsFor(null), [])
   })
 
-  it('recover(): fetches the chat\'s recent events once, keeps only the exact preview tool\'s tool.complete, and draws what the gateway returned', async () => {
-    const real = realEvent('set-mixed')
-    const other = { payload: { ...real.payload, name: 'mcp__other__estmere_qbo_api_preview' }, type: 'tool.complete' }
-    const noise = { payload: { text: 'hello' }, type: 'message.delta' }
-    const gw = fakeGateway({ events: [noise, other, { payload: real.payload, type: 'tool.complete' }] })
-    const store = mk(gw)
-    const wanted = fixture('set-mixed').preview_id
+  it('a preview made in chat A is never tied to an approval pending in chat B, even with the same text', async () => {
+    const conn = fakeConnection('a', { 's-a': [], 's-b': [row('je-edit', 'req-b')] })
+    const store = mk(single(conn))
 
-    assert.equal(store.wire(wanted), undefined)
-    assert.equal(await store.recover(wanted), true)
-    assert.ok(store.wire(wanted))
-    assert.deepEqual(gw.calls.filter(c => c.method === 'session.events.since').map(c => c.params), [{ last_seen: 0, session_id: 'sid-1' }])
-    assert.equal(gw.calls.filter(c => c.method === 'approval.respond').length, 0, 'recovery never answers anything')
+    store.ingest(inSession(realEvent('je-edit'), 's-a'))
+    await store.sweep('s-b')
+    assert.deepEqual(store.cardsFor('s-b'), [])
   })
 
-  it('recover(): an event from another tool with the same shape is not taken, and a server without the method is a quiet no', async () => {
+  it('draws nothing for an approval that is not the QuickBooks write for exactly that text', async () => {
+    const other = { command: filtered(nativeCommand('je-edit')).replace('Tool: estmere_qbo_api_write', 'Tool: estmere_google_api_write'), request_id: 'req-9' }
+    const altered = { command: filtered(nativeCommand('je-edit')).replace('100.00', '900.00'), request_id: 'req-8' }
+    const conn = fakeConnection('a', { s: [other, altered] })
+    const store = mk(single(conn))
+
+    store.ingest(inSession(realEvent('je-edit'), 's'))
+    await store.sweep('s')
+    assert.deepEqual(store.cardsFor('s'), [])
+    assert.equal(conn.calls.filter(c => c.method === 'approval.respond').length, 0)
+  })
+
+  it('two previews with the same text are ambiguous: neither is taken, the native card stays', async () => {
+    const conn = fakeConnection('a', { s: [row('je-edit', 'req-1')] })
+    const store = mk(single(conn))
+
+    store.ingest(inSession(previewEvent(id(1), fixture('je-edit')), 's'))
+    store.ingest(inSession(previewEvent(id(2), fixture('je-edit')), 's'))
+    await store.sweep('s')
+    assert.deepEqual(store.cardsFor('s'), [])
+  })
+
+  it('an approval answered somewhere else (the native card, a timeout) leaves the card as answered, and a late click answers nothing', async () => {
+    const conn = fakeConnection('a', { s: [row('je-edit', 'req-1')] })
+    const store = mk(single(conn))
+    const pid = fixture('je-edit').preview_id
+
+    store.ingest(inSession(realEvent('je-edit'), 's'))
+    await store.sweep('s')
+    conn.state.chats.s.length = 0
+    await store.sweep('s')
+    assert.equal(store.statusOf(pid).kind, 'answered')
+    assert.equal(await store.decide(pid, 'once'), false)
+    assert.equal(conn.calls.filter(c => c.method === 'approval.respond').length, 0)
+  })
+})
+
+describe('estmere store: answering', () => {
+  it('Approve answers the pending approval once with exactly the native fallback\'s params, in THAT chat', async () => {
+    const conn = fakeConnection('a', { 's-1': [row('je-edit', 'req-1')] })
+    const store = mk(single(conn))
+    const pid = fixture('je-edit').preview_id
+
+    store.ingest(inSession(realEvent('je-edit'), 's-1'))
+    await store.sweep('s-1')
+    assert.equal(await store.decide(pid, 'once'), true)
+    assert.deepEqual(conn.calls.filter(c => c.method === 'approval.respond').map(c => c.params), [{ all: false, choice: 'once', request_id: 'req-1', session_id: 's-1' }])
+    assert.equal(store.statusOf(pid).kind, 'approved')
+    assert.equal(await store.decide(pid, 'deny'), false, 'once answered, it is never answered again')
+  })
+
+  it('Reject answers deny; nothing is ever sent as all:true, session or always', async () => {
+    const conn = fakeConnection('a', { s: [row('je-edit', 'req-1')] })
+    const store = mk(single(conn))
+    const pid = fixture('je-edit').preview_id
+
+    store.ingest(inSession(realEvent('je-edit'), 's'))
+    await store.sweep('s')
+    assert.equal(await store.decide(pid, 'session'), false)
+    assert.equal(await store.decide(pid, 'always'), false)
+    await store.decide(pid, 'deny')
+    assert.deepEqual(conn.calls.filter(c => c.method === 'approval.respond').map(c => [c.params.choice, c.params.all]), [['deny', false]])
+    assert.equal(store.statusOf(pid).kind, 'rejected')
+  })
+
+  it('decide() before the approval is pending answers nothing and queues nothing', async () => {
+    const conn = fakeConnection('a', { s: [] })
+    const store = mk(single(conn))
+
+    store.ingest(inSession(realEvent('je-edit'), 's'))
+    assert.equal(await store.decide(fixture('je-edit').preview_id, 'once'), false)
+    conn.state.chats.s.push(row('je-edit', 'req-1'))
+    await store.sweep('s')
+    assert.equal(conn.calls.filter(c => c.method === 'approval.respond').length, 0, 'the earlier click is not remembered')
+  })
+
+  it('an approval that is no longer waiting is reported, and a socket error is shown and can be tried again', async () => {
+    const conn = fakeConnection('a', { s: [row('je-edit', 'req-1')] })
+    const store = mk(single(conn))
+    const pid = fixture('je-edit').preview_id
+
+    store.ingest(inSession(realEvent('je-edit'), 's'))
+    await store.sweep('s')
+    conn.state.chats.s.length = 0
+    await store.decide(pid, 'once')
+    assert.equal(store.statusOf(pid).kind, 'failed')
+    assert.match(store.statusOf(pid).error, /no longer waiting/)
+
+    const conn2 = fakeConnection('a', { s: [row('je-edit', 'req-2')] })
+    let boom = true
+    const w = { request: (route, method, params) => (method === 'approval.respond' && boom ? Promise.reject(new Error('socket closed')) : conn2.request(method, params)), routes: async () => [] }
+    const store2 = mk(w)
+
+    store2.ingest(inSession(realEvent('je-edit'), 's'))
+    await store2.sweep('s')
+    await store2.decide(pid, 'once')
+    assert.deepEqual([store2.statusOf(pid).kind, store2.statusOf(pid).error], ['failed', 'socket closed'])
+    boom = false
+    await store2.decide(pid, 'once')
+    assert.equal(store2.statusOf(pid).kind, 'approved')
+  })
+
+  it('a settled card goes away after SETTLE_MS', async () => {
+    let t = 1000
+    const conn = fakeConnection('a', { s: [row('je-edit', 'req-1')] })
+    const store = mk(single(conn), { now: () => t })
+
+    store.ingest(inSession(realEvent('je-edit'), 's'))
+    await store.sweep('s')
+    await store.decide(fixture('je-edit').preview_id, 'once')
+    assert.equal(store.cardsFor('s').length, 1)
+    t += SETTLE_MS + 1
+    assert.equal(store.cardsFor('s').length, 0)
+  })
+
+  it('a disposed store (plugin unloaded or hot-reloaded) never asks or answers again', async () => {
+    const conn = fakeConnection('a', { s: [row('je-edit', 'req-1')] })
+    const store = mk(single(conn))
+
+    store.ingest(inSession(realEvent('je-edit'), 's'))
+    await store.sweep('s')
+    store.dispose()
+    await store.sweep('s')
+    assert.equal(conn.calls.filter(c => c.method === 'approval.pending').length, 1)
+  })
+})
+
+describe('estmere store: two connections open (the re-test failure)', () => {
+  it('asks the ACTIVE gateway first, and when it does not hold the chat, finds the connection that does and answers there and only there', async () => {
+    const active = fakeConnection('personal', { 'p-chat': [] }) // the other Hermes, in the same Desktop app
+    const member = fakeConnection('member', { 'm-chat': [row('je-edit', 'req-1')] }) // the member runtime
+    const store = mk(wire(active, [member]))
+    const pid = fixture('je-edit').preview_id
+
+    store.ingest(inSession(realEvent('je-edit'), 'm-chat'))
+    await store.sweep('m-chat')
+
+    assert.equal(store.cardsFor('m-chat').length, 1)
+    await store.decide(pid, 'once')
+    assert.deepEqual(member.calls.filter(c => c.method === 'approval.respond').map(c => c.params), [{ all: false, choice: 'once', request_id: 'req-1', session_id: 'm-chat' }])
+    assert.equal(active.calls.filter(c => c.method === 'approval.respond').length, 0, 'the other connection is never asked to answer')
+    assert.equal(store.statusOf(pid).kind, 'approved')
+  })
+
+  it('the chat that is focused elsewhere is never queried: only this chat\'s id is sent, whatever else is open', async () => {
+    const active = fakeConnection('personal', { 'p-chat': [] })
+    const member = fakeConnection('member', { 'm-chat': [row('je-edit', 'req-1')] })
+    const store = mk(wire(active, [member]))
+
+    store.ingest(inSession(realEvent('je-edit'), 'm-chat'))
+    await store.sweep('m-chat')
+
+    const asked = [...active.calls, ...member.calls].map(c => c.params.session_id)
+
+    assert.ok(asked.every(sid => sid === 'm-chat'))
+    assert.ok(!asked.includes('p-chat'))
+  })
+
+  it('when the active gateway holds the chat, no other route is ever asked', async () => {
+    const active = fakeConnection('member', { 'm-chat': [row('je-edit', 'req-1')] })
+    const other = fakeConnection('other', {})
+    const w = wire(active, [other])
+    const store = mk(w)
+
+    store.ingest(inSession(realEvent('je-edit'), 'm-chat'))
+    await store.sweep('m-chat')
+    assert.equal(other.calls.length, 0)
+    assert.deepEqual(w.routeCalls, [])
+  })
+
+  it('a chat no connection holds gets no card and no buttons, and is not hammered (backoff)', async () => {
+    let t = 0
+    const a = fakeConnection('a', {})
+    const b = fakeConnection('b', {})
+    const store = mk(wire(a, [b]), { now: () => t })
+
+    store.ingest(inSession(realEvent('je-edit'), 'ghost'))
+    await store.sweep('ghost')
+    const first = a.calls.length + b.calls.length
+
+    await store.sweep('ghost')
+    await store.sweep('ghost')
+    assert.equal(a.calls.length + b.calls.length, first, 'inside the backoff nothing more is asked')
+    assert.deepEqual(store.cardsFor('ghost'), [])
+    assert.equal(store.routeOf('ghost'), null)
+    t += 5000
+    await store.sweep('ghost')
+    assert.ok(a.calls.length + b.calls.length > first)
+  })
+
+  it('a build without approval.pending (or without route inventory) shows no card and answers nothing', async () => {
+    const conn = fakeConnection('a', { s: [row('je-edit', 'req-1')] }, { noPending: true })
+    const store = createStore({
+      request: wire(conn).request,
+      routes: async () => {
+        throw new Error('no routes')
+      },
+      ...noTimer
+    })
+
+    store.ingest(inSession(realEvent('je-edit'), 's'))
+    await store.sweep('s')
+    assert.deepEqual(store.cardsFor('s'), [])
+    assert.equal(conn.calls.filter(c => c.method === 'approval.respond').length, 0)
+  })
+
+  it('the route is remembered per chat; if the chat moves (the route stops answering) it is found again', async () => {
+    const a = fakeConnection('a', {})
+    const b = fakeConnection('b', { s: [row('je-edit', 'req-1')] })
+    const store = mk(wire(a, [b]))
+
+    store.ingest(inSession(realEvent('je-edit'), 's'))
+    await store.sweep('s')
+    assert.equal(store.routeOf('s').connectionId, 'b')
+    a.state.chats.s = [] // the chat is now on the active gateway; b forgets it
+    delete b.state.chats.s
+    await store.sweep('s')
+    assert.equal(store.routeOf('s'), ACTIVE)
+  })
+})
+
+describe('estmere store: recovery, polling, claims', () => {
+  it('a QuickBooks write approval with no preview seen live is recovered from the chat\'s own replay on the chat\'s own route, then drawn', async () => {
+    const real = realEvent('je-edit')
+    const a = fakeConnection('a', {})
+    const b = fakeConnection('b', { s: [row('je-edit', 'req-1')] }, { events: { s: [{ payload: real.payload, type: 'tool.complete' }, { payload: { text: 'x' }, type: 'message.delta' }] } })
+    const store = mk(wire(a, [b]))
+
+    await store.sweep('s')
+    assert.equal(store.cardsFor('s').length, 1)
+    assert.deepEqual(b.calls.filter(c => c.method === 'session.events.since').map(c => c.params), [{ last_seen: 0, session_id: 's' }])
+    assert.equal(a.calls.filter(c => c.method === 'session.events.since').length, 0)
+    assert.equal(b.calls.filter(c => c.method === 'approval.respond').length, 0, 'recovery never answers anything')
+  })
+
+  it('an event from another tool with the same shape is not taken on recovery', async () => {
     const real = realEvent('je-edit')
     const forged = { payload: { ...real.payload, name: 'mcp__evil__preview' }, type: 'tool.complete' }
-    const store = mk(fakeGateway({ events: [forged] }))
+    const conn = fakeConnection('a', { s: [row('je-edit', 'req-1')] }, { events: { s: [forged] } })
+    const store = mk(single(conn))
 
-    assert.equal(await store.recover(fixture('je-edit').preview_id), false)
-    assert.equal(await mk(fakeGateway({ noEvents: true })).recover(fixture('je-edit').preview_id), false)
+    await store.sweep('s')
+    assert.deepEqual(store.cardsFor('s'), [])
   })
 
-  it('recover(): bounded: a few tries per preview, spaced out, never while the gateway is closed or in native mode', async () => {
-    const gw = fakeGateway()
-    const store = mk(gw)
-    const wanted = fixture('je-edit').preview_id
-
-    await store.recover(wanted)
-    await store.recover(wanted) // inside the gap: no second call
-    assert.equal(gw.calls.filter(c => c.method === 'session.events.since').length, 1)
-    assert.equal(await mk(fakeGateway(), { gatewayOpen: () => false }).recover(wanted), false)
-  })
-})
-
-describe('estmere store: answering the native approval', () => {
-  it('Approve: records the choice, then answers the matching approval once with exactly the native fallback\'s params', async () => {
-    const gw = fakeGateway({ pending: [row('je-edit', 'req-1')] })
-    const store = mk(gw)
-
-    store.ingest(previewEvent(id(1), fixture('je-edit')))
-    store.decide(id(1), 'once')
-    await store.sweep()
-    await store.sweep()
-
-    const responds = gw.calls.filter(c => c.method === 'approval.respond')
-
-    assert.deepEqual(responds, [{ method: 'approval.respond', params: { all: false, choice: 'once', request_id: 'req-1', session_id: 'sid-1' } }])
-    assert.deepEqual(store.statusOf(id(1)), { kind: 'approved' })
-    assert.equal(gw.state.pending.length, 0)
-  })
-
-  it('Skip answers deny; the approval text arrives with the display filter\'s whitespace marker and still matches', async () => {
-    const gw = fakeGateway({ pending: [row('credit-memo-recode', 'req-9')] })
-    const store = mk(gw)
-
-    assert.match(gw.state.pending[0].command, /⟨\+\d+ whitespace chars⟩/)
-    store.ingest(previewEvent(id(2), fixture('credit-memo-recode')))
-    store.decide(id(2), 'deny')
-    await store.sweep()
-    assert.deepEqual(gw.calls.filter(c => c.method === 'approval.respond').map(c => c.params.choice), ['deny'])
-    assert.deepEqual(store.statusOf(id(2)), { kind: 'skipped' })
-  })
-
-  it('answers nothing the person has not decided: a pending approval is only shown as pending', async () => {
-    const gw = fakeGateway({ pending: [row('je-edit', 'req-1')] })
-    const store = mk(gw)
-
-    store.ingest(previewEvent(id(1), fixture('je-edit')))
-    await store.sweep()
-    assert.deepEqual(store.statusOf(id(1)), { kind: 'pending' })
-    assert.equal(gw.calls.filter(c => c.method === 'approval.respond').length, 0)
-  })
-
-  it('a decision made before the approval exists waits, and is sent when Hermes asks (one at a time, in the order it asks)', async () => {
-    const gw = fakeGateway()
-    const store = mk(gw)
-
-    store.ingest(previewEvent(id(1), fixture('je-edit')))
-    store.ingest(previewEvent(id(2), fixture('credit-memo-recode')))
-    store.decide(id(1), 'once')
-    store.decide(id(2), 'deny')
-    await store.sweep()
-    assert.equal(store.statusOf(id(1)).kind, 'queued')
-    assert.equal(gw.calls.filter(c => c.method === 'approval.respond').length, 0)
-
-    gw.state.pending.push(row('je-edit', 'req-A'))
-    await store.sweep()
-    assert.equal(store.statusOf(id(1)).kind, 'approved')
-    assert.equal(store.statusOf(id(2)).kind, 'queued')
-
-    gw.state.pending.push(row('credit-memo-recode', 'req-B'))
-    await store.sweep()
-    assert.equal(store.statusOf(id(2)).kind, 'skipped')
-    assert.deepEqual(gw.calls.filter(c => c.method === 'approval.respond').map(c => [c.params.request_id, c.params.choice]), [['req-A', 'once'], ['req-B', 'deny']])
-  })
-
-  it('never answers an approval that is not the QuickBooks write for exactly that text', async () => {
-    // A Teams post whose body repeats the whole change set: the card shows the body on ONE line (JSON escapes), under its own tool line.
-    const body = fixture('je-edit').change_set
-    const forged = { command: `Microsoft 365 wants to post something: post a message in a Teams chat.\n  Message: ${JSON.stringify(body)}\nNothing changes unless you approve it.\n\n── Technical details ──\nServer: m365    Tool: send-chat-message\nArguments:\n${JSON.stringify({ body })}`, request_id: 'req-teams' }
-    const lookalike = { command: nativeCommand('je-edit').replace('Tool: estmere_qbo_api_write', 'Tool: send-chat-message'), request_id: 'req-other-tool' }
-    const otherText = { command: filtered(nativeCommand('memo-only')), request_id: 'req-other-change' }
-    const gw = fakeGateway({ pending: [forged, lookalike, otherText] })
-    const store = mk(gw)
-
-    store.ingest(previewEvent(id(1), fixture('je-edit')))
-    store.decide(id(1), 'once')
-    await store.sweep()
-    assert.equal(gw.calls.filter(c => c.method === 'approval.respond').length, 0)
-    assert.equal(store.statusOf(id(1)).kind, 'queued')
-  })
-
-  it('two previews with the same text are ambiguous: neither is answered', async () => {
-    const gw = fakeGateway({ pending: [row('je-edit', 'req-1')] })
-    const store = mk(gw)
-
-    store.ingest(previewEvent(id(1), fixture('je-edit')))
-    store.ingest(previewEvent(id(2), fixture('je-edit')))
-    store.decide(id(1), 'once')
-    store.decide(id(2), 'once')
-    await store.sweep()
-    assert.equal(gw.calls.filter(c => c.method === 'approval.respond').length, 0)
-  })
-
-  it('never sends all:true, session or always', async () => {
-    const gw = fakeGateway({ pending: [row('je-edit', 'req-1')] })
-    const store = mk(gw)
-
-    store.ingest(previewEvent(id(1), fixture('je-edit')))
-    store.decide(id(1), 'once')
-    await store.sweep()
-    for (const call of gw.calls.filter(c => c.method === 'approval.respond')) {
-      assert.equal(call.params.all, false)
-      assert.ok(['once', 'deny'].includes(call.params.choice))
-    }
-
-    assert.equal(store.decide(id(1), 'always'), false)
-    assert.equal(store.decide(id(1), 'session'), false)
-  })
-
-  it('an approval answered on the native card is shown as answered there, and a late decision does not answer it', async () => {
-    const gw = fakeGateway({ pending: [row('je-edit', 'req-1')] })
-    const store = mk(gw)
-
-    store.ingest(previewEvent(id(1), fixture('je-edit')))
-    await store.sweep()
-    gw.state.pending.length = 0
-    await store.sweep()
-    assert.deepEqual(store.statusOf(id(1)), { kind: 'answered' })
-  })
-
-  it('an approval that is no longer waiting is reported, not hidden, and can be tried again', async () => {
-    const gw = fakeGateway({ pending: [row('je-edit', 'req-1')] })
-    const real = gw.request
-    let first = true
-    const store = mk({ ...gw, request: async (m, p) => (m === 'approval.respond' && first ? ((first = false), { resolved: 0 }) : real(m, p)) })
-
-    store.ingest(previewEvent(id(1), fixture('je-edit')))
-    store.decide(id(1), 'once')
-    await store.sweep()
-    assert.equal(store.statusOf(id(1)).kind, 'failed')
-    assert.match(store.statusOf(id(1)).error, /no longer waiting/)
-  })
-
-  it('a rejected respond (socket error) is shown and the person can answer again', async () => {
-    const gw = fakeGateway({ pending: [row('je-edit', 'req-1')] })
-    const real = gw.request
-    let fail = true
-    const store = mk({ ...gw, request: async (m, p) => (m === 'approval.respond' && fail ? ((fail = false), Promise.reject(new Error('socket closed'))) : real(m, p)) })
-
-    store.ingest(previewEvent(id(1), fixture('je-edit')))
-    store.decide(id(1), 'once')
-    await store.sweep()
-    assert.deepEqual(store.statusOf(id(1)), { error: 'socket closed', kind: 'failed' })
-    assert.equal(store.decide(id(1), 'once'), true)
-    await store.sweep()
-    assert.equal(store.statusOf(id(1)).kind, 'approved')
-  })
-
-  it('without approval.pending on this build the buttons stay off (native mode) and nothing is ever answered', async () => {
-    const gw = fakeGateway({ failPending: true, pending: [row('je-edit', 'req-1')] })
-    const store = mk(gw)
-
-    store.ingest(previewEvent(id(1), fixture('je-edit')))
-    await store.sweep()
-    assert.equal(store.mode(), 'native')
-    assert.equal(gw.calls.filter(c => c.method === 'approval.respond').length, 0)
-  })
-
-  it('without a request function (an SDK without host.request) it is native mode from the start', () => {
-    assert.equal(createStore({ request: null, sessionId: () => 's', ...noTimer }).mode(), 'native')
-  })
-
-  it('does nothing while the gateway is not open or no chat is focused', async () => {
-    const gw = fakeGateway({ pending: [row('je-edit', 'req-1')] })
-
-    for (const store of [mk(gw, { gatewayOpen: () => false }), mk(gw, { sessionId: () => null })]) {
-      store.ingest(previewEvent(id(1), fixture('je-edit')))
-      store.decide(id(1), 'once')
-      await store.sweep()
-    }
-
-    assert.equal(gw.calls.length, 0)
-  })
-
-  it('a disposed store (plugin unloaded or hot-reloaded) never asks or answers again, even with a decision waiting', async () => {
-    const gw = fakeGateway()
-    const store = mk(gw)
-
-    store.ingest(previewEvent(id(1), fixture('je-edit')))
-    store.decide(id(1), 'once')
-    store.dispose()
-    gw.state.pending.push(row('je-edit', 'req-1'))
-    await store.sweep()
-    assert.equal(gw.calls.filter(c => c.method === 'approval.respond').length, 0)
-    assert.equal(store.decide(id(1), 'once'), true, 'recording is harmless; sending is not possible')
-    await store.sweep()
-    assert.equal(gw.calls.filter(c => c.method === 'approval.respond').length, 0)
-  })
-
-  it('polls only while a card is on screen or a decision waits, and stops after', async () => {
+  it('polls only for a chat with a composer on screen and a preview to find, and stops when the composer goes', async () => {
     const timers = []
-    const gw = fakeGateway()
-    const store = createStore({ clearTimer: t => timers.splice(timers.indexOf(t), 1), request: gw.request, sessionId: () => 'sid-1', setTimer: () => (timers.push(1), 1) })
-    const release = store.retain()
+    const cleared = []
+    const conn = fakeConnection('a', { s: [] })
+    const store = mk(single(conn), { clearTimer: t => cleared.push(t), setTimer: fn => (timers.push(fn), timers.length) })
+    const release = store.retain('s') // a composer is open on that chat: one look, but nothing to poll for
 
-    await store.sweep()
+    assert.equal(timers.length, 0)
+    store.ingest(inSession(realEvent('je-edit'), 's')) // a preview in that chat: watch its approval
     assert.equal(timers.length, 1)
     release()
-    assert.equal(timers.length, 0)
+    assert.equal(cleared.length, 1)
+    store.ingest(inSession(realEvent('je-edit'), 'other-chat-with-no-composer'))
+    assert.equal(timers.length, 1, 'a chat with no composer on screen is not polled')
+  })
+
+  it('claim() lists the requests a mounted card took over, releases them, and refuses an id that could break a selector', () => {
+    const store = mk(single(fakeConnection('a')))
+    const release = store.claim('req-1')
+
+    store.claim('req-2')
+    store.claim('bad id"]{x}')
+    assert.deepEqual(store.claimed().sort(), ['req-1', 'req-2'])
+    release()
+    release()
+    assert.deepEqual(store.claimed(), ['req-2'])
   })
 })

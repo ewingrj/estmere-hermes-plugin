@@ -20,30 +20,37 @@ export const previewEvent = (id, fx, tool = TOOL) => ({
 })
 export const id = n => String(n).padStart(2, '0').repeat(16).slice(0, 32).replace(/[^0-9a-f]/g, 'a')
 
-/** A fake Desktop gateway: `approval.pending` / `approval.respond` over a mutable list of pending rows. */
-export function fakeGateway({ pending = [], failPending = false, events = [], noEvents = false } = {}) {
+/**
+ * A fake Hermes gateway (one connection). It holds some chats by runtime session id, each with its own pending approval rows; a session-scoped RPC for a chat
+ * it does not hold is refused the way the real gateway refuses it ("session-scoped RPC rejected ... not in memory"), which is what the app's second connection
+ * does when it is asked about a chat that lives on the first.
+ */
+export function fakeConnection(name, chats = {}, { events = {}, noEvents = false, noPending = false } = {}) {
   const calls = []
-  const state = { pending: [...pending] }
+  const state = { chats: Object.fromEntries(Object.entries(chats).map(([sid, rows]) => [sid, [...rows]])) }
   const request = async (method, params) => {
     calls.push({ method, params })
 
+    const rows = state.chats[params.session_id]
+
+    if (!rows) throw new Error(`session-scoped RPC rejected: method=${method} session_id='${params.session_id}' not in memory`)
     if (method === 'session.events.since') {
       if (noEvents) throw new Error('unknown method session.events.since')
 
-      return { events: events.map(e => ({ ...e })), latest_seq: events.length, truncated: false }
+      return { events: (events[params.session_id] ?? []).map(e => ({ ...e })), latest_seq: 0, truncated: false }
     }
 
     if (method === 'approval.pending') {
-      if (failPending) throw new Error(`unknown method ${method}`)
+      if (noPending) throw new Error('unknown method approval.pending')
 
-      return { approvals: state.pending.map(r => ({ ...r })) }
+      return { approvals: rows.map(r => ({ ...r })) }
     }
 
     if (method === 'approval.respond') {
-      const hit = state.pending.findIndex(r => r.request_id === params.request_id)
+      const hit = rows.findIndex(r => r.request_id === params.request_id)
 
       if (hit < 0) return { resolved: 0 }
-      state.pending.splice(hit, 1)
+      rows.splice(hit, 1)
 
       return { resolved: 1 }
     }
@@ -51,5 +58,20 @@ export function fakeGateway({ pending = [], failPending = false, events = [], no
     throw new Error(`unexpected ${method}`)
   }
 
-  return { calls, request, state }
+  return { calls, name, request, state }
+}
+
+/** Wire connections the way the feature does: the first is the app's ACTIVE gateway, the others are routes from `host.profileRoutes()`. */
+export function wire(active, others = []) {
+  const routes = others.map((conn, i) => ({ connectionId: conn.name, mode: 'remote', profile: 'default', targetProfile: 'default', _conn: conn, _i: i }))
+  const routeCalls = []
+  const request = (route, method, params) => {
+    if (route && route.active) return active.request(method, params)
+
+    routeCalls.push(route.connectionId)
+
+    return route._conn.request(method, params)
+  }
+
+  return { request, routeCalls, routes: async () => routes, routesList: routes }
 }
