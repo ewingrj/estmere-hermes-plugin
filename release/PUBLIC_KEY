@@ -1,4 +1,4 @@
 # The release verification key: ONE line, 32 raw bytes of an ed25519 public key, base64.
-# UNSET until RJ runs `node release/keygen.mjs` on his own machine and pastes the printed public key here (see docs/SIGNING.md).
+# Set 2026-11-28 by RJ (keygen.mjs on his Mac). The encrypted private key and its passphrase live only in RJ's 1Password: item "Estmere plugin release signing key".
 # The private key is never on a server and never in this repository.
-UNSET
+THMnayeAqjPxqfkMLMIGutKQJfjGMZnorY9AY8F7Tk0=
