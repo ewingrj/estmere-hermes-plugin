@@ -5,6 +5,10 @@
 // plugin draws. Pure: nothing fetched; every string made safe to show (hidden and bidirectional characters become escapes);
 // the plugin draws it with createElement, never innerHTML, so nothing here can inject markup.
 export const CHANGE_SET_SCHEMA = 'qbo-change-set/2';
+/** The gateway's draw model since the diff card (SCHEMA-batch.md): an update lists only the lines it changes (each with its `line_no`), and
+ *  `display.totals` / `unchanged_lines` carry the whole entry's totals and how many lines are not drawn. Read the same way as `/2`. */
+export const CARD_SCHEMA = 'qbo-change-set/3';
+const SCHEMAS = new Set([CHANGE_SET_SCHEMA, CARD_SCHEMA]);
 export const MAX_ITEMS = 25;
 const MAX_TEXT = 32_000; // the gateway refuses a card over 30000 characters, so nothing it makes is cut here
 const MAX_TEXT_LINES = 400;
@@ -101,6 +105,7 @@ function readLine(raw) {
         entity: safeText(raw.entity),
         klass: safeText(raw.class ?? raw.klass),
         note: safeText(raw.description),
+        no: Number.isInteger(raw.line_no) && raw.line_no > 0 ? raw.line_no : null,
         mark: ''
     };
 }
@@ -245,6 +250,12 @@ function parseItem(item, text, position, setHead) {
     }
     const hasSides = lines.some(line => line.side) || beforeLines.some(line => line.side);
     const sum = (side) => lines.filter(line => line.side === side).reduce((total, line) => total + cents(line.amount), 0);
+    // The whole entry's totals, when the gateway sends them (`/3`): an update draws only the lines it changes, so a sum of the drawn lines is not the entry's total.
+    const totals = isObj(display.totals) ? display.totals : null;
+    const wholeDebit = totals ? numberOrNull(totals.debit) : null;
+    const wholeCredit = totals ? numberOrNull(totals.credit) : null;
+    const whole = wholeDebit !== null && wholeCredit !== null;
+    const unchanged = Number.isInteger(display.unchanged_lines) && display.unchanged_lines > 0 && !isDelete ? display.unchanged_lines : 0;
     const date = safeText(display.date) || safeText(afterBody.TxnDate);
     const memo = safeText(display.memo) || safeText(afterBody.PrivateNote);
     const wasDate = safeText(display.before_date) || safeText(beforeBody?.TxnDate);
@@ -282,12 +293,15 @@ function parseItem(item, text, position, setHead) {
         text,
         fingerprint: '',
         position,
-        balance: hasSides ? { debit: sum('debit'), credit: sum('credit') } : null
+        unchanged,
+        lineCount: Number.isInteger(display.line_count) && display.line_count >= 0 ? display.line_count : lines.length,
+        wholeTotals: hasSides && whole,
+        balance: hasSides ? (whole ? { debit: cents(wholeDebit), credit: cents(wholeCredit) } : { debit: sum('debit'), credit: sum('credit') }) : null
     };
 }
 /** The bounded, safe view model of a preview, or null when it is not a `qbo-change-set/2` this card draws. `raw` is `{schema, text, ledger, fingerprint}`. */
 export function parseChangeSetCard(raw) {
-    if (!isObj(raw) || raw.schema !== CHANGE_SET_SCHEMA || !isObj(raw.ledger) || typeof raw.text !== 'string' || raw.text.length > MAX_TEXT) {
+    if (!isObj(raw) || !SCHEMAS.has(raw.schema) || !isObj(raw.ledger) || typeof raw.text !== 'string' || raw.text.length > MAX_TEXT) {
         return null;
     }
     const ledgerItems = Array.isArray(raw.ledger.items) ? raw.ledger.items : [];
@@ -392,8 +406,8 @@ export function previewFromEvent(event) {
     for (const obj of candidates(payload.result)) {
         const text = obj.change_set;
         const ledger = obj.ledger_change_set;
-        if (isPreviewId(obj.preview_id) && typeof text === 'string' && text.length > 0 && text.length <= MAX_TEXT && isObj(ledger) && ledger.schema === CHANGE_SET_SCHEMA) {
-            const wire = { fingerprint: typeof obj.fingerprint === 'string' ? obj.fingerprint : '', ledger, schema: CHANGE_SET_SCHEMA, text };
+        if (isPreviewId(obj.preview_id) && typeof text === 'string' && text.length > 0 && text.length <= MAX_TEXT && isObj(ledger) && SCHEMAS.has(ledger.schema)) {
+            const wire = { fingerprint: typeof obj.fingerprint === 'string' ? obj.fingerprint : '', ledger, schema: ledger.schema, text };
             if (parseChangeSetCard(wire)) {
                 return { previewId: obj.preview_id, wire };
             }
@@ -411,6 +425,8 @@ const squash = (value) => value.replace(/\s+/g, '').toLowerCase();
  *  names, so spaces are ignored). A mismatch means: trust the text, not the drawing. */
 export function agreesWithText(card) {
     const body = squash(card.text);
+    // The gateway writes amounts with thousands separators (1,170.00); compare without them.
+    const plain = card.text.replace(/,/g, '');
     const missing = [];
     for (const line of [...card.lines, ...card.beforeLines]) {
         // `\\u` escapes and ellipsis cuts only make a name longer in the drawing than in the text, so test the first 24 characters.
@@ -418,8 +434,16 @@ export function agreesWithText(card) {
         if (name && !body.includes(name)) {
             missing.push(line.account);
         }
-        if (line.amount !== null && !card.text.includes(line.amount.toFixed(2))) {
+        if (line.amount !== null && !plain.includes(line.amount.toFixed(2))) {
             missing.push(`amount ${line.amount.toFixed(2)}`);
+        }
+    }
+    // Whole-entry totals the text does not show are not drawn as the entry's totals.
+    if (card.wholeTotals && card.balance) {
+        for (const value of [card.balance.debit, card.balance.credit]) {
+            if (!plain.includes((value / 100).toFixed(2))) {
+                missing.push(`total ${(value / 100).toFixed(2)}`);
+            }
         }
     }
     return { agrees: missing.length === 0, missing: [...new Set(missing)].slice(0, 6) };

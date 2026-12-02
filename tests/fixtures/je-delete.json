@@ -26,45 +26,7 @@
         "after": {
           "journal": {
             "DocNumber": "J-1050",
-            "Id": "151",
-            "Line": [
-              {
-                "Amount": 500.0,
-                "Description": "Dup freight",
-                "DetailType": "JournalEntryLineDetail",
-                "Id": "0",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "62"
-                  },
-                  "ClassRef": {
-                    "value": "2"
-                  },
-                  "PostingType": "Debit"
-                }
-              },
-              {
-                "Amount": 500.0,
-                "Description": "Dup freight",
-                "DetailType": "JournalEntryLineDetail",
-                "Id": "1",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "12"
-                  },
-                  "Entity": {
-                    "EntityRef": {
-                      "type": "Customer",
-                      "value": "7"
-                    },
-                    "Type": "Customer"
-                  },
-                  "PostingType": "Credit"
-                }
-              }
-            ],
             "PrivateNote": "Duplicate of J-1049",
-            "SyncToken": "0",
             "TxnDate": "2026-09-28"
           },
           "op": "delete_je"
@@ -72,45 +34,7 @@
         "before": {
           "journal": {
             "DocNumber": "J-1050",
-            "Id": "151",
-            "Line": [
-              {
-                "Amount": 500.0,
-                "Description": "Dup freight",
-                "DetailType": "JournalEntryLineDetail",
-                "Id": "0",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "62"
-                  },
-                  "ClassRef": {
-                    "value": "2"
-                  },
-                  "PostingType": "Debit"
-                }
-              },
-              {
-                "Amount": 500.0,
-                "Description": "Dup freight",
-                "DetailType": "JournalEntryLineDetail",
-                "Id": "1",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "12"
-                  },
-                  "Entity": {
-                    "EntityRef": {
-                      "type": "Customer",
-                      "value": "7"
-                    },
-                    "Type": "Customer"
-                  },
-                  "PostingType": "Credit"
-                }
-              }
-            ],
             "PrivateNote": "Duplicate of J-1049",
-            "SyncToken": "0",
             "TxnDate": "2026-09-28"
           },
           "op": "delete_je"
@@ -128,6 +52,7 @@
               "description": "Dup freight",
               "entity": null,
               "line_id": "0",
+              "line_no": 1,
               "posting_type": "Debit"
             },
             {
@@ -138,6 +63,7 @@
               "description": "Dup freight",
               "entity": "Beacon Lease",
               "line_id": "1",
+              "line_no": 2,
               "posting_type": "Credit"
             }
           ],
@@ -148,31 +74,16 @@
             "txn_type": "JournalEntry"
           },
           "doc_number": "J-1050",
-          "lines": [
-            {
-              "account": "6120 Shipping Expense (id 62)",
-              "account_id": "62",
-              "amount": 500.0,
-              "class": "East",
-              "description": "Dup freight",
-              "entity": null,
-              "line_id": "0",
-              "posting_type": "Debit"
-            },
-            {
-              "account": "1200 Accounts Receivable (id 12)",
-              "account_id": "12",
-              "amount": 500.0,
-              "class": null,
-              "description": "Dup freight",
-              "entity": "Beacon Lease",
-              "line_id": "1",
-              "posting_type": "Credit"
-            }
-          ],
+          "line_count": 2,
+          "lines": [],
           "memo": "Duplicate of J-1049",
           "op": "delete_je",
           "operation": "delete_je",
+          "totals": {
+            "amount": 1000.0,
+            "credit": 500.0,
+            "debit": 500.0
+          },
           "txn": {
             "doc_number": "J-1050",
             "id": "151",
@@ -180,6 +91,7 @@
             "type": "JournalEntry"
           },
           "txn_id": "151",
+          "unchanged_lines": 0,
           "why": {
             "text": "Duplicate of J-1049; remove the second copy"
           }
@@ -196,7 +108,7 @@
       }
     ],
     "period": "2026-09-28",
-    "schema": "qbo-change-set/2",
+    "schema": "qbo-change-set/3",
     "status": "proposed",
     "summary": "Duplicate of J-1049; remove the second copy"
   },

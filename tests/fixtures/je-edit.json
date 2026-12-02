@@ -1,5 +1,5 @@
 {
-  "change_set": "QUICKBOOKS CHANGE SET  [qbo-change-set/2]  fingerprint 2c5c12b1222e\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nChange:  UPDATE JournalEntry Id 145 (J-1042)\nDate:    2026-09-14 (QuickBooks has the books closed through 2026-08-31 and\n         refuses changes on or before it)\nReason:  Move the freight to Shipping Expense, East\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nPrivateNote          (none)                   -> recode per RJ\nLine 1 account/item  6100 Freight (id 61)     -> 6120 Shipping Expense (id\u2026\n   was: 6100 Freight (id 61)\n   now: 6120 Shipping Expense (id 62)\nLine 1 class         West                     -> East\nLine 1 memo          Freight Oct              -> Freight Oct (recode)\n----------------------------------------------------------------------------\nTHE ENTRY AFTER THIS CHANGE\n #  Account                                   Debit       Credit\n 1* 6120 Shipping Expense (id 62)            100.00\n     class East | memo Freight Oct (recode)\n 2  1200 Accounts Receivable (id 12)                      100.00\n     name Beacon Lease | memo Freight Oct\n                                  Total       100.00       100.00\nDebits and credits are equal: balanced.\n* = a line this update changes\nLINES AS THEY ARE NOW (the ones this update changes or removes)\n #  Account                                   Debit       Credit\n 1  6100 Freight (id 61)                     100.00\n     class West | memo Freight Oct\n----------------------------------------------------------------------------\nNothing is sent to QuickBooks until you approve.",
+  "change_set": "QUICKBOOKS CHANGE SET  [qbo-change-set/2]  fingerprint 2c5c12b1222e\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nChange:  UPDATE JournalEntry Id 145 (J-1042)\nDate:    2026-09-14 (QuickBooks has the books closed through 2026-08-31 and\n         refuses changes on or before it)\nReason:  Move the freight to Shipping Expense, East\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nPrivateNote          (none)                   -> recode per RJ\nLine 1 account/item  6100 Freight (id 61)     -> 6120 Shipping Expense (id\u2026\n   was: 6100 Freight (id 61)\n   now: 6120 Shipping Expense (id 62)\nLine 1 class         West                     -> East\nLine 1 memo          Freight Oct              -> Freight Oct (recode)\n----------------------------------------------------------------------------\nTHE LINES THIS UPDATE CHANGES, AS THEY WILL BE (1 of 2 lines)\n #  Account                                   Debit       Credit\n 1* 6120 Shipping Expense (id 62)            100.00\n     class East | memo Freight Oct (recode)\n1 other line of this entry is unchanged and not shown; the totals below are\nfor the whole entry.\n                                  Total       100.00       100.00\nDebits and credits are equal: balanced.\n* = a line this update changes\nLINES AS THEY ARE NOW (the ones this update changes or removes)\n #  Account                                   Debit       Credit\n 1  6100 Freight (id 61)                     100.00\n     class West | memo Freight Oct\n----------------------------------------------------------------------------\nNothing is sent to QuickBooks until you approve.",
   "closing_date": "2026-08-31",
   "count": 1,
   "expires_in_seconds": 900,
@@ -16,7 +16,7 @@
   ],
   "ledger_change_set": {
     "count": 1,
-    "digest": "29e423c720a0390d572a6a9e8199a5816c4443dd0c4b35194870cb32908e4ce2",
+    "digest": "a6d1eb12b8b831616fa5eb0c5cf4f6badcdc4d806c4d358b416d471d785acc55",
     "entity": "acme-co",
     "fingerprint": "2c5c12b1222e",
     "headline": "1 JournalEntry to update",
@@ -26,7 +26,6 @@
         "after": {
           "journal": {
             "DocNumber": "J-1042",
-            "Id": "145",
             "Line": [
               {
                 "Amount": 100.0,
@@ -42,38 +41,16 @@
                   },
                   "PostingType": "Debit"
                 }
-              },
-              {
-                "Amount": 100.0,
-                "Description": "Freight Oct",
-                "DetailType": "JournalEntryLineDetail",
-                "Id": "1",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "12"
-                  },
-                  "Entity": {
-                    "EntityRef": {
-                      "type": "Customer",
-                      "value": "7"
-                    },
-                    "Type": "Customer"
-                  },
-                  "PostingType": "Credit"
-                }
               }
             ],
             "PrivateNote": "recode per RJ",
-            "SyncToken": "3",
-            "TxnDate": "2026-09-14",
-            "sparse": true
+            "TxnDate": "2026-09-14"
           },
           "op": "update_je"
         },
         "before": {
           "journal": {
             "DocNumber": "J-1042",
-            "Id": "145",
             "Line": [
               {
                 "Amount": 100.0,
@@ -89,28 +66,8 @@
                   },
                   "PostingType": "Debit"
                 }
-              },
-              {
-                "Amount": 100.0,
-                "Description": "Freight Oct",
-                "DetailType": "JournalEntryLineDetail",
-                "Id": "1",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "12"
-                  },
-                  "Entity": {
-                    "EntityRef": {
-                      "type": "Customer",
-                      "value": "7"
-                    },
-                    "Type": "Customer"
-                  },
-                  "PostingType": "Credit"
-                }
               }
             ],
-            "SyncToken": "3",
             "TxnDate": "2026-09-14"
           },
           "op": "update_je"
@@ -128,17 +85,8 @@
               "description": "Freight Oct",
               "entity": null,
               "line_id": "0",
+              "line_no": 1,
               "posting_type": "Debit"
-            },
-            {
-              "account": "1200 Accounts Receivable (id 12)",
-              "account_id": "12",
-              "amount": 100.0,
-              "class": null,
-              "description": "Freight Oct",
-              "entity": "Beacon Lease",
-              "line_id": "1",
-              "posting_type": "Credit"
             }
           ],
           "date": "2026-09-14",
@@ -148,6 +96,7 @@
             "txn_type": "JournalEntry"
           },
           "doc_number": "J-1042",
+          "line_count": 2,
           "lines": [
             {
               "account": "6120 Shipping Expense (id 62)",
@@ -157,22 +106,18 @@
               "description": "Freight Oct (recode)",
               "entity": null,
               "line_id": "0",
+              "line_no": 1,
               "posting_type": "Debit"
-            },
-            {
-              "account": "1200 Accounts Receivable (id 12)",
-              "account_id": "12",
-              "amount": 100.0,
-              "class": null,
-              "description": "Freight Oct",
-              "entity": "Beacon Lease",
-              "line_id": "1",
-              "posting_type": "Credit"
             }
           ],
           "memo": "recode per RJ",
           "op": "update_je",
           "operation": "update_je",
+          "totals": {
+            "amount": 200.0,
+            "credit": 100.0,
+            "debit": 100.0
+          },
           "txn": {
             "doc_number": "J-1042",
             "id": "145",
@@ -180,6 +125,7 @@
             "type": "JournalEntry"
           },
           "txn_id": "145",
+          "unchanged_lines": 1,
           "why": {
             "text": "Move the freight to Shipping Expense, East"
           }
@@ -196,7 +142,7 @@
       }
     ],
     "period": "2026-09-14",
-    "schema": "qbo-change-set/2",
+    "schema": "qbo-change-set/3",
     "status": "proposed",
     "summary": "Move the freight to Shipping Expense, East"
   },

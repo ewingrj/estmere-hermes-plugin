@@ -26,54 +26,14 @@
         "after": {
           "op": "void_txn",
           "txn": {
-            "CustomerRef": {
-              "value": "7"
-            },
             "DocNumber": "INV-1187",
-            "Id": "203",
-            "Line": [
-              {
-                "Amount": 515.0,
-                "Description": "Install, unit 4B",
-                "DetailType": "SalesItemLineDetail",
-                "Id": "1",
-                "SalesItemLineDetail": {
-                  "ItemRef": {
-                    "value": "31"
-                  },
-                  "Qty": 1,
-                  "UnitPrice": 515.0
-                }
-              }
-            ],
-            "SyncToken": "2",
             "TxnDate": "2026-09-11"
           }
         },
         "before": {
           "op": "void_txn",
           "txn": {
-            "CustomerRef": {
-              "value": "7"
-            },
             "DocNumber": "INV-1187",
-            "Id": "203",
-            "Line": [
-              {
-                "Amount": 515.0,
-                "Description": "Install, unit 4B",
-                "DetailType": "SalesItemLineDetail",
-                "Id": "1",
-                "SalesItemLineDetail": {
-                  "ItemRef": {
-                    "value": "31"
-                  },
-                  "Qty": 1,
-                  "UnitPrice": 515.0
-                }
-              }
-            ],
-            "SyncToken": "2",
             "TxnDate": "2026-09-11"
           }
         },
@@ -90,6 +50,7 @@
               "description": "Install, unit 4B",
               "entity": null,
               "line_id": "1",
+              "line_no": 1,
               "posting_type": null
             }
           ],
@@ -100,21 +61,16 @@
             "txn_type": "Invoice"
           },
           "doc_number": "INV-1187",
-          "lines": [
-            {
-              "account": "Services:Install",
-              "account_id": "31",
-              "amount": 515.0,
-              "class": null,
-              "description": "Install, unit 4B",
-              "entity": null,
-              "line_id": "1",
-              "posting_type": null
-            }
-          ],
+          "line_count": 1,
+          "lines": [],
           "memo": null,
           "op": "void_txn",
           "operation": "void_txn",
+          "totals": {
+            "amount": 515.0,
+            "credit": 0.0,
+            "debit": 0.0
+          },
           "txn": {
             "doc_number": "INV-1187",
             "id": "203",
@@ -122,6 +78,7 @@
             "type": "Invoice"
           },
           "txn_id": "203",
+          "unchanged_lines": 0,
           "why": {
             "text": "Superseded by INV-1190"
           }
@@ -138,7 +95,7 @@
       }
     ],
     "period": "2026-09-11",
-    "schema": "qbo-change-set/2",
+    "schema": "qbo-change-set/3",
     "status": "proposed",
     "summary": "Superseded by INV-1190"
   },

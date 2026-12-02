@@ -121,6 +121,7 @@ function Lines({ card, lines, name, title, totals, c }) {
                   h(
                     'td',
                     { style: cell },
+                    line.no ? h('span', { 'data-change-set-line-no': line.no, style: { ...muted, marginRight: 6 } }, `#${line.no}`) : null,
                     line.account,
                     line.entity ? h('span', { style: { ...muted, marginLeft: 6 } }, `· ${line.entity}`) : null,
                     line.klass ? h('span', { style: { ...muted, marginLeft: 6 } }, `· class ${line.klass}`) : null
@@ -131,11 +132,19 @@ function Lines({ card, lines, name, title, totals, c }) {
                   h('td', { style: { ...cell, ...muted } }, line.note)
                 )
               ),
+              totals && card.unchanged > 0
+                ? h(
+                    'tr',
+                    { 'data-change-set-unchanged': card.unchanged },
+                    h('td', { colSpan: card.hasSides ? 4 : 3, style: { ...cell, ...muted, fontStyle: 'italic' } },
+                      `${card.unchanged} other line${card.unchanged === 1 ? '' : 's'} of this entry ${card.unchanged === 1 ? 'is' : 'are'} unchanged (not shown); the totals are for the whole entry.`)
+                  )
+                : null,
               totals && card.balance
                 ? h(
                     'tr',
-                    { 'data-change-set-total': '', style: { fontWeight: 600 } },
-                    h('td', { style: cell }, 'Total'),
+                    { 'data-change-set-total': card.wholeTotals ? 'entry' : '', style: { fontWeight: 600 } },
+                    h('td', { style: cell }, card.unchanged > 0 ? `Total (all ${card.lineCount} lines)` : 'Total'),
                     h('td', { style: num }, fmtCents(debit)),
                     h('td', { style: num }, fmtCents(credit)),
                     h(
@@ -245,7 +254,7 @@ function ItemBody({ card, c, set }) {
           h('span', { style: { background: trusted ? c.add : 'transparent', borderRadius: 3, padding: '0 4px' } }, card.now.text)
         )
       : null,
-    h(Lines, { c, card: drawn, lines: drawn.lines, name: 'after', title: destructive ? 'Entry that will be removed (as it is now)' : edit ? 'Proposed entry' : 'Entry to create', totals: card.hasSides }),
+    h(Lines, { c, card: drawn, lines: drawn.lines, name: 'after', title: destructive ? 'Entry that will be removed (as it is now)' : edit ? (card.unchanged > 0 ? `Lines this edit changes, as they will be (${drawn.lines.length} of ${card.lineCount})` : 'Proposed entry') : 'Entry to create', totals: card.hasSides || card.unchanged > 0 }),
     edit && drawn.beforeLines.length ? h(Lines, { c, card: drawn, lines: drawn.beforeLines, name: 'before', title: 'Lines this edit changes or removes (as they are now)', totals: false }) : null,
     card.fields.length ? h(Fields, { c, card }) : null,
     h(Field, { label: 'Why' }, card.why || h('span', { style: muted }, 'no reason recorded')),
