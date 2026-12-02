@@ -1511,7 +1511,7 @@ function ItemBody({ card, c, set }) {
       { style: { alignItems: 'baseline', display: 'flex', flexWrap: 'wrap', fontSize: '0.875rem', gap: 8 } },
       h(Pill, { c, tone }, label),
       card.date ? h('span', { style: { fontVariantNumeric: 'tabular-nums' } }, card.date) : h('span', { style: muted }, 'no date'),
-      h('span', { style: muted }, '·'),
+      card.strict ? null : h('span', { style: muted }, '·'),
       card.strict ? null : card.memo ? h('span', { style: { fontWeight: 600 } }, card.memo) : h('span', { style: muted }, 'no memo')
     ),
     destructive
