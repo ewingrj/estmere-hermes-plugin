@@ -87,7 +87,6 @@
             "txn_type": "JournalEntry"
           },
           "doc_number": "J-1042",
-          "fields": [],
           "line_count": 2,
           "lines": [
             {
@@ -174,7 +173,6 @@
             "txn_type": "CreditMemo"
           },
           "doc_number": "CM-210",
-          "fields": [],
           "line_count": 2,
           "lines": [
             {
@@ -272,23 +270,6 @@
             "txn_type": "JournalEntry"
           },
           "doc_number": "J-1050",
-          "fields": [
-            {
-              "now": "J-1050",
-              "path": "DocNumber",
-              "was": ""
-            },
-            {
-              "now": "Duplicate of J-1049",
-              "path": "PrivateNote",
-              "was": ""
-            },
-            {
-              "now": "2026-09-28",
-              "path": "TxnDate",
-              "was": ""
-            }
-          ],
           "line_count": 2,
           "lines": [],
           "memo": "Duplicate of J-1049",
@@ -361,33 +342,6 @@
             "txn_type": "Invoice"
           },
           "doc_number": "INV-1187",
-          "fields": [
-            {
-              "now": "Beacon Lease (id 7)",
-              "path": "CustomerRef",
-              "was": ""
-            },
-            {
-              "now": "INV-1187",
-              "path": "DocNumber",
-              "was": ""
-            },
-            {
-              "now": "2026-09-11",
-              "path": "TxnDate",
-              "was": ""
-            },
-            {
-              "now": "1",
-              "path": "Line[Id=1].SalesItemLineDetail.Qty",
-              "was": ""
-            },
-            {
-              "now": "515.0",
-              "path": "Line[Id=1].SalesItemLineDetail.UnitPrice",
-              "was": ""
-            }
-          ],
           "line_count": 1,
           "lines": [],
           "memo": null,

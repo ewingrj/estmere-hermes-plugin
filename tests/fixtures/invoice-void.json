@@ -62,33 +62,6 @@
             "txn_type": "Invoice"
           },
           "doc_number": "INV-1187",
-          "fields": [
-            {
-              "now": "Beacon Lease (id 7)",
-              "path": "CustomerRef",
-              "was": ""
-            },
-            {
-              "now": "INV-1187",
-              "path": "DocNumber",
-              "was": ""
-            },
-            {
-              "now": "2026-09-11",
-              "path": "TxnDate",
-              "was": ""
-            },
-            {
-              "now": "1",
-              "path": "Line[Id=1].SalesItemLineDetail.Qty",
-              "was": ""
-            },
-            {
-              "now": "515.0",
-              "path": "Line[Id=1].SalesItemLineDetail.UnitPrice",
-              "was": ""
-            }
-          ],
           "line_count": 1,
           "lines": [],
           "memo": null,

@@ -45,18 +45,6 @@
             "txn_type": "Payment"
           },
           "doc_number": null,
-          "fields": [
-            {
-              "now": "Beacon Lease",
-              "path": "CustomerRef",
-              "was": ""
-            },
-            {
-              "now": "120.0",
-              "path": "TotalAmt",
-              "was": ""
-            }
-          ],
           "line_count": 0,
           "lines": [],
           "memo": null,

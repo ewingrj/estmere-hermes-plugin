@@ -83,7 +83,6 @@
             "txn_type": "JournalEntry"
           },
           "doc_number": "WIP-0160",
-          "fields": [],
           "line_count": 60,
           "lines": [
             {
@@ -192,7 +191,6 @@
             "txn_type": "JournalEntry"
           },
           "doc_number": "WIP-0161",
-          "fields": [],
           "line_count": 60,
           "lines": [
             {

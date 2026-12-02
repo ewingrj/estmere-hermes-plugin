@@ -75,23 +75,6 @@
             "txn_type": "JournalEntry"
           },
           "doc_number": "J-1050",
-          "fields": [
-            {
-              "now": "J-1050",
-              "path": "DocNumber",
-              "was": ""
-            },
-            {
-              "now": "Duplicate of J-1049",
-              "path": "PrivateNote",
-              "was": ""
-            },
-            {
-              "now": "2026-09-28",
-              "path": "TxnDate",
-              "was": ""
-            }
-          ],
           "line_count": 2,
           "lines": [],
           "memo": "Duplicate of J-1049",

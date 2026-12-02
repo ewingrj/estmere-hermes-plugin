@@ -1,0 +1,100 @@
+{
+  "change_set": "QUICKBOOKS CHANGE SET  [qbo-change-set/2]  fingerprint 166fd8d42aca\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nChange:  CREATE Payment\nDate:    2026-10-03 (QuickBooks has the books closed through 2026-08-31 and\n         refuses changes on or before it)\nReason:  Apply the payment to INV-1187\n----------------------------------------------------------------------------\nWHAT THIS SETS\nCustomerRef           Beacon Lease\nTotalAmt              515.0\nTxnDate               2026-10-03\n----------------------------------------------------------------------------\nTHE ENTRY TO BE POSTED\n #  Account                                  Amount\n 1  -                                        515.00\n     -\n                                  Total       515.00\n----------------------------------------------------------------------------\nALSO SETS (exact fields)\n Line[#0].LinkedTxn[#0].TxnId\n      203\n Line[#0].LinkedTxn[#0].TxnType\n      Invoice\n----------------------------------------------------------------------------\nNothing is sent to QuickBooks until you approve.",
+  "closing_date": "2026-08-31",
+  "count": 1,
+  "expires_in_seconds": 900,
+  "fingerprint": "166fd8d42aca",
+  "items": [
+    {
+      "entity": "Payment",
+      "fingerprint": "166fd8d42aca",
+      "id": null,
+      "item_id": 1,
+      "operation": "create",
+      "summary": "Apply the payment to INV-1187"
+    }
+  ],
+  "ledger_change_set": {
+    "count": 1,
+    "digest": "907e11402bd1555a6a204c3232b41cfd05a23c46f9c301fbd806b9e2be0c340b",
+    "entity": "acme-co",
+    "fingerprint": "166fd8d42aca",
+    "headline": "1 Payment to create",
+    "id": "2c865b655971981e5f4051abf609fedb",
+    "items": [
+      {
+        "after": {
+          "op": "create_txn",
+          "txn": {
+            "TxnDate": "2026-10-03"
+          }
+        },
+        "before": {
+          "op": "create_txn"
+        },
+        "display": {
+          "amount": 515.0,
+          "balanced": null,
+          "before_date": null,
+          "before_lines": [],
+          "before_memo": null,
+          "date": "2026-10-03",
+          "details": {
+            "sync_token": null,
+            "txn_id": null,
+            "txn_type": "Payment"
+          },
+          "doc_number": null,
+          "line_count": 1,
+          "lines": [
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 515.0,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 1,
+              "posting_type": null
+            }
+          ],
+          "memo": null,
+          "op": "create_txn",
+          "operation": "create_txn",
+          "totals": {
+            "amount": 515.0,
+            "credit": 0.0,
+            "debit": 0.0
+          },
+          "txn": {
+            "doc_number": null,
+            "id": null,
+            "lines": 1,
+            "type": "Payment"
+          },
+          "txn_id": null,
+          "unchanged_lines": 0,
+          "why": {
+            "text": "Apply the payment to INV-1187"
+          }
+        },
+        "evidence": "Apply the payment to INV-1187",
+        "fingerprint": "166fd8d42aca",
+        "id": 1,
+        "item_id": 1,
+        "operation": "create",
+        "status": "proposed",
+        "sync_token": null,
+        "txn_id": "new:2c865b655971981e5f4051abf609fedb:1",
+        "txn_type": "Payment"
+      }
+    ],
+    "period": "2026-10-03",
+    "schema": "qbo-change-set/3",
+    "status": "proposed",
+    "summary": "Apply the payment to INV-1187"
+  },
+  "operation": "preview",
+  "preview_id": "2c865b655971981e5f4051abf609fedb"
+}

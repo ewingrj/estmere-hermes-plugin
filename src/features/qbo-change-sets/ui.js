@@ -3,7 +3,7 @@
 // It draws what the Estie gateway returned (see store.js); the buttons answer the NATIVE approval through the store, never anything of their own.
 import { createElement as h, useEffect, useState, useSyncExternalStore } from 'react'
 
-import { agreesWithText, isPreviewId, parseChangeSetCard } from './model.js'
+import { agreesWithText, isPreviewId, moneyText, parseChangeSetCard } from './model.js'
 
 // -- look: the approved Ledger look, with the app's own theme variables -----------------------------------------------------
 const mono = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
@@ -35,6 +35,9 @@ const palette = dark => ({
 
 const money = value => (value === null ? '' : value.toLocaleString('en-US', { currency: 'USD', style: 'currency' }))
 const fmtCents = value => money(value / 100)
+// `/3` cards print amounts exactly as the gateway's text does (no currency sign: a transaction may not be in dollars)
+const lineMoney = (card, value) => (value === null ? '' : card.strict ? moneyText(Math.round(value * 100)) : money(value))
+const totalMoney = (card, cents) => (card.strict ? moneyText(cents) : fmtCents(cents))
 
 const cell = { borderBottom: '1px solid var(--ui-stroke-tertiary)', padding: '5px 10px', verticalAlign: 'top' }
 const head = { ...cell, ...muted, borderBottom: '1px solid var(--ui-stroke-secondary)', fontSize: '0.6875rem', fontWeight: 500, textAlign: 'left', whiteSpace: 'nowrap' }
@@ -93,7 +96,7 @@ function Lines({ card, lines, name, title, totals, c }) {
     'div',
     { 'data-change-set-lines': name, style: { display: 'grid', gap: 4, maxWidth: '100%', minWidth: 0 } },
     h('div', { style: { ...muted, fontSize: '0.6875rem' } }, title),
-    lines.length || (totals && card.strict && card.wholeTotals && card.lineCount > 0)
+    lines.length || (totals && card.strict && card.wholeTotals && (card.lineCount > 0 || card.beforeLines.length > 0))
       ? h(
           'div',
           { style: { margin: 0, overflowX: 'auto' } },
@@ -122,13 +125,13 @@ function Lines({ card, lines, name, title, totals, c }) {
                     'td',
                     { style: cell },
                     line.no ? h('span', { 'data-change-set-line-no': line.no, style: { ...muted, marginRight: 6 } }, `#${line.no}`) : null,
-                    line.account,
+                    card.strict ? line.rawAccount || '-' : line.account,
                     line.entity ? h('span', { style: { ...muted, marginLeft: 6 } }, `· ${line.entity}`) : null,
                     line.klass ? h('span', { style: { ...muted, marginLeft: 6 } }, `· class ${line.klass}`) : null
                   ),
                   card.hasSides
-                    ? [h('td', { key: 'd', style: num }, line.side === 'debit' ? money(line.amount) : ''), h('td', { key: 'c', style: num }, line.side === 'debit' ? '' : money(line.amount))]
-                    : h('td', { style: num }, money(line.amount)),
+                    ? [h('td', { key: 'd', style: num }, line.side === 'debit' ? lineMoney(card, line.amount) : ''), h('td', { key: 'c', style: num }, line.side === 'debit' ? '' : lineMoney(card, line.amount))]
+                    : h('td', { style: num }, lineMoney(card, line.amount)),
                   h('td', { style: { ...cell, ...muted } }, line.note)
                 )
               ),
@@ -145,23 +148,23 @@ function Lines({ card, lines, name, title, totals, c }) {
                     'tr',
                     { 'data-change-set-total': card.wholeTotals ? 'entry' : '', style: { fontWeight: 600 } },
                     h('td', { style: cell }, card.unchanged > 0 ? `Total (all ${card.lineCount} lines)` : 'Total'),
-                    h('td', { style: num }, fmtCents(debit)),
-                    h('td', { style: num }, fmtCents(credit)),
+                    h('td', { style: num }, totalMoney(card, debit)),
+                    h('td', { style: num }, totalMoney(card, credit)),
                     h(
                       'td',
                       { style: cell },
                       debit === credit
                         ? h('span', { 'data-change-set-balance': 'balanced', style: { color: c.green } }, 'Balanced')
-                        : h('span', { 'data-change-set-balance': 'out', style: { color: c.red } }, `Out of balance by ${fmtCents(Math.abs(debit - credit))}`)
+                        : h('span', { 'data-change-set-balance': 'out', style: { color: c.red } }, `Out of balance by ${totalMoney(card, Math.abs(debit - credit))}`)
                     )
                   )
                 : null,
-              totals && card.strict && !card.hasSides && card.wholeTotals && card.lineCount > 0
+              totals && card.strict && !card.hasSides && card.wholeTotals && (card.lineCount > 0 || card.beforeLines.length > 0)
                 ? h(
                     'tr',
                     { 'data-change-set-total': 'sum', style: { fontWeight: 600 } },
                     h('td', { style: cell }, card.unchanged > 0 ? `Sum of all ${card.lineCount} lines` : 'Sum of the lines'),
-                    h('td', { style: num }, fmtCents(card.wholeTotals.amount)),
+                    h('td', { style: num }, totalMoney(card, card.wholeTotals.amount)),
                     h('td', { style: { ...cell, ...muted } }, 'QuickBooks works out the transaction total')
                   )
                 : null
@@ -203,6 +206,24 @@ function Fields({ card, c }) {
     ),
     null
   )
+}
+
+/** `/3`: every line of the gateway's text the card does not draw as a row (its before -> after table, exact fields, a void's entry facts, QuickBooks'
+ *  recorded total), shown exactly as the text has it, so nothing the approval says is missing from the card. */
+function Verbatim({ card }) {
+  return h(
+    'div',
+    { 'data-change-set-verbatim': '', style: { display: 'grid', gap: 4, minWidth: 0 } },
+    h('div', { style: { ...muted, fontSize: '0.6875rem' } }, card.operation === 'update' ? 'What changes (as the approval text says it)' : isDestructive(card) ? 'The entry as it is now (as the approval text says it)' : 'What this sets (as the approval text says it)'),
+    h('pre', { style: { fontFamily: mono, fontSize: '0.6875rem', lineHeight: 1.4, margin: 0, overflowX: 'auto', whiteSpace: 'pre' } }, card.verbatim.join('\n'))
+  )
+}
+
+const afterTitle = (card, drawn) => {
+  if (!card.strict || (!card.unchanged && drawn.lines.length)) return 'Proposed entry'
+  if (card.lineCount === 0) return 'No lines after this edit (it removes every line)'
+  if (drawn.lines.length) return `Lines this edit changes, as they will be (${drawn.lines.length} of ${card.lineCount})`
+  return drawn.beforeLines.length ? `This edit only removes lines (${card.lineCount} lines stay, unchanged)` : `No line changes (${card.lineCount} lines unchanged)`
 }
 
 const OPERATION = {
@@ -263,9 +284,10 @@ function ItemBody({ card, c, set }) {
           h('span', { style: { background: trusted ? c.add : 'transparent', borderRadius: 3, padding: '0 4px' } }, card.now.text)
         )
       : null,
-    h(Lines, { c, card: drawn, lines: drawn.lines, name: 'after', title: destructive ? 'Entry that will be removed (as it is now)' : edit ? (card.unchanged > 0 ? (drawn.lines.length ? `Lines this edit changes, as they will be (${drawn.lines.length} of ${card.lineCount})` : `No line changes (${card.lineCount} lines unchanged)`) : 'Proposed entry') : 'Entry to create', totals: card.hasSides || card.strict }),
+    h(Lines, { c, card: drawn, lines: drawn.lines, name: 'after', title: destructive ? 'Entry that will be removed (as it is now)' : edit ? afterTitle(card, drawn) : 'Entry to create', totals: card.hasSides || card.strict }),
     edit && drawn.beforeLines.length ? h(Lines, { c, card: drawn, lines: drawn.beforeLines, name: 'before', title: 'Lines this edit changes or removes (as they are now)', totals: false }) : null,
     card.fields.length ? h(Fields, { c, card }) : null,
+    card.verbatim && card.verbatim.length ? h(Verbatim, { card }) : null,
     h(Field, { label: 'Why' }, card.why || h('span', { style: muted }, 'no reason recorded')),
     h(
       'div',
