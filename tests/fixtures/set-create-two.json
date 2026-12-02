@@ -33,68 +33,6 @@
       {
         "after": {
           "journal": {
-            "Line": [
-              {
-                "Amount": 190.0,
-                "Description": "Sep premium",
-                "DetailType": "JournalEntryLineDetail",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "62"
-                  },
-                  "ClassRef": {
-                    "value": "2"
-                  },
-                  "Entity": {
-                    "EntityRef": {
-                      "type": "Vendor",
-                      "value": "9"
-                    },
-                    "Type": "Vendor"
-                  },
-                  "PostingType": "Debit"
-                }
-              },
-              {
-                "Amount": 40.0,
-                "Description": "Sep fee",
-                "DetailType": "JournalEntryLineDetail",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "62"
-                  },
-                  "ClassRef": {
-                    "value": "1"
-                  },
-                  "Entity": {
-                    "EntityRef": {
-                      "type": "Vendor",
-                      "value": "9"
-                    },
-                    "Type": "Vendor"
-                  },
-                  "PostingType": "Debit"
-                }
-              },
-              {
-                "Amount": 230.0,
-                "Description": "Accrued",
-                "DetailType": "JournalEntryLineDetail",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "21"
-                  },
-                  "Entity": {
-                    "EntityRef": {
-                      "type": "Vendor",
-                      "value": "9"
-                    },
-                    "Type": "Vendor"
-                  },
-                  "PostingType": "Credit"
-                }
-              }
-            ],
             "PrivateNote": "Accrue September insurance",
             "TxnDate": "2026-09-30"
           },
@@ -108,6 +46,7 @@
           "balanced": true,
           "before_date": null,
           "before_lines": [],
+          "before_memo": null,
           "date": "2026-09-30",
           "details": {
             "sync_token": null,
@@ -115,6 +54,7 @@
             "txn_type": "JournalEntry"
           },
           "doc_number": null,
+          "fields": [],
           "line_count": 3,
           "lines": [
             {
@@ -185,7 +125,6 @@
         "after": {
           "journal": {
             "DocNumber": "J-1042",
-            "Line": [],
             "PrivateNote": "Freight Oct, reclassified 2026-11-27 per RJ",
             "TxnDate": "2026-09-14"
           },
@@ -194,7 +133,6 @@
         "before": {
           "journal": {
             "DocNumber": "J-1042",
-            "Line": [],
             "TxnDate": "2026-09-14"
           },
           "op": "update_je"
@@ -204,6 +142,7 @@
           "balanced": true,
           "before_date": "2026-09-14",
           "before_lines": [],
+          "before_memo": null,
           "date": "2026-09-14",
           "details": {
             "sync_token": "4",
@@ -211,6 +150,7 @@
             "txn_type": "JournalEntry"
           },
           "doc_number": "J-1042",
+          "fields": [],
           "line_count": 2,
           "lines": [],
           "memo": "Freight Oct, reclassified 2026-11-27 per RJ",

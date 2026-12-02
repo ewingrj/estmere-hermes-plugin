@@ -93,7 +93,7 @@ function Lines({ card, lines, name, title, totals, c }) {
     'div',
     { 'data-change-set-lines': name, style: { display: 'grid', gap: 4, maxWidth: '100%', minWidth: 0 } },
     h('div', { style: { ...muted, fontSize: '0.6875rem' } }, title),
-    lines.length
+    lines.length || (totals && card.strict && card.wholeTotals && card.lineCount > 0)
       ? h(
           'div',
           { style: { margin: 0, overflowX: 'auto' } },
@@ -155,6 +155,15 @@ function Lines({ card, lines, name, title, totals, c }) {
                         : h('span', { 'data-change-set-balance': 'out', style: { color: c.red } }, `Out of balance by ${fmtCents(Math.abs(debit - credit))}`)
                     )
                   )
+                : null,
+              totals && card.strict && !card.hasSides && card.wholeTotals && card.lineCount > 0
+                ? h(
+                    'tr',
+                    { 'data-change-set-total': 'sum', style: { fontWeight: 600 } },
+                    h('td', { style: cell }, card.unchanged > 0 ? `Sum of all ${card.lineCount} lines` : 'Sum of the lines'),
+                    h('td', { style: num }, fmtCents(card.wholeTotals.amount)),
+                    h('td', { style: { ...cell, ...muted } }, 'QuickBooks works out the transaction total')
+                  )
                 : null
             )
           )
@@ -169,7 +178,7 @@ function Fields({ card, c }) {
   return h(
     'div',
     { 'data-change-set-fields': '', style: { display: 'grid', gap: 4, minWidth: 0 } },
-    h('div', { style: { ...muted, fontSize: '0.6875rem' } }, update ? 'Also changes (exact fields, before → after)' : 'Also sets (exact fields)'),
+    h('div', { style: { ...muted, fontSize: '0.6875rem' } }, update ? 'Also changes (exact fields, before → after)' : isDestructive(card) ? 'The entry as it is now (every field the text lists)' : 'Also sets (exact fields)'),
     h(
       'div',
       { style: { margin: 0, overflowX: 'auto' } },
@@ -254,7 +263,7 @@ function ItemBody({ card, c, set }) {
           h('span', { style: { background: trusted ? c.add : 'transparent', borderRadius: 3, padding: '0 4px' } }, card.now.text)
         )
       : null,
-    h(Lines, { c, card: drawn, lines: drawn.lines, name: 'after', title: destructive ? 'Entry that will be removed (as it is now)' : edit ? (card.unchanged > 0 ? `Lines this edit changes, as they will be (${drawn.lines.length} of ${card.lineCount})` : 'Proposed entry') : 'Entry to create', totals: card.hasSides || card.unchanged > 0 }),
+    h(Lines, { c, card: drawn, lines: drawn.lines, name: 'after', title: destructive ? 'Entry that will be removed (as it is now)' : edit ? (card.unchanged > 0 ? (drawn.lines.length ? `Lines this edit changes, as they will be (${drawn.lines.length} of ${card.lineCount})` : `No line changes (${card.lineCount} lines unchanged)`) : 'Proposed entry') : 'Entry to create', totals: card.hasSides || card.strict }),
     edit && drawn.beforeLines.length ? h(Lines, { c, card: drawn, lines: drawn.beforeLines, name: 'before', title: 'Lines this edit changes or removes (as they are now)', totals: false }) : null,
     card.fields.length ? h(Fields, { c, card }) : null,
     h(Field, { label: 'Why' }, card.why || h('span', { style: muted }, 'no reason recorded')),

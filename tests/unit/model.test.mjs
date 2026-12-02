@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { agreesWithText, fingerprintOf, isApprovalFor, MAX_ITEMS, normText, parseChangeSetCard, previewFromEvent, safeText } from '../../src/features/qbo-change-sets/model.js'
+import { agreesWithText, fingerprintOf, isApprovalFor, MAX_ITEMS, moneyText, normText, parseChangeSetCard, previewFromEvent, safeText } from '../../src/features/qbo-change-sets/model.js'
 import { filtered, fixture, id, nativeCommand, previewEvent, realEvent } from './helpers.mjs'
 
 const wire = (name, dir = '') => {
@@ -9,7 +9,7 @@ const wire = (name, dir = '') => {
 
   return { fingerprint: fx.fingerprint, ledger: fx.ledger_change_set, schema: fx.ledger_change_set.schema, text: fx.change_set }
 }
-const ALL = ['je-edit', 'credit-memo-recode', 'memo-only', 'je-create', 'je-delete', 'invoice-void', 'set-mixed', 'set-create-two', 'je-edit-wide', 'set-wide-two']
+const ALL = ['je-edit', 'credit-memo-recode', 'memo-only', 'je-create', 'je-delete', 'invoice-void', 'set-mixed', 'set-create-two', 'je-edit-wide', 'set-wide-two', 'payment-create']
 const V2 = ['je-edit', 'credit-memo-recode', 'memo-only', 'je-create', 'je-delete', 'invoice-void', 'set-mixed', 'set-create-two']
 
 describe('model: the set', () => {
@@ -197,7 +197,7 @@ describe('model: the diff card (qbo-change-set/3: an update draws the lines it c
     assert.deepEqual(card.beforeLines.map(l => [l.no, l.mark, l.account]), [[5, 'remove', '6100 Freight (id 61)'], [6, 'remove', '1200 Accounts Receivable (id 12)']])
     assert.equal(card.unchanged, 58)
     assert.equal(card.lineCount, 60)
-    assert.equal(card.wholeTotals, true)
+    assert.deepEqual(card.wholeTotals, { credit: 4_631_250, debit: 4_631_250 })
     // 30 pairs of 1000 + 37.5 * k: 30 * 1000 + 37.5 * 435 = 46,312.50 on each side, the entry's totals and not the two drawn lines' 1,075.00
     assert.deepEqual(card.balance, { credit: 4_631_250, debit: 4_631_250 })
     assert.match(card.text, /46,312\.50/)
@@ -253,8 +253,59 @@ describe('model: the diff card (qbo-change-set/3: an update draws the lines it c
   it('whole-entry totals the text does not back are not drawn as proven (a forged total)', () => {
     const w = wire('je-edit-wide')
     const forged = { ...w, ledger: { ...w.ledger, items: w.ledger.items.map(item => ({ ...item, display: { ...item.display, totals: { ...item.display.totals, debit: 99_999.99, credit: 99_999.99 } } })) } }
+    const lineSum = { ...w, ledger: { ...w.ledger, items: w.ledger.items.map(item => ({ ...item, display: { ...item.display, totals: { ...item.display.totals, debit: 1075, credit: 1075 } } })) } }
+    const none = { ...w, ledger: { ...w.ledger, items: w.ledger.items.map(item => ({ ...item, display: { ...item.display, totals: undefined } })) } }
 
-    assert.deepEqual(agreesWithText(parseChangeSetCard(forged).items[0]).missing, ['total 99999.99'])
+    assert.deepEqual(agreesWithText(parseChangeSetCard(forged).items[0]).missing, ['totals'])
+    assert.deepEqual(agreesWithText(parseChangeSetCard(lineSum).items[0]).missing, ['totals'], 'a line amount that is also printed is not the entry total')
+    assert.deepEqual(agreesWithText(parseChangeSetCard(none).items[0]).missing, ['totals'], '/3 without totals is not drawn as proven')
+  })
+
+  it('every drawn row is bound to its own row of the text: number, account start, column and exact amount', () => {
+    const w = wire('je-edit-wide')
+    const edit = fn => ({ ...w, ledger: { ...w.ledger, items: w.ledger.items.map(item => ({ ...item, display: fn(item.display) })) } })
+    const agrees = raw => agreesWithText(parseChangeSetCard(raw).items[0]).agrees
+    const lines = (d, f) => ({ ...d, lines: d.lines.map(f) })
+
+    assert.equal(agrees(w), true)
+    assert.equal(agrees(edit(d => lines(d, l => (l.line_no === 5 ? { ...l, line_no: 7 } : l)))), false, 'another line number')
+    assert.equal(agrees(edit(d => lines(d, l => (l.line_no === 5 ? { ...l, posting_type: 'Credit' } : l)))), false, 'the other column')
+    assert.equal(agrees(edit(d => lines(d, l => (l.line_no === 5 ? { ...l, amount: 75 } : l)))), false, '75.00 is inside 1,075.00 but is not that row')
+    assert.equal(agrees(edit(d => lines(d, l => (l.line_no === 5 ? { ...l, account: '6100 Freight (id 61)' } : l)))), false, 'the before account on the after row')
+    assert.equal(agrees(edit(d => ({ ...d, lines: d.lines.slice(0, 1) }))), false, 'a changed line left out')
+    assert.equal(agrees(edit(d => ({ ...d, unchanged_lines: 57 }))), false, 'the unchanged count')
+    assert.equal(agrees(edit(d => ({ ...d, fields: [{ path: 'CustomerRef', was: '', now: 'Someone Else (id 9)' }] }))), false, 'a field the text does not list')
+    assert.equal(moneyText(107_500), '1,075.00')
+    assert.equal(moneyText(-1_250), '-12.50')
+  })
+
+  it('a memo-only edit draws no line, the entry totals and the header change; a void draws the entry facts (customer) the text lists', () => {
+    const memo = parseChangeSetCard(wire('memo-only')).items[0]
+
+    assert.equal(memo.lines.length, 0)
+    assert.equal(memo.unchanged > 0, true)
+    assert.ok(memo.wholeTotals)
+    assert.deepEqual(agreesWithText(memo), { agrees: true, missing: [] })
+    const voided = parseChangeSetCard(wire('invoice-void')).items[0]
+
+    assert.ok(voided.fields.some(f => /Beacon Lease/.test(f.now)), JSON.stringify(voided.fields))
+    assert.deepEqual(voided.wholeTotals, { amount: 51_500 })
+    assert.deepEqual(agreesWithText(voided), { agrees: true, missing: [] })
+  })
+
+  it('an update in a set marks every line it sends as changed, and its fields keep the paths the text prints', () => {
+    const recode = parseChangeSetCard(wire('set-mixed')).items[1]
+
+    assert.ok(recode.lines.every(l => l.mark === 'add') && recode.beforeLines.every(l => l.mark === 'remove'))
+    assert.ok(recode.fields.every(f => !/^Line\[\d+\]/.test(f.path)), 'a field is never re-numbered by position')
+  })
+
+  it('a payment (no lines) draws its amount and QuickBooks\' own customer name as fields, never the request\'s stale name', () => {
+    const pay = parseChangeSetCard(wire('payment-create')).items[0]
+
+    assert.deepEqual(pay.fields.map(f => [f.path, f.now]), [['CustomerRef', 'Beacon Lease'], ['TotalAmt', '120.0']])
+    assert.ok(!JSON.stringify(pay).includes('old name'))
+    assert.deepEqual(agreesWithText(pay), { agrees: true, missing: [] })
   })
 
   it('an amount over 999.99 agrees with the text, which writes it with a thousands separator', () => {

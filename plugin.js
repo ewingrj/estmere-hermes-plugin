@@ -219,8 +219,15 @@ function operationOf(item, display, head) {
 const FIRST_LINE_FP = /fingerprint ([0-9a-f]{12})\s*$/;
 const ITEM_LINE = /^ITEM (\d+) of (\d+) {2,}fingerprint ([0-9a-f]{12})\s*$/;
 const HEAVY_RULE = /^={20,}$/;
-/** One change of the set: `item` is its ledger item, `text` its part of the card text, `position` its number on the card. */
-function parseItem(item, text, position, setHead) {
+/** The fields the gateway's text lists for one change (`/3` `display.fields`: `{path, was, now}`), bounded and made safe. */
+function readFields(raw) {
+    const all = (Array.isArray(raw) ? raw : []).filter(isObj);
+    const fields = all.slice(0, MAX_FIELDS).map(field => ({ path: safeText(field.path, 400), was: safeText(field.was), now: safeText(field.now) }));
+    return { fields, more: Math.max(0, all.length - MAX_FIELDS) };
+}
+/** One change of the set: `item` is its ledger item, `text` its part of the card text, `position` its number on the card, `schema` the payload's. */
+function parseItem(item, text, position, setHead, schema) {
+    const strict = schema === CARD_SCHEMA;
     const display = isObj(item.display) ? item.display : {};
     const beforeSide = isObj(item.before) ? item.before : {};
     const afterSide = isObj(item.after) ? item.after : {};
@@ -241,6 +248,11 @@ function parseItem(item, text, position, setHead) {
         // The whole entry, in red: the entry as it stands now (before), else the lines the payload lists.
         lines = (current.lines.length ? current : shown).lines.map(line => ({ ...line, mark: 'remove' }));
     }
+    else if (operation === 'update' && strict) {
+        // `/3` sends only the lines the update changes: every one is a change, whatever part of it changes (a quantity, an order, a new line).
+        lines = shown.lines.map(line => ({ ...line, mark: 'add' }));
+        beforeLines = current.lines.map(line => ({ ...line, mark: 'remove' }));
+    }
     else if (operation === 'update' && current.lines.length) {
         const keepAfter = new Set(current.keys);
         const keepBefore = new Set(shown.keys);
@@ -253,19 +265,20 @@ function parseItem(item, text, position, setHead) {
     else if (operation === 'create') {
         lines = shown.lines.map(line => ({ ...line, mark: 'add' }));
     }
-    const hasSides = lines.some(line => line.side) || beforeLines.some(line => line.side);
+    // `/3`: a journal entry has debit and credit columns even when no line is drawn (a memo-only edit), as the text has.
+    const hasSides = strict ? entity === 'JournalEntry' : lines.some(line => line.side) || beforeLines.some(line => line.side);
     const sum = (side) => lines.filter(line => line.side === side).reduce((total, line) => total + cents(line.amount), 0);
-    // The whole entry's totals, when the gateway sends them (`/3`): an update draws only the lines it changes, so a sum of the drawn lines is not the entry's total.
-    const totals = isObj(display.totals) ? display.totals : null;
+    // `/3` carries the whole entry's totals: an update draws only the lines it changes, so a sum of the drawn lines is not the entry's total.
+    const totals = strict && isObj(display.totals) ? display.totals : null;
     const wholeDebit = totals ? numberOrNull(totals.debit) : null;
     const wholeCredit = totals ? numberOrNull(totals.credit) : null;
-    const whole = wholeDebit !== null && wholeCredit !== null;
-    const unchanged = Number.isInteger(display.unchanged_lines) && display.unchanged_lines > 0 && !isDelete ? display.unchanged_lines : 0;
+    const wholeAmount = totals ? numberOrNull(totals.amount) : null;
+    const unchanged = strict && Number.isInteger(display.unchanged_lines) && display.unchanged_lines > 0 && !isDelete ? display.unchanged_lines : 0;
     const date = safeText(display.date) || safeText(afterBody.TxnDate);
     const memo = safeText(display.memo) || safeText(afterBody.PrivateNote);
     const wasDate = safeText(display.before_date) || safeText(beforeBody?.TxnDate);
-    const wasMemo = safeText(beforeBody?.PrivateNote);
-    const { fields, more } = fieldChanges(isDelete ? null : beforeBody, isDelete ? {} : afterBody, operation);
+    const wasMemo = strict ? safeText(display.before_memo) : safeText(beforeBody?.PrivateNote);
+    const { fields, more } = strict ? readFields(display.fields) : fieldChanges(isDelete ? null : beforeBody, isDelete ? {} : afterBody, operation);
     const why = isObj(display.why) ? safeText(display.why.text) : safeText(display.why) || safeText(item.evidence);
     const dateRow = head.find(([label]) => label === 'Date' || label === 'Books')?.[1] ?? '';
     const alert = /CLOSED PERIOD/i.test(dateRow) ? dateRow : '';
@@ -298,10 +311,15 @@ function parseItem(item, text, position, setHead) {
         text,
         fingerprint: '',
         position,
+        strict,
         unchanged,
         lineCount: Number.isInteger(display.line_count) && display.line_count >= 0 ? display.line_count : lines.length,
-        wholeTotals: hasSides && whole,
-        balance: hasSides ? (whole ? { debit: cents(wholeDebit), credit: cents(wholeCredit) } : { debit: sum('debit'), credit: sum('credit') }) : null
+        // `/3`: the entry's own totals, or null when the payload has none (then the card is not drawn as proven: see agreesWithText).
+        wholeTotals: strict ? (hasSides ? (wholeDebit !== null && wholeCredit !== null ? { debit: cents(wholeDebit), credit: cents(wholeCredit) } : null)
+            : (wholeAmount !== null ? { amount: cents(wholeAmount) } : null)) : null,
+        balance: strict
+            ? (hasSides && wholeDebit !== null && wholeCredit !== null ? { debit: cents(wholeDebit), credit: cents(wholeCredit) } : null)
+            : (hasSides ? { debit: sum('debit'), credit: sum('credit') } : null)
     };
 }
 /** The bounded, safe view model of a preview, or null when it is not a `qbo-change-set/2` this card draws. `raw` is `{schema, text, ledger, fingerprint}`. */
@@ -345,7 +363,7 @@ function parseChangeSetCard(raw) {
         }
     }
     const items = ledgerItems.map((item, index) => {
-        const card = parseItem(item, parts[index], index + 1, setHead);
+        const card = parseItem(item, parts[index], index + 1, setHead, raw.schema);
         const mark = count === 1 ? null : ITEM_LINE.exec(parts[index].split('\n')[0] ?? '');
         card.fingerprint = count === 1 ? fingerprint : mark ? mark[3] : '';
         if (count > 1 && (!mark || Number(mark[1]) !== index + 1 || Number(mark[2]) !== count)) {
@@ -429,9 +447,10 @@ const squash = (value) => value.replace(/\s+/g, '').toLowerCase();
 /** Does the drawing say what the exact text says? Every drawn account and amount must be in the text (the gateway wraps long
  *  names, so spaces are ignored). A mismatch means: trust the text, not the drawing. */
 function agreesWithText(card) {
+    if (card.strict) {
+        return strictAgreement(card);
+    }
     const body = squash(card.text);
-    // The gateway writes amounts with thousands separators (1,170.00); compare without them.
-    const plain = card.text.replace(/,/g, '');
     const missing = [];
     for (const line of [...card.lines, ...card.beforeLines]) {
         // `\\u` escapes and ellipsis cuts only make a name longer in the drawing than in the text, so test the first 24 characters.
@@ -439,15 +458,120 @@ function agreesWithText(card) {
         if (name && !body.includes(name)) {
             missing.push(line.account);
         }
-        if (line.amount !== null && !plain.includes(line.amount.toFixed(2))) {
+        if (line.amount !== null && !card.text.includes(line.amount.toFixed(2))) {
             missing.push(`amount ${line.amount.toFixed(2)}`);
         }
     }
-    // Whole-entry totals the text does not show are not drawn as the entry's totals.
-    if (card.wholeTotals && card.balance) {
-        for (const value of [card.balance.debit, card.balance.credit]) {
-            if (!plain.includes((value / 100).toFixed(2))) {
-                missing.push(`total ${(value / 100).toFixed(2)}`);
+    return { agrees: missing.length === 0, missing: [...new Set(missing)].slice(0, 6) };
+}
+// -- `/3`: the drawing is held to the text row by row --------------------------------------------------------------------
+/** Cents as the gateway prints money: thousands separators, two decimals (`1,075.00`, `-12.50`). */
+function moneyText(value) {
+    const sign = value < 0 ? '-' : '';
+    const abs = Math.abs(Math.round(value));
+    return `${sign}${Math.floor(abs / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${String(abs % 100).padStart(2, '0')}`;
+}
+const MAIN_TABLE = /^(THE ENTRY AFTER THIS CHANGE|THE LINES THIS UPDATE CHANGES|THE ENTRY TO BE POSTED|THE LINES OF THE ENTRY AS THEY ARE NOW)/;
+const BEFORE_TABLE = /^LINES AS THEY ARE NOW/;
+const TABLE_ROW = /^ ?(\d{1,3})[* ] (.*)$/;
+const COL_ACCOUNT = 34;
+const COL_MONEY = 12;
+/** The gateway's own tables in one change's text (qbo_changeset._entry_rows): rows by line number, their account (first wrapped part) and money columns, the
+ *  Total / Sum row and the unchanged count. */
+function readTables(text) {
+    const tables = { main: new Map(), before: new Map() };
+    const totals = [];
+    let where = null;
+    let unchanged = 0;
+    let duplicate = false;
+    for (const line of text.split('\n')) {
+        if (MAIN_TABLE.test(line)) {
+            where = 'main';
+            continue;
+        }
+        if (BEFORE_TABLE.test(line)) {
+            where = 'before';
+            continue;
+        }
+        if (/^[-=]{20,}$/.test(line.trim())) {
+            where = null;
+            continue;
+        }
+        const count = /^(\d+) other lines? of this entry (?:are|is) unchanged/.exec(line);
+        if (count) {
+            unchanged = Number(count[1]);
+            continue;
+        }
+        const label = line.slice(0, 4 + 1 + COL_ACCOUNT).trim();
+        if (label === 'Total' || label === 'Sum of all lines') {
+            const from = 4 + 1 + COL_ACCOUNT + 1;
+            totals.push({ a: line.slice(from, from + COL_MONEY).trim(), b: line.slice(from + COL_MONEY + 1, from + 2 * COL_MONEY + 1).trim() });
+            continue;
+        }
+        const row = where ? TABLE_ROW.exec(line) : null;
+        if (row) {
+            const rest = row[2];
+            const no = Number(row[1]);
+            duplicate = duplicate || tables[where].has(no);
+            tables[where].set(no, { account: rest.slice(0, COL_ACCOUNT), a: rest.slice(COL_ACCOUNT + 1, COL_ACCOUNT + 1 + COL_MONEY).trim(), b: rest.slice(COL_ACCOUNT + 2 + COL_MONEY, COL_ACCOUNT + 2 + 2 * COL_MONEY).trim() });
+        }
+    }
+    return { tables, totals, unchanged, duplicate };
+}
+function strictAgreement(card) {
+    const read = readTables(card.text);
+    const body = squash(card.text);
+    const missing = [];
+    const check = (drawn, table, name) => {
+        if (drawn.length !== table.size) {
+            missing.push(`${name}: ${drawn.length} drawn, ${table.size} in the text`);
+        }
+        for (const line of drawn) {
+            const row = line.no ? table.get(line.no) : null;
+            if (!row) {
+                missing.push(`${name}: line ${line.no ?? '?'} is not in the text`);
+                continue;
+            }
+            const account = squash(row.account);
+            if (!account || !squash(line.account).startsWith(account)) {
+                missing.push(`line ${line.no}: account ${line.account}`);
+            }
+            const amount = line.amount === null ? '' : moneyText(cents(line.amount));
+            const [want, other] = card.hasSides ? (line.side === 'debit' ? [row.a, row.b] : line.side === 'credit' ? [row.b, row.a] : [null, null]) : [row.a, ''];
+            if (want === null || want !== amount || other !== '') {
+                missing.push(`line ${line.no}: amount ${amount || '(none)'}`);
+            }
+        }
+    };
+    check(card.lines, read.tables.main, 'lines');
+    check(card.beforeLines, read.tables.before, 'lines as they are now');
+    if (read.duplicate) {
+        missing.push('a line number appears twice in one table');
+    }
+    // the whole entry's totals, from the one Total / Sum row the text prints (an entry with no lines at all, a payment say, has none: its amount is a field)
+    const total = read.totals.length === 1 ? read.totals[0] : null;
+    const lineless = card.lineCount === 0 && !card.lines.length && !card.beforeLines.length;
+    if (lineless) {
+        if (read.totals.length) {
+            missing.push('totals');
+        }
+    }
+    else if (!card.wholeTotals || !total) {
+        missing.push('totals');
+    }
+    else if (card.hasSides ? total.a !== moneyText(card.wholeTotals.debit) || total.b !== moneyText(card.wholeTotals.credit) : total.a !== moneyText(card.wholeTotals.amount)) {
+        missing.push('totals');
+    }
+    if (read.unchanged !== card.unchanged) {
+        missing.push(`unchanged lines: ${card.unchanged} drawn, ${read.unchanged} in the text`);
+    }
+    // every other field the card lists is in the text (paths and values, compared without spaces: the text wraps long values)
+    for (const field of card.fields) {
+        for (const value of [field.path, field.now, card.operation === 'update' ? field.was : '']) {
+            const part = squash(value).slice(0, 24);
+            if (part && !body.includes(part)) {
+                missing.push(`field ${field.path}`);
+                break;
             }
         }
     }
@@ -1124,7 +1248,7 @@ function Lines({ card, lines, name, title, totals, c }) {
     'div',
     { 'data-change-set-lines': name, style: { display: 'grid', gap: 4, maxWidth: '100%', minWidth: 0 } },
     h('div', { style: { ...muted, fontSize: '0.6875rem' } }, title),
-    lines.length
+    lines.length || (totals && card.strict && card.wholeTotals && card.lineCount > 0)
       ? h(
           'div',
           { style: { margin: 0, overflowX: 'auto' } },
@@ -1186,6 +1310,15 @@ function Lines({ card, lines, name, title, totals, c }) {
                         : h('span', { 'data-change-set-balance': 'out', style: { color: c.red } }, `Out of balance by ${fmtCents(Math.abs(debit - credit))}`)
                     )
                   )
+                : null,
+              totals && card.strict && !card.hasSides && card.wholeTotals && card.lineCount > 0
+                ? h(
+                    'tr',
+                    { 'data-change-set-total': 'sum', style: { fontWeight: 600 } },
+                    h('td', { style: cell }, card.unchanged > 0 ? `Sum of all ${card.lineCount} lines` : 'Sum of the lines'),
+                    h('td', { style: num }, fmtCents(card.wholeTotals.amount)),
+                    h('td', { style: { ...cell, ...muted } }, 'QuickBooks works out the transaction total')
+                  )
                 : null
             )
           )
@@ -1200,7 +1333,7 @@ function Fields({ card, c }) {
   return h(
     'div',
     { 'data-change-set-fields': '', style: { display: 'grid', gap: 4, minWidth: 0 } },
-    h('div', { style: { ...muted, fontSize: '0.6875rem' } }, update ? 'Also changes (exact fields, before → after)' : 'Also sets (exact fields)'),
+    h('div', { style: { ...muted, fontSize: '0.6875rem' } }, update ? 'Also changes (exact fields, before → after)' : isDestructive(card) ? 'The entry as it is now (every field the text lists)' : 'Also sets (exact fields)'),
     h(
       'div',
       { style: { margin: 0, overflowX: 'auto' } },
@@ -1285,7 +1418,7 @@ function ItemBody({ card, c, set }) {
           h('span', { style: { background: trusted ? c.add : 'transparent', borderRadius: 3, padding: '0 4px' } }, card.now.text)
         )
       : null,
-    h(Lines, { c, card: drawn, lines: drawn.lines, name: 'after', title: destructive ? 'Entry that will be removed (as it is now)' : edit ? (card.unchanged > 0 ? `Lines this edit changes, as they will be (${drawn.lines.length} of ${card.lineCount})` : 'Proposed entry') : 'Entry to create', totals: card.hasSides || card.unchanged > 0 }),
+    h(Lines, { c, card: drawn, lines: drawn.lines, name: 'after', title: destructive ? 'Entry that will be removed (as it is now)' : edit ? (card.unchanged > 0 ? (drawn.lines.length ? `Lines this edit changes, as they will be (${drawn.lines.length} of ${card.lineCount})` : `No line changes (${card.lineCount} lines unchanged)`) : 'Proposed entry') : 'Entry to create', totals: card.hasSides || card.strict }),
     edit && drawn.beforeLines.length ? h(Lines, { c, card: drawn, lines: drawn.beforeLines, name: 'before', title: 'Lines this edit changes or removes (as they are now)', totals: false }) : null,
     card.fields.length ? h(Fields, { c, card }) : null,
     h(Field, { label: 'Why' }, card.why || h('span', { style: muted }, 'no reason recorded')),

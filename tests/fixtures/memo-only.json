@@ -26,7 +26,6 @@
         "after": {
           "journal": {
             "DocNumber": "J-1042",
-            "Line": [],
             "PrivateNote": "Freight Oct, reclassified 2026-11-27 per RJ",
             "TxnDate": "2026-09-14"
           },
@@ -35,7 +34,6 @@
         "before": {
           "journal": {
             "DocNumber": "J-1042",
-            "Line": [],
             "TxnDate": "2026-09-14"
           },
           "op": "update_je"
@@ -45,6 +43,7 @@
           "balanced": true,
           "before_date": "2026-09-14",
           "before_lines": [],
+          "before_memo": null,
           "date": "2026-09-14",
           "details": {
             "sync_token": "4",
@@ -52,6 +51,7 @@
             "txn_type": "JournalEntry"
           },
           "doc_number": "J-1042",
+          "fields": [],
           "line_count": 2,
           "lines": [],
           "memo": "Freight Oct, reclassified 2026-11-27 per RJ",

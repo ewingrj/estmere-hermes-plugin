@@ -27,27 +27,6 @@
           "op": "update_txn",
           "txn": {
             "DocNumber": "CM-210",
-            "Line": [
-              {
-                "Amount": 250.0,
-                "Description": "Unit install credit",
-                "DetailType": "SalesItemLineDetail",
-                "Id": "1",
-                "SalesItemLineDetail": {
-                  "ClassRef": {
-                    "value": "2"
-                  },
-                  "ItemRef": {
-                    "value": "32"
-                  },
-                  "Qty": 1,
-                  "TaxCodeRef": {
-                    "value": "NON"
-                  },
-                  "UnitPrice": 250.0
-                }
-              }
-            ],
             "PrivateNote": "",
             "TxnDate": "2026-09-20"
           }
@@ -56,27 +35,6 @@
           "op": "update_txn",
           "txn": {
             "DocNumber": "CM-210",
-            "Line": [
-              {
-                "Amount": 250.0,
-                "Description": "Unit install credit",
-                "DetailType": "SalesItemLineDetail",
-                "Id": "1",
-                "SalesItemLineDetail": {
-                  "ClassRef": {
-                    "value": "1"
-                  },
-                  "ItemRef": {
-                    "value": "31"
-                  },
-                  "Qty": 1,
-                  "TaxCodeRef": {
-                    "value": "NON"
-                  },
-                  "UnitPrice": 250.0
-                }
-              }
-            ],
             "PrivateNote": "",
             "TxnDate": "2026-09-20"
           }
@@ -98,6 +56,7 @@
               "posting_type": null
             }
           ],
+          "before_memo": null,
           "date": "2026-09-20",
           "details": {
             "sync_token": "1",
@@ -105,6 +64,7 @@
             "txn_type": "CreditMemo"
           },
           "doc_number": "CM-210",
+          "fields": [],
           "line_count": 2,
           "lines": [
             {

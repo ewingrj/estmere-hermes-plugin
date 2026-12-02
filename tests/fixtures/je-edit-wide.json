@@ -26,42 +26,6 @@
         "after": {
           "journal": {
             "DocNumber": "WIP-0160",
-            "Line": [
-              {
-                "Amount": 1075.0,
-                "Description": "job 002 wip",
-                "DetailType": "JournalEntryLineDetail",
-                "Id": "4",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "62"
-                  },
-                  "ClassRef": {
-                    "value": "1"
-                  },
-                  "PostingType": "Debit"
-                }
-              },
-              {
-                "Amount": 1075.0,
-                "Description": "job 002 wip",
-                "DetailType": "JournalEntryLineDetail",
-                "Id": "5",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "21"
-                  },
-                  "Entity": {
-                    "EntityRef": {
-                      "type": "Customer",
-                      "value": "7"
-                    },
-                    "Type": "Customer"
-                  },
-                  "PostingType": "Credit"
-                }
-              }
-            ],
             "PrivateNote": "October WIP",
             "TxnDate": "2026-10-31"
           },
@@ -70,42 +34,6 @@
         "before": {
           "journal": {
             "DocNumber": "WIP-0160",
-            "Line": [
-              {
-                "Amount": 1075.0,
-                "Description": "job 002 wip",
-                "DetailType": "JournalEntryLineDetail",
-                "Id": "4",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "61"
-                  },
-                  "ClassRef": {
-                    "value": "1"
-                  },
-                  "PostingType": "Debit"
-                }
-              },
-              {
-                "Amount": 1075.0,
-                "Description": "job 002 wip",
-                "DetailType": "JournalEntryLineDetail",
-                "Id": "5",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "12"
-                  },
-                  "Entity": {
-                    "EntityRef": {
-                      "type": "Customer",
-                      "value": "7"
-                    },
-                    "Type": "Customer"
-                  },
-                  "PostingType": "Credit"
-                }
-              }
-            ],
             "PrivateNote": "October WIP",
             "TxnDate": "2026-10-31"
           },
@@ -139,6 +67,7 @@
               "posting_type": "Credit"
             }
           ],
+          "before_memo": "October WIP",
           "date": "2026-10-31",
           "details": {
             "sync_token": "4",
@@ -146,6 +75,7 @@
             "txn_type": "JournalEntry"
           },
           "doc_number": "WIP-0160",
+          "fields": [],
           "line_count": 60,
           "lines": [
             {

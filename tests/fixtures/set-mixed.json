@@ -50,23 +50,6 @@
         "after": {
           "journal": {
             "DocNumber": "J-1042",
-            "Line": [
-              {
-                "Amount": 100.0,
-                "Description": "Freight Oct (recode)",
-                "DetailType": "JournalEntryLineDetail",
-                "Id": "0",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "62"
-                  },
-                  "ClassRef": {
-                    "value": "2"
-                  },
-                  "PostingType": "Debit"
-                }
-              }
-            ],
             "PrivateNote": "recode per RJ",
             "TxnDate": "2026-09-14"
           },
@@ -75,23 +58,6 @@
         "before": {
           "journal": {
             "DocNumber": "J-1042",
-            "Line": [
-              {
-                "Amount": 100.0,
-                "Description": "Freight Oct",
-                "DetailType": "JournalEntryLineDetail",
-                "Id": "0",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "61"
-                  },
-                  "ClassRef": {
-                    "value": "1"
-                  },
-                  "PostingType": "Debit"
-                }
-              }
-            ],
             "TxnDate": "2026-09-14"
           },
           "op": "update_je"
@@ -113,6 +79,7 @@
               "posting_type": "Debit"
             }
           ],
+          "before_memo": null,
           "date": "2026-09-14",
           "details": {
             "sync_token": "3",
@@ -120,6 +87,7 @@
             "txn_type": "JournalEntry"
           },
           "doc_number": "J-1042",
+          "fields": [],
           "line_count": 2,
           "lines": [
             {
@@ -169,27 +137,6 @@
           "op": "update_txn",
           "txn": {
             "DocNumber": "CM-210",
-            "Line": [
-              {
-                "Amount": 250.0,
-                "Description": "Unit install credit",
-                "DetailType": "SalesItemLineDetail",
-                "Id": "1",
-                "SalesItemLineDetail": {
-                  "ClassRef": {
-                    "value": "2"
-                  },
-                  "ItemRef": {
-                    "value": "32"
-                  },
-                  "Qty": 1,
-                  "TaxCodeRef": {
-                    "value": "NON"
-                  },
-                  "UnitPrice": 250.0
-                }
-              }
-            ],
             "PrivateNote": "",
             "TxnDate": "2026-09-20"
           }
@@ -198,27 +145,6 @@
           "op": "update_txn",
           "txn": {
             "DocNumber": "CM-210",
-            "Line": [
-              {
-                "Amount": 250.0,
-                "Description": "Unit install credit",
-                "DetailType": "SalesItemLineDetail",
-                "Id": "1",
-                "SalesItemLineDetail": {
-                  "ClassRef": {
-                    "value": "1"
-                  },
-                  "ItemRef": {
-                    "value": "31"
-                  },
-                  "Qty": 1,
-                  "TaxCodeRef": {
-                    "value": "NON"
-                  },
-                  "UnitPrice": 250.0
-                }
-              }
-            ],
             "PrivateNote": "",
             "TxnDate": "2026-09-20"
           }
@@ -240,6 +166,7 @@
               "posting_type": null
             }
           ],
+          "before_memo": null,
           "date": "2026-09-20",
           "details": {
             "sync_token": "1",
@@ -247,6 +174,7 @@
             "txn_type": "CreditMemo"
           },
           "doc_number": "CM-210",
+          "fields": [],
           "line_count": 2,
           "lines": [
             {
@@ -336,6 +264,7 @@
               "posting_type": "Credit"
             }
           ],
+          "before_memo": "Duplicate of J-1049",
           "date": "2026-09-28",
           "details": {
             "sync_token": "0",
@@ -343,6 +272,23 @@
             "txn_type": "JournalEntry"
           },
           "doc_number": "J-1050",
+          "fields": [
+            {
+              "now": "J-1050",
+              "path": "DocNumber",
+              "was": ""
+            },
+            {
+              "now": "Duplicate of J-1049",
+              "path": "PrivateNote",
+              "was": ""
+            },
+            {
+              "now": "2026-09-28",
+              "path": "TxnDate",
+              "was": ""
+            }
+          ],
           "line_count": 2,
           "lines": [],
           "memo": "Duplicate of J-1049",
@@ -407,6 +353,7 @@
               "posting_type": null
             }
           ],
+          "before_memo": null,
           "date": "2026-09-11",
           "details": {
             "sync_token": "2",
@@ -414,6 +361,33 @@
             "txn_type": "Invoice"
           },
           "doc_number": "INV-1187",
+          "fields": [
+            {
+              "now": "Beacon Lease (id 7)",
+              "path": "CustomerRef",
+              "was": ""
+            },
+            {
+              "now": "INV-1187",
+              "path": "DocNumber",
+              "was": ""
+            },
+            {
+              "now": "2026-09-11",
+              "path": "TxnDate",
+              "was": ""
+            },
+            {
+              "now": "1",
+              "path": "Line[Id=1].SalesItemLineDetail.Qty",
+              "was": ""
+            },
+            {
+              "now": "515.0",
+              "path": "Line[Id=1].SalesItemLineDetail.UnitPrice",
+              "was": ""
+            }
+          ],
           "line_count": 1,
           "lines": [],
           "memo": null,
