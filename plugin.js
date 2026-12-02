@@ -229,10 +229,13 @@ function parseItem(item, text, position, setHead, schema) {
     const read = readHead(text);
     const head = [...setHead, ...read.head];
     const warnings = read.warnings;
-    const operation = operationOf(item, display, head);
+    const changeRow = (head.find(([label]) => label === 'Change')?.[1] ?? '').trim();
+    const fromText = /^(CREATE|UPDATE|DELETE|VOID) (\S+)(?: Id (\S+))?(?: \((.*)\))?$/.exec(changeRow);
+    // `/3`: what the card says it does, to which entry, is read from the text's own Change row (the payload's op and ids are not trusted for it)
+    const operation = strict ? (fromText ? fromText[1].toLowerCase() : 'unknown') : operationOf(item, display, head);
     const afterBody = (isObj(afterSide.journal) ? afterSide.journal : isObj(afterSide.txn) ? afterSide.txn : {});
     const beforeBody = (isObj(beforeSide.journal) ? beforeSide.journal : isObj(beforeSide.txn) ? beforeSide.txn : null);
-    const entity = safeText(item.txn_type) || 'Transaction';
+    const entity = strict ? (fromText ? fromText[2] : '') : safeText(item.txn_type) || 'Transaction';
     const isDelete = operation === 'delete' || operation === 'void';
     const shown = readLines(display.lines);
     const current = readLines(display.before_lines);
@@ -269,10 +272,11 @@ function parseItem(item, text, position, setHead, schema) {
     const wholeCredit = totals ? numberOrNull(totals.credit) : null;
     const wholeAmount = totals ? numberOrNull(totals.amount) : null;
     const unchanged = strict && Number.isInteger(display.unchanged_lines) && display.unchanged_lines > 0 && !isDelete ? display.unchanged_lines : 0;
-    const date = safeText(display.date) || safeText(afterBody.TxnDate);
+    const dateRowText = (head.find(([label]) => label === 'Date')?.[1] ?? '').trim();
+    const date = strict ? (/^(\d{4}-\d{2}-\d{2})\b/.exec(dateRowText)?.[1] ?? '') : safeText(display.date) || safeText(afterBody.TxnDate);
     const rawMemo = safeText(display.memo) || safeText(afterBody.PrivateNote);
     // `/3`: the card draws nothing the text does not say. A memo the update leaves alone is not in the text, so it is not drawn.
-    const memo = strict && rawMemo && !squash(text).includes(squash(rawMemo)) ? '' : rawMemo;
+    const memo = strict ? '' : rawMemo;
     const wasDate = safeText(display.before_date) || safeText(beforeBody?.TxnDate);
     const wasMemo = strict ? safeText(display.before_memo) : safeText(beforeBody?.PrivateNote);
     // `/3`: every field is drawn from the text itself (its before -> after table, exact fields, a void's entry facts), line for line (readText().verbatim).
@@ -291,8 +295,8 @@ function parseItem(item, text, position, setHead, schema) {
     return {
         operation,
         entity,
-        txnId: safeText(item.txn_id ?? display.txn_id).replace(/^new:.*/, ''),
-        docNumber: safeText(display.doc_number),
+        txnId: strict ? (fromText?.[3] ?? '') : safeText(item.txn_id ?? display.txn_id).replace(/^new:.*/, ''),
+        docNumber: strict ? (fromText?.[4] ?? '') : safeText(display.doc_number),
         headline: `1 ${entity}`,
         head: head.filter(([label]) => label !== 'Reason'),
         warnings,
@@ -369,6 +373,9 @@ function parseChangeSetCard(raw) {
         card.fingerprint = count === 1 ? fingerprint : mark ? mark[3] : '';
         if (count > 1 && (!mark || Number(mark[1]) !== index + 1 || Number(mark[2]) !== count)) {
             problems.push(`item ${index + 1} is not where the text says it is`);
+        }
+        if (card.strict && card.operation === 'unknown') {
+            problems.push(`item ${index + 1}: the text's Change row is not one this card reads`);
         }
         if (card.fingerprint && typeof item.fingerprint === 'string' && item.fingerprint !== card.fingerprint) {
             problems.push(`item ${index + 1}: the drawing model and the text carry different fingerprints`);
@@ -505,7 +512,7 @@ function readText(text) {
         if (!/^(\d+) other lines? of this entry/.test(line) && !/for the whole entry\.$/.test(line)) {
             tail = false;
         }
-        if (/^[-=]{20,}$/.test(line.trim())) {
+        if (/^(-{76}|={76})$/.test(line)) {
             section = null;
             row = null;
             continue;
@@ -541,25 +548,24 @@ function readText(text) {
             }
             const label = chars.slice(0, TOTALS_AT).join('');
             const columns = chars.slice(TOTALS_AT).join('');
-            if (/^ {20,}(Total|Sum of all lines)$/.test(label) && /^ [ \d,.\-]{12}( [ \d,.\-]{12})?$/.test(columns)) {
-                totals.push({ label: label.trim(), a: columns.slice(1, 1 + COL_MONEY).trim(), b: columns.slice(2 + COL_MONEY).trim() });
+            if (/^ {20,}(Total|Sum of all lines)$/.test(label) && /^ [ \d,.\-]+$/.test(columns)) {
+                totals.push({ label: label.trim(), columns });
                 row = null;
                 continue;
             }
             const head = TABLE_ROW.exec(line);
             if (head) {
                 const rest = cp(head[3]);
-                row = { no: Number(head[1]), marked: head[2] === '*', account: rest.slice(0, COL_ACCOUNT).join('').trimEnd(), a: rest.slice(COL_ACCOUNT + 1, COL_ACCOUNT + 1 + COL_MONEY).join('').trim(),
-                    b: rest.slice(COL_ACCOUNT + 2 + COL_MONEY).join('').trim(), detail: '', bad: rest.length > COL_ACCOUNT + 2 + 2 * COL_MONEY };
+                row = { no: Number(head[1]), marked: head[2] === '*', chunks: [rest.slice(0, COL_ACCOUNT).join('').trimEnd()], money: rest.slice(COL_ACCOUNT).join(''), details: [] };
                 tables[section].push(row);
                 continue;
             }
-            if (row && /^ {4}\S/.test(line) && !row.detail) {
-                row.account += ` ${line.trim()}`; // a long account name wraps under itself
+            if (row && /^ {4}\S/.test(line) && !row.details.length) {
+                row.chunks.push(line.slice(4)); // a long account name wraps under itself
                 continue;
             }
             if (row && /^ {5}\S/.test(line)) {
-                row.detail += ` ${line.trim()}`; // class | name | memo, wrapped
+                row.details.push(line.slice(5)); // class | name | memo, wrapped
                 continue;
             }
             const count = /^(\d+) other lines? of this entry (?:are|is) unchanged and not shown; the totals/.exec(line);
@@ -587,6 +593,22 @@ function readText(text) {
     return { tables, totals, unchanged, balanced, verbatim };
 }
 const detailText = line => [line.klass ? `class ${line.klass}` : '', line.entity ? `name ${line.entity}` : '', line.note ? `memo ${line.note}` : ''].filter(Boolean).join(' | ') || '-';
+/** Does `value` read exactly as these wrapped chunks (Python textwrap: a break is a single space, or nothing where a long word was cut)? Case and spaces count. */
+function wrapsTo(chunks, value) {
+    let at = 0;
+    for (const [index, chunk] of chunks.entries()) {
+        if (index > 0 && value.startsWith(' ', at) && value.startsWith(chunk, at + 1)) {
+            at += 1;
+        }
+        if (!value.startsWith(chunk, at)) {
+            return false;
+        }
+        at += chunk.length;
+    }
+    return at === value.length;
+}
+/** The gateway's money columns for a row or a total: `rjust(12)` (a wider amount pushes the next column right), one space between, trailing blanks dropped. */
+const columnsText = (first, second, sides) => (sides ? ` ${first.padStart(COL_MONEY)} ${second.padStart(COL_MONEY)}` : ` ${first.padStart(COL_MONEY)}`).trimEnd();
 function strictAgreement(card) {
     const read = readText(card.text);
     const missing = [];
@@ -600,19 +622,19 @@ function strictAgreement(card) {
         }
         for (const line of drawn) {
             const row = rows.find(r => r.no === line.no);
-            if (!row || row.bad) {
+            if (!row) {
                 missing.push(`${name}: line ${line.no ?? '?'} is not in the text`);
                 continue;
             }
-            if (squash(row.account) !== squash(line.rawAccount || '-')) {
+            if (!wrapsTo(row.chunks, line.rawAccount || '-')) {
                 missing.push(`line ${line.no}: account ${line.account}`);
             }
-            if (squash(row.detail) !== squash(detailText(line))) {
+            if (!wrapsTo(row.details, detailText(line))) {
                 missing.push(`line ${line.no}: class, name or memo`);
             }
             const amount = line.amount === null ? '' : moneyText(cents(line.amount));
-            const [want, other] = card.hasSides ? (line.side === 'debit' ? [row.a, row.b] : line.side === 'credit' ? [row.b, row.a] : [null, null]) : [row.a, row.b];
-            if (want === null || want !== amount || other !== '') {
+            const want = !card.hasSides ? columnsText(amount, '', false) : line.side === 'debit' ? columnsText(amount, '', true) : line.side === 'credit' ? columnsText('', amount, true) : null;
+            if (want === null || row.money.trimEnd() !== want) {
                 missing.push(`line ${line.no}: amount ${amount || '(none)'}`);
             }
         }
@@ -630,8 +652,8 @@ function strictAgreement(card) {
     }
     else {
         const total = read.totals[0];
-        const want = !card.wholeTotals ? null : card.hasSides ? [moneyText(card.wholeTotals.debit), moneyText(card.wholeTotals.credit)] : [moneyText(card.wholeTotals.amount), ''];
-        if (!want || total.a !== want[0] || total.b !== want[1]) {
+        const want = !card.wholeTotals ? null : card.hasSides ? columnsText(moneyText(card.wholeTotals.debit), moneyText(card.wholeTotals.credit), true) : columnsText(moneyText(card.wholeTotals.amount), '', false);
+        if (!want || total.columns.trimEnd() !== want) {
             missing.push('totals');
         }
         if (card.hasSides && read.balanced !== (card.wholeTotals && card.wholeTotals.debit === card.wholeTotals.credit)) {
@@ -1446,7 +1468,7 @@ function Verbatim({ card }) {
 
 const afterTitle = (card, drawn) => {
   if (!card.strict || (!card.unchanged && drawn.lines.length)) return 'Proposed entry'
-  if (card.lineCount === 0) return 'No lines after this edit (it removes every line)'
+  if (card.lineCount === 0) return drawn.beforeLines.length ? 'No lines after this edit (it removes every line)' : 'This entry has no lines'
   if (drawn.lines.length) return `Lines this edit changes, as they will be (${drawn.lines.length} of ${card.lineCount})`
   return drawn.beforeLines.length ? `This edit only removes lines (${card.lineCount} lines stay, unchanged)` : `No line changes (${card.lineCount} lines unchanged)`
 }
@@ -1490,7 +1512,7 @@ function ItemBody({ card, c, set }) {
       h(Pill, { c, tone }, label),
       card.date ? h('span', { style: { fontVariantNumeric: 'tabular-nums' } }, card.date) : h('span', { style: muted }, 'no date'),
       h('span', { style: muted }, '·'),
-      card.memo ? h('span', { style: { fontWeight: 600 } }, card.memo) : h('span', { style: muted }, 'no memo')
+      card.strict ? null : card.memo ? h('span', { style: { fontWeight: 600 } }, card.memo) : h('span', { style: muted }, 'no memo')
     ),
     destructive
       ? h(Banner, { c }, card.operation === 'delete' ? 'This entry will be deleted from QuickBooks. The lines below are what is removed.' : 'This transaction will be voided in QuickBooks. The lines below are what is voided.')
@@ -1732,7 +1754,7 @@ function ChangeSetView({ previewId, sessionId, set, store }) {
         : null
     ),
     many && editable && !confirm
-      ? h('div', { 'data-change-set-all': '', style: { ...muted, borderTop: '1px solid var(--ui-stroke-tertiary)', fontSize: '0.6875rem', padding: '6px 10px' } }, `One approval covers all ${set.count} changes, in this order. Each is checked, written and read back on its own.`)
+      ? h('div', { 'data-change-set-all': '', style: { ...muted, borderTop: '1px solid var(--ui-stroke-tertiary)', fontSize: '0.6875rem', padding: '6px 10px' } }, `One approval covers all ${set.count} changes, in this order. Each change is checked, written and read back on its own; one can fail while the others go through.`)
       : null
   )
 }

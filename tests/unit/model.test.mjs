@@ -9,7 +9,7 @@ const wire = (name, dir = '') => {
 
   return { fingerprint: fx.fingerprint, ledger: fx.ledger_change_set, schema: fx.ledger_change_set.schema, text: fx.change_set }
 }
-const ALL = ['je-edit', 'credit-memo-recode', 'memo-only', 'je-create', 'je-delete', 'invoice-void', 'set-mixed', 'set-create-two', 'je-edit-wide', 'set-wide-two', 'payment-create', 'je-remove-two', 'je-remove-all', 'credit-memo-recorded-total', 'je-create-edges', 'payment-applied']
+const ALL = ['je-edit', 'credit-memo-recode', 'memo-only', 'je-create', 'je-delete', 'invoice-void', 'set-mixed', 'set-create-two', 'je-edit-wide', 'set-wide-two', 'payment-create', 'je-remove-two', 'je-remove-all', 'credit-memo-recorded-total', 'je-create-edges', 'payment-applied', 'invoice-edges', 'customer-rename']
 const V2 = ['je-edit', 'credit-memo-recode', 'memo-only', 'je-create', 'je-delete', 'invoice-void', 'set-mixed', 'set-create-two']
 
 describe('model: the set', () => {
@@ -331,6 +331,30 @@ describe('model: the diff card (qbo-change-set/3: an update draws the lines it c
     for (const card of [two, all, memo, edges, applied]) {
       assert.deepEqual(agreesWithText(card), { agrees: true, missing: [] }, card.text.split('\n')[0])
     }
+  })
+
+  it('round 3: the Change row, not the payload, says what and which; values of dashes stay; spacing and case count; wide amounts draw', () => {
+    const w = wire('je-delete')
+    const asVoid = { ...w, ledger: { ...w.ledger, items: w.ledger.items.map(item => ({ ...item, operation: 'void', txn_id: '152', display: { ...item.display, op: 'void_je', operation: 'void_je', txn_id: '152', doc_number: 'J-9999', date: '2026-01-01' } })) } }
+    const del = parseChangeSetCard(asVoid).items[0]
+
+    assert.deepEqual([del.operation, del.txnId, del.docNumber, del.date], ['delete', '151', 'J-1050', '2026-09-28'], 'the payload cannot turn a DELETE of 151 into a VOID of 152')
+    const inv = parseChangeSetCard(wire('invoice-edges')).items[0]
+
+    assert.deepEqual(agreesWithText(inv), { agrees: true, missing: [] })
+    assert.ok(inv.verbatim.filter(l => l.includes('-'.repeat(24))).length >= 2, 'a value of dashes is drawn, not taken for a rule')
+    assert.equal(inv.lines[0].amount, 12_345_678.9)
+    const wide = wire('je-edit-wide')
+    const shouted = { ...wide, ledger: { ...wide.ledger, items: wide.ledger.items.map(item => ({ ...item, display: { ...item.display, lines: item.display.lines.map(l => ({ ...l, description: l.description.toUpperCase() })) } })) } }
+    const squeezed = { ...wide, ledger: { ...wide.ledger, items: wide.ledger.items.map(item => ({ ...item, display: { ...item.display, lines: item.display.lines.map(l => ({ ...l, description: l.description.replace(/ /g, '') })) } })) } }
+
+    assert.equal(agreesWithText(parseChangeSetCard(shouted).items[0]).agrees, false, 'case counts')
+    assert.equal(agreesWithText(parseChangeSetCard(squeezed).items[0]).agrees, false, 'spaces count')
+    assert.equal(parseChangeSetCard(wire('je-edit-wide')).items[0].memo, '', 'a /3 card has no memo slot: an unchanged memo is not in the text')
+    const customer = parseChangeSetCard(wire('customer-rename')).items[0]
+
+    assert.deepEqual(agreesWithText(customer), { agrees: true, missing: [] })
+    assert.ok(customer.verbatim.some(l => l.startsWith('DisplayName')))
   })
 
   it('a payment (no lines) draws its amount and QuickBooks\' own customer name as fields, never the request\'s stale name', () => {

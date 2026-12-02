@@ -221,7 +221,7 @@ function Verbatim({ card }) {
 
 const afterTitle = (card, drawn) => {
   if (!card.strict || (!card.unchanged && drawn.lines.length)) return 'Proposed entry'
-  if (card.lineCount === 0) return 'No lines after this edit (it removes every line)'
+  if (card.lineCount === 0) return drawn.beforeLines.length ? 'No lines after this edit (it removes every line)' : 'This entry has no lines'
   if (drawn.lines.length) return `Lines this edit changes, as they will be (${drawn.lines.length} of ${card.lineCount})`
   return drawn.beforeLines.length ? `This edit only removes lines (${card.lineCount} lines stay, unchanged)` : `No line changes (${card.lineCount} lines unchanged)`
 }
@@ -265,7 +265,7 @@ function ItemBody({ card, c, set }) {
       h(Pill, { c, tone }, label),
       card.date ? h('span', { style: { fontVariantNumeric: 'tabular-nums' } }, card.date) : h('span', { style: muted }, 'no date'),
       h('span', { style: muted }, '·'),
-      card.memo ? h('span', { style: { fontWeight: 600 } }, card.memo) : h('span', { style: muted }, 'no memo')
+      card.strict ? null : card.memo ? h('span', { style: { fontWeight: 600 } }, card.memo) : h('span', { style: muted }, 'no memo')
     ),
     destructive
       ? h(Banner, { c }, card.operation === 'delete' ? 'This entry will be deleted from QuickBooks. The lines below are what is removed.' : 'This transaction will be voided in QuickBooks. The lines below are what is voided.')
@@ -507,7 +507,7 @@ function ChangeSetView({ previewId, sessionId, set, store }) {
         : null
     ),
     many && editable && !confirm
-      ? h('div', { 'data-change-set-all': '', style: { ...muted, borderTop: '1px solid var(--ui-stroke-tertiary)', fontSize: '0.6875rem', padding: '6px 10px' } }, `One approval covers all ${set.count} changes, in this order. Each is checked, written and read back on its own.`)
+      ? h('div', { 'data-change-set-all': '', style: { ...muted, borderTop: '1px solid var(--ui-stroke-tertiary)', fontSize: '0.6875rem', padding: '6px 10px' } }, `One approval covers all ${set.count} changes, in this order. Each change is checked, written and read back on its own; one can fail while the others go through.`)
       : null
   )
 }

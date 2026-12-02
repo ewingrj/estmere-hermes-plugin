@@ -1,0 +1,100 @@
+{
+  "change_set": "QUICKBOOKS CHANGE SET  [qbo-change-set/2]  fingerprint deb9a728d399\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nChange:  CREATE Invoice\nDate:    2026-10-01 (QuickBooks has the books closed through 2026-08-31 and\n         refuses changes on or before it)\nReason:  Invoice the October service\n----------------------------------------------------------------------------\nWHAT THIS SETS\nCustomerMemo          id ------------------------\nCustomerRef           Beacon Lease\nTxnDate               2026-10-01\n----------------------------------------------------------------------------\nTHE ENTRY TO BE POSTED\n #  Account                                  Amount\n 1  Services:Install                   12,345,678.90\n     memo Monthly service\n                                  Total 12,345,678.90\n----------------------------------------------------------------------------\nALSO SETS (exact fields)\n BillAddr.Line1\n      Lake Street\n BillAddr.Line2\n      ------------------------\n CustomerMemo.value\n      ------------------------\n Line[#0].SalesItemLineDetail.Qty\n      1\n Line[#0].SalesItemLineDetail.UnitPrice\n      12345678.9\n----------------------------------------------------------------------------\nNothing is sent to QuickBooks until you approve.",
+  "closing_date": "2026-08-31",
+  "count": 1,
+  "expires_in_seconds": 900,
+  "fingerprint": "deb9a728d399",
+  "items": [
+    {
+      "entity": "Invoice",
+      "fingerprint": "deb9a728d399",
+      "id": null,
+      "item_id": 1,
+      "operation": "create",
+      "summary": "Invoice the October service"
+    }
+  ],
+  "ledger_change_set": {
+    "count": 1,
+    "digest": "4f68fed9cac76e24aa426bf5239675fb7c8f0a3c758155b460a489c993d6dfd4",
+    "entity": "acme-co",
+    "fingerprint": "deb9a728d399",
+    "headline": "1 Invoice to create",
+    "id": "e2421309233511545a7781c89167cc86",
+    "items": [
+      {
+        "after": {
+          "op": "create_txn",
+          "txn": {
+            "TxnDate": "2026-10-01"
+          }
+        },
+        "before": {
+          "op": "create_txn"
+        },
+        "display": {
+          "amount": 12345678.9,
+          "balanced": null,
+          "before_date": null,
+          "before_lines": [],
+          "before_memo": null,
+          "date": "2026-10-01",
+          "details": {
+            "sync_token": null,
+            "txn_id": null,
+            "txn_type": "Invoice"
+          },
+          "doc_number": null,
+          "line_count": 1,
+          "lines": [
+            {
+              "account": "Services:Install",
+              "account_id": "31",
+              "amount": 12345678.9,
+              "class": null,
+              "description": "Monthly service",
+              "entity": null,
+              "line_id": null,
+              "line_no": 1,
+              "posting_type": null
+            }
+          ],
+          "memo": null,
+          "op": "create_txn",
+          "operation": "create_txn",
+          "totals": {
+            "amount": 12345678.9,
+            "credit": 0.0,
+            "debit": 0.0
+          },
+          "txn": {
+            "doc_number": null,
+            "id": null,
+            "lines": 1,
+            "type": "Invoice"
+          },
+          "txn_id": null,
+          "unchanged_lines": 0,
+          "why": {
+            "text": "Invoice the October service"
+          }
+        },
+        "evidence": "Invoice the October service",
+        "fingerprint": "deb9a728d399",
+        "id": 1,
+        "item_id": 1,
+        "operation": "create",
+        "status": "proposed",
+        "sync_token": null,
+        "txn_id": "new:e2421309233511545a7781c89167cc86:1",
+        "txn_type": "Invoice"
+      }
+    ],
+    "period": "2026-10-01",
+    "schema": "qbo-change-set/3",
+    "status": "proposed",
+    "summary": "Invoice the October service"
+  },
+  "operation": "preview",
+  "preview_id": "e2421309233511545a7781c89167cc86"
+}
