@@ -1,0 +1,147 @@
+{
+  "change_set": "QUICKBOOKS CHANGE SET  [qbo-change-set/2]  fingerprint f6c41ed30291\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nChange:  VOID Invoice Id 203 (INV-1187)\n*** VOID: the entry stays in the books with its number and every amount set\nto zero. QuickBooks' API cannot reverse a void. ***\nDate:    2026-09-11 (QuickBooks has the books closed through 2026-08-31 and\n         refuses changes on or before it)\nReason:  Superseded by INV-1190\n----------------------------------------------------------------------------\nTHE ENTRY AS IT IS NOW (it is the one that will be voided)\nCustomerRef                Beacon Lease (id 7)\nDocNumber                  INV-1187\nTxnDate                    2026-09-11\n----------------------------------------------------------------------------\nTHE LINES OF THE ENTRY AS THEY ARE NOW\n #  Account                                  Amount\n 1  Services:Install                         515.00\n     memo Install, unit 4B\n                                  Total       515.00\n----------------------------------------------------------------------------\nALSO IN THE ENTRY (more fields as they are now)\n Line[Id=1].SalesItemLineDetail.Qty\n      1\n Line[Id=1].SalesItemLineDetail.UnitPrice\n      515.0\n----------------------------------------------------------------------------\nNothing is sent to QuickBooks until you approve.",
+  "closing_date": "2026-08-31",
+  "count": 1,
+  "expires_in_seconds": 900,
+  "fingerprint": "f6c41ed30291",
+  "items": [
+    {
+      "entity": "Invoice",
+      "fingerprint": "f6c41ed30291",
+      "id": "203",
+      "item_id": 1,
+      "operation": "void",
+      "summary": "Superseded by INV-1190"
+    }
+  ],
+  "ledger_change_set": {
+    "count": 1,
+    "digest": "4fb44f87dd034a8b384b1155a47a6c78a7ef0cf33dd65659e5804010d12733f2",
+    "entity": "acme-co",
+    "fingerprint": "f6c41ed30291",
+    "headline": "1 Invoice to void",
+    "id": "ae0bcb2a2ba144efd3dbdf6a6799549f",
+    "items": [
+      {
+        "after": {
+          "op": "void_txn",
+          "txn": {
+            "CustomerRef": {
+              "value": "7"
+            },
+            "DocNumber": "INV-1187",
+            "Id": "203",
+            "Line": [
+              {
+                "Amount": 515.0,
+                "Description": "Install, unit 4B",
+                "DetailType": "SalesItemLineDetail",
+                "Id": "1",
+                "SalesItemLineDetail": {
+                  "ItemRef": {
+                    "value": "31"
+                  },
+                  "Qty": 1,
+                  "UnitPrice": 515.0
+                }
+              }
+            ],
+            "SyncToken": "2",
+            "TxnDate": "2026-09-11"
+          }
+        },
+        "before": {
+          "op": "void_txn",
+          "txn": {
+            "CustomerRef": {
+              "value": "7"
+            },
+            "DocNumber": "INV-1187",
+            "Id": "203",
+            "Line": [
+              {
+                "Amount": 515.0,
+                "Description": "Install, unit 4B",
+                "DetailType": "SalesItemLineDetail",
+                "Id": "1",
+                "SalesItemLineDetail": {
+                  "ItemRef": {
+                    "value": "31"
+                  },
+                  "Qty": 1,
+                  "UnitPrice": 515.0
+                }
+              }
+            ],
+            "SyncToken": "2",
+            "TxnDate": "2026-09-11"
+          }
+        },
+        "display": {
+          "amount": 515.0,
+          "balanced": null,
+          "before_date": "2026-09-11",
+          "before_lines": [
+            {
+              "account": "Services:Install",
+              "account_id": "31",
+              "amount": 515.0,
+              "class": null,
+              "description": "Install, unit 4B",
+              "entity": null,
+              "line_id": "1",
+              "posting_type": null
+            }
+          ],
+          "date": "2026-09-11",
+          "details": {
+            "sync_token": "2",
+            "txn_id": "203",
+            "txn_type": "Invoice"
+          },
+          "doc_number": "INV-1187",
+          "lines": [
+            {
+              "account": "Services:Install",
+              "account_id": "31",
+              "amount": 515.0,
+              "class": null,
+              "description": "Install, unit 4B",
+              "entity": null,
+              "line_id": "1",
+              "posting_type": null
+            }
+          ],
+          "memo": null,
+          "op": "void_txn",
+          "operation": "void_txn",
+          "txn": {
+            "doc_number": "INV-1187",
+            "id": "203",
+            "lines": 1,
+            "type": "Invoice"
+          },
+          "txn_id": "203",
+          "why": {
+            "text": "Superseded by INV-1190"
+          }
+        },
+        "evidence": "Superseded by INV-1190",
+        "fingerprint": "f6c41ed30291",
+        "id": 1,
+        "item_id": 1,
+        "operation": "void",
+        "status": "proposed",
+        "sync_token": "2",
+        "txn_id": "203",
+        "txn_type": "Invoice"
+      }
+    ],
+    "period": "2026-09-11",
+    "schema": "qbo-change-set/2",
+    "status": "proposed",
+    "summary": "Superseded by INV-1190"
+  },
+  "operation": "preview",
+  "preview_id": "ae0bcb2a2ba144efd3dbdf6a6799549f"
+}

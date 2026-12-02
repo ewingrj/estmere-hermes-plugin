@@ -25,68 +25,6 @@
       {
         "after": {
           "journal": {
-            "Line": [
-              {
-                "Amount": 190.0,
-                "Description": "Sep premium",
-                "DetailType": "JournalEntryLineDetail",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "62"
-                  },
-                  "ClassRef": {
-                    "value": "2"
-                  },
-                  "Entity": {
-                    "EntityRef": {
-                      "type": "Vendor",
-                      "value": "9"
-                    },
-                    "Type": "Vendor"
-                  },
-                  "PostingType": "Debit"
-                }
-              },
-              {
-                "Amount": 40.0,
-                "Description": "Sep fee",
-                "DetailType": "JournalEntryLineDetail",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "62"
-                  },
-                  "ClassRef": {
-                    "value": "1"
-                  },
-                  "Entity": {
-                    "EntityRef": {
-                      "type": "Vendor",
-                      "value": "9"
-                    },
-                    "Type": "Vendor"
-                  },
-                  "PostingType": "Debit"
-                }
-              },
-              {
-                "Amount": 230.0,
-                "Description": "Accrued",
-                "DetailType": "JournalEntryLineDetail",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "21"
-                  },
-                  "Entity": {
-                    "EntityRef": {
-                      "type": "Vendor",
-                      "value": "9"
-                    },
-                    "Type": "Vendor"
-                  },
-                  "PostingType": "Credit"
-                }
-              }
-            ],
             "PrivateNote": "Accrue September insurance",
             "TxnDate": "2026-09-30"
           },
@@ -100,6 +38,7 @@
           "balanced": true,
           "before_date": null,
           "before_lines": [],
+          "before_memo": null,
           "date": "2026-09-30",
           "details": {
             "sync_token": null,
@@ -107,6 +46,7 @@
             "txn_type": "JournalEntry"
           },
           "doc_number": null,
+          "line_count": 3,
           "lines": [
             {
               "account": "6120 Shipping Expense (id 62)",
@@ -116,6 +56,7 @@
               "description": "Sep premium",
               "entity": "Atlas Insurance",
               "line_id": null,
+              "line_no": 1,
               "posting_type": "Debit"
             },
             {
@@ -126,6 +67,7 @@
               "description": "Sep fee",
               "entity": "Atlas Insurance",
               "line_id": null,
+              "line_no": 2,
               "posting_type": "Debit"
             },
             {
@@ -136,12 +78,18 @@
               "description": "Accrued",
               "entity": "Atlas Insurance",
               "line_id": null,
+              "line_no": 3,
               "posting_type": "Credit"
             }
           ],
           "memo": "Accrue September insurance",
           "op": "create_je",
           "operation": "create_je",
+          "totals": {
+            "amount": 460.0,
+            "credit": 230.0,
+            "debit": 230.0
+          },
           "txn": {
             "doc_number": null,
             "id": null,
@@ -149,6 +97,7 @@
             "type": "JournalEntry"
           },
           "txn_id": null,
+          "unchanged_lines": 0,
           "why": {
             "text": "Accrue the September insurance premium"
           }
@@ -165,7 +114,7 @@
       }
     ],
     "period": "2026-09-30",
-    "schema": "qbo-change-set/2",
+    "schema": "qbo-change-set/3",
     "status": "proposed",
     "summary": "Accrue the September insurance premium"
   },

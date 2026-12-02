@@ -1,5 +1,5 @@
 {
-  "change_set": "QUICKBOOKS CHANGE SET [qbo-change-set/2] 4 changes fingerprint ead0d98de92e\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nBooks:   QuickBooks has the books closed through 2026-08-31 and refuses\n         changes on or before it\nSet:     1 delete JournalEntry, 1 update CreditMemo, 1 update JournalEntry,\n         1 void Invoice. One yes approves ALL of them, in this order.\n============================================================================\nITEM 1 of 4   fingerprint 2c5c12b1222e\nChange:  UPDATE JournalEntry Id 145 (J-1042)\nDate:    2026-09-14\nReason:  Move the freight to Shipping Expense, East\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nPrivateNote          (none)                   -> recode per RJ\nLine 1 account/item  6100 Freight (id 61)     -> 6120 Shipping Expense (id\u2026\n   was: 6100 Freight (id 61)\n   now: 6120 Shipping Expense (id 62)\nLine 1 class         West                     -> East\nLine 1 memo          Freight Oct              -> Freight Oct (recode)\n----------------------------------------------------------------------------\nTHE ENTRY AFTER THIS CHANGE\n #  Account                                   Debit       Credit\n 1* 6120 Shipping Expense (id 62)            100.00\n     class East | memo Freight Oct (recode)\n 2  1200 Accounts Receivable (id 12)                      100.00\n     name Beacon Lease | memo Freight Oct\n                                  Total       100.00       100.00\nDebits and credits are equal: balanced.\n* = a line this update changes\nLINES AS THEY ARE NOW (the ones this update changes or removes)\n #  Account                                   Debit       Credit\n 1  6100 Freight (id 61)                     100.00\n     class West | memo Freight Oct\n----------------------------------------------------------------------------\n============================================================================\nITEM 2 of 4   fingerprint 56a5d0940489\nChange:  UPDATE CreditMemo Id 88 (CM-210)\nDate:    2026-09-20\nReason:  Recode the posted credit memo from Install to Repair, East\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nLine 1 account/item  Services:Install         -> Services:Repair\nLine 1 class         West                     -> East\n----------------------------------------------------------------------------\nTHE ENTRY AFTER THIS CHANGE\n #  Account                                  Amount\n 1* Services:Repair                          250.00\n     class East | memo Unit install credit\n 2  Services:Install                          75.00\n     class West | memo Trip charge credit\n                                  Total       325.00\n* = a line this update changes\nLINES AS THEY ARE NOW (the ones this update changes or removes)\n #  Account                                  Amount\n 1  Services:Install                         250.00\n     class West | memo Unit install credit\n----------------------------------------------------------------------------\n============================================================================\nITEM 3 of 4   fingerprint b9d3ed653746\nChange:  DELETE JournalEntry Id 151 (J-1050)\n*** DELETE: this removes the entry below from the books. QuickBooks' API\ncannot restore a deleted entry. ***\nDate:    2026-09-28\nReason:  Duplicate of J-1049; remove the second copy\n----------------------------------------------------------------------------\nTHE ENTRY AS IT IS NOW (it is the one that will be deleted)\nDocNumber                  J-1050\nPrivateNote                Duplicate of J-1049\nTxnDate                    2026-09-28\n----------------------------------------------------------------------------\nTHE LINES OF THE ENTRY AS THEY ARE NOW\n #  Account                                   Debit       Credit\n 1  6120 Shipping Expense (id 62)            500.00\n     class East | memo Dup freight\n 2  1200 Accounts Receivable (id 12)                      500.00\n     name Beacon Lease | memo Dup freight\n                                  Total       500.00       500.00\nDebits and credits are equal: balanced.\n----------------------------------------------------------------------------\n============================================================================\nITEM 4 of 4   fingerprint f6c41ed30291\nChange:  VOID Invoice Id 203 (INV-1187)\n*** VOID: the entry stays in the books with its number and every amount set\nto zero. QuickBooks' API cannot reverse a void. ***\nDate:    2026-09-11\nReason:  Superseded by INV-1190\n----------------------------------------------------------------------------\nTHE ENTRY AS IT IS NOW (it is the one that will be voided)\nCustomerRef                Beacon Lease (id 7)\nDocNumber                  INV-1187\nTxnDate                    2026-09-11\n----------------------------------------------------------------------------\nTHE LINES OF THE ENTRY AS THEY ARE NOW\n #  Account                                  Amount\n 1  Services:Install                         515.00\n     memo Install, unit 4B\n                                  Total       515.00\n----------------------------------------------------------------------------\nALSO IN THE ENTRY (more fields as they are now)\n Line[Id=1].SalesItemLineDetail.Qty\n      1\n Line[Id=1].SalesItemLineDetail.UnitPrice\n      515.0\n----------------------------------------------------------------------------\n============================================================================\nNothing is sent to QuickBooks until you approve. Each change is checked,\nwritten and read back on its own; one can fail while the others go through.",
+  "change_set": "QUICKBOOKS CHANGE SET [qbo-change-set/2] 4 changes fingerprint ead0d98de92e\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nBooks:   QuickBooks has the books closed through 2026-08-31 and refuses\n         changes on or before it\nSet:     1 delete JournalEntry, 1 update CreditMemo, 1 update JournalEntry,\n         1 void Invoice. One yes approves ALL of them, in this order.\n============================================================================\nITEM 1 of 4   fingerprint 2c5c12b1222e\nChange:  UPDATE JournalEntry Id 145 (J-1042)\nDate:    2026-09-14\nReason:  Move the freight to Shipping Expense, East\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nPrivateNote          (none)                   -> recode per RJ\nLine 1 account/item  6100 Freight (id 61)     -> 6120 Shipping Expense (id\u2026\n   was: 6100 Freight (id 61)\n   now: 6120 Shipping Expense (id 62)\nLine 1 class         West                     -> East\nLine 1 memo          Freight Oct              -> Freight Oct (recode)\n----------------------------------------------------------------------------\nTHE LINES THIS UPDATE CHANGES, AS THEY WILL BE (1 of 2 lines)\n #  Account                                   Debit       Credit\n 1* 6120 Shipping Expense (id 62)            100.00\n     class East | memo Freight Oct (recode)\n1 other line of this entry is unchanged and not shown; the totals below are\nfor the whole entry.\n                                  Total       100.00       100.00\nDebits and credits are equal: balanced.\n* = a line this update changes\nLINES AS THEY ARE NOW (the ones this update changes or removes)\n #  Account                                   Debit       Credit\n 1  6100 Freight (id 61)                     100.00\n     class West | memo Freight Oct\n----------------------------------------------------------------------------\n============================================================================\nITEM 2 of 4   fingerprint 56a5d0940489\nChange:  UPDATE CreditMemo Id 88 (CM-210)\nDate:    2026-09-20\nReason:  Recode the posted credit memo from Install to Repair, East\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nLine 1 account/item  Services:Install         -> Services:Repair\nLine 1 class         West                     -> East\n----------------------------------------------------------------------------\nTHE LINES THIS UPDATE CHANGES, AS THEY WILL BE (1 of 2 lines)\n #  Account                                  Amount\n 1* Services:Repair                          250.00\n     class East | memo Unit install credit\n1 other line of this entry is unchanged and not shown; the totals below are\nfor the whole entry.\n                       Sum of all lines       325.00\n* = a line this update changes\nLINES AS THEY ARE NOW (the ones this update changes or removes)\n #  Account                                  Amount\n 1  Services:Install                         250.00\n     class West | memo Unit install credit\n----------------------------------------------------------------------------\n============================================================================\nITEM 3 of 4   fingerprint b9d3ed653746\nChange:  DELETE JournalEntry Id 151 (J-1050)\n*** DELETE: this removes the entry below from the books. QuickBooks' API\ncannot restore a deleted entry. ***\nDate:    2026-09-28\nReason:  Duplicate of J-1049; remove the second copy\n----------------------------------------------------------------------------\nTHE ENTRY AS IT IS NOW (it is the one that will be deleted)\nDocNumber                  J-1050\nPrivateNote                Duplicate of J-1049\nTxnDate                    2026-09-28\n----------------------------------------------------------------------------\nTHE LINES OF THE ENTRY AS THEY ARE NOW\n #  Account                                   Debit       Credit\n 1  6120 Shipping Expense (id 62)            500.00\n     class East | memo Dup freight\n 2  1200 Accounts Receivable (id 12)                      500.00\n     name Beacon Lease | memo Dup freight\n                                  Total       500.00       500.00\nDebits and credits are equal: balanced.\n----------------------------------------------------------------------------\n============================================================================\nITEM 4 of 4   fingerprint f6c41ed30291\nChange:  VOID Invoice Id 203 (INV-1187)\n*** VOID: the entry stays in the books with its number and every amount set\nto zero. QuickBooks' API cannot reverse a void. ***\nDate:    2026-09-11\nReason:  Superseded by INV-1190\n----------------------------------------------------------------------------\nTHE ENTRY AS IT IS NOW (it is the one that will be voided)\nCustomerRef                Beacon Lease (id 7)\nDocNumber                  INV-1187\nTxnDate                    2026-09-11\n----------------------------------------------------------------------------\nTHE LINES OF THE ENTRY AS THEY ARE NOW\n #  Account                                  Amount\n 1  Services:Install                         515.00\n     memo Install, unit 4B\n                                  Total       515.00\n----------------------------------------------------------------------------\nALSO IN THE ENTRY (more fields as they are now)\n Line[Id=1].SalesItemLineDetail.Qty\n      1\n Line[Id=1].SalesItemLineDetail.UnitPrice\n      515.0\n----------------------------------------------------------------------------\n============================================================================\nNothing is sent to QuickBooks until you approve. Each change is checked,\nwritten and read back on its own; one can fail while the others go through.",
   "closing_date": "2026-08-31",
   "count": 4,
   "expires_in_seconds": 900,
@@ -40,7 +40,7 @@
   ],
   "ledger_change_set": {
     "count": 4,
-    "digest": "fd074489d0e96dad692f21810679d7dc17e689b65907e6bf17acee38908b12cc",
+    "digest": "3a636af97771dc199b44ed24d8359c2d016575252113b3f33dabf54bb1e6c072",
     "entity": "acme-co",
     "fingerprint": "ead0d98de92e",
     "headline": "4 changes: 1 delete JournalEntry, 1 update CreditMemo, 1 update JournalEntry, 1 void Invoice",
@@ -50,91 +50,14 @@
         "after": {
           "journal": {
             "DocNumber": "J-1042",
-            "Id": "145",
-            "Line": [
-              {
-                "Amount": 100.0,
-                "Description": "Freight Oct (recode)",
-                "DetailType": "JournalEntryLineDetail",
-                "Id": "0",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "62"
-                  },
-                  "ClassRef": {
-                    "value": "2"
-                  },
-                  "PostingType": "Debit"
-                }
-              },
-              {
-                "Amount": 100.0,
-                "Description": "Freight Oct",
-                "DetailType": "JournalEntryLineDetail",
-                "Id": "1",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "12"
-                  },
-                  "Entity": {
-                    "EntityRef": {
-                      "type": "Customer",
-                      "value": "7"
-                    },
-                    "Type": "Customer"
-                  },
-                  "PostingType": "Credit"
-                }
-              }
-            ],
             "PrivateNote": "recode per RJ",
-            "SyncToken": "3",
-            "TxnDate": "2026-09-14",
-            "sparse": true
+            "TxnDate": "2026-09-14"
           },
           "op": "update_je"
         },
         "before": {
           "journal": {
             "DocNumber": "J-1042",
-            "Id": "145",
-            "Line": [
-              {
-                "Amount": 100.0,
-                "Description": "Freight Oct",
-                "DetailType": "JournalEntryLineDetail",
-                "Id": "0",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "61"
-                  },
-                  "ClassRef": {
-                    "value": "1"
-                  },
-                  "PostingType": "Debit"
-                }
-              },
-              {
-                "Amount": 100.0,
-                "Description": "Freight Oct",
-                "DetailType": "JournalEntryLineDetail",
-                "Id": "1",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "12"
-                  },
-                  "Entity": {
-                    "EntityRef": {
-                      "type": "Customer",
-                      "value": "7"
-                    },
-                    "Type": "Customer"
-                  },
-                  "PostingType": "Credit"
-                }
-              }
-            ],
-            "SyncToken": "3",
             "TxnDate": "2026-09-14"
           },
           "op": "update_je"
@@ -152,19 +75,11 @@
               "description": "Freight Oct",
               "entity": null,
               "line_id": "0",
+              "line_no": 1,
               "posting_type": "Debit"
-            },
-            {
-              "account": "1200 Accounts Receivable (id 12)",
-              "account_id": "12",
-              "amount": 100.0,
-              "class": null,
-              "description": "Freight Oct",
-              "entity": "Beacon Lease",
-              "line_id": "1",
-              "posting_type": "Credit"
             }
           ],
+          "before_memo": null,
           "date": "2026-09-14",
           "details": {
             "sync_token": "3",
@@ -172,6 +87,7 @@
             "txn_type": "JournalEntry"
           },
           "doc_number": "J-1042",
+          "line_count": 2,
           "lines": [
             {
               "account": "6120 Shipping Expense (id 62)",
@@ -181,22 +97,18 @@
               "description": "Freight Oct (recode)",
               "entity": null,
               "line_id": "0",
+              "line_no": 1,
               "posting_type": "Debit"
-            },
-            {
-              "account": "1200 Accounts Receivable (id 12)",
-              "account_id": "12",
-              "amount": 100.0,
-              "class": null,
-              "description": "Freight Oct",
-              "entity": "Beacon Lease",
-              "line_id": "1",
-              "posting_type": "Credit"
             }
           ],
           "memo": "recode per RJ",
           "op": "update_je",
           "operation": "update_je",
+          "totals": {
+            "amount": 200.0,
+            "credit": 100.0,
+            "debit": 100.0
+          },
           "txn": {
             "doc_number": "J-1042",
             "id": "145",
@@ -204,6 +116,7 @@
             "type": "JournalEntry"
           },
           "txn_id": "145",
+          "unchanged_lines": 1,
           "why": {
             "text": "Move the freight to Shipping Expense, East"
           }
@@ -222,107 +135,16 @@
         "after": {
           "op": "update_txn",
           "txn": {
-            "CustomerRef": {
-              "value": "7"
-            },
             "DocNumber": "CM-210",
-            "Id": "88",
-            "Line": [
-              {
-                "Amount": 250.0,
-                "Description": "Unit install credit",
-                "DetailType": "SalesItemLineDetail",
-                "Id": "1",
-                "SalesItemLineDetail": {
-                  "ClassRef": {
-                    "value": "2"
-                  },
-                  "ItemRef": {
-                    "value": "32"
-                  },
-                  "Qty": 1,
-                  "TaxCodeRef": {
-                    "value": "NON"
-                  },
-                  "UnitPrice": 250.0
-                }
-              },
-              {
-                "Amount": 75.0,
-                "Description": "Trip charge credit",
-                "DetailType": "SalesItemLineDetail",
-                "Id": "2",
-                "SalesItemLineDetail": {
-                  "ClassRef": {
-                    "value": "1"
-                  },
-                  "ItemRef": {
-                    "value": "31"
-                  },
-                  "Qty": 3,
-                  "TaxCodeRef": {
-                    "value": "NON"
-                  },
-                  "UnitPrice": 25.0
-                }
-              }
-            ],
             "PrivateNote": "",
-            "SyncToken": "1",
-            "TxnDate": "2026-09-20",
-            "sparse": true
+            "TxnDate": "2026-09-20"
           }
         },
         "before": {
           "op": "update_txn",
           "txn": {
-            "CustomerRef": {
-              "value": "7"
-            },
             "DocNumber": "CM-210",
-            "Id": "88",
-            "Line": [
-              {
-                "Amount": 250.0,
-                "Description": "Unit install credit",
-                "DetailType": "SalesItemLineDetail",
-                "Id": "1",
-                "SalesItemLineDetail": {
-                  "ClassRef": {
-                    "value": "1"
-                  },
-                  "ItemRef": {
-                    "value": "31"
-                  },
-                  "Qty": 1,
-                  "TaxCodeRef": {
-                    "value": "NON"
-                  },
-                  "UnitPrice": 250.0
-                }
-              },
-              {
-                "Amount": 75.0,
-                "Description": "Trip charge credit",
-                "DetailType": "SalesItemLineDetail",
-                "Id": "2",
-                "SalesItemLineDetail": {
-                  "ClassRef": {
-                    "value": "1"
-                  },
-                  "ItemRef": {
-                    "value": "31"
-                  },
-                  "Qty": 3,
-                  "TaxCodeRef": {
-                    "value": "NON"
-                  },
-                  "UnitPrice": 25.0
-                }
-              }
-            ],
             "PrivateNote": "",
-            "SyncToken": "1",
             "TxnDate": "2026-09-20"
           }
         },
@@ -339,19 +161,11 @@
               "description": "Unit install credit",
               "entity": null,
               "line_id": "1",
-              "posting_type": null
-            },
-            {
-              "account": "Services:Install",
-              "account_id": "31",
-              "amount": 75.0,
-              "class": "West",
-              "description": "Trip charge credit",
-              "entity": null,
-              "line_id": "2",
+              "line_no": 1,
               "posting_type": null
             }
           ],
+          "before_memo": null,
           "date": "2026-09-20",
           "details": {
             "sync_token": "1",
@@ -359,6 +173,7 @@
             "txn_type": "CreditMemo"
           },
           "doc_number": "CM-210",
+          "line_count": 2,
           "lines": [
             {
               "account": "Services:Repair",
@@ -368,22 +183,18 @@
               "description": "Unit install credit",
               "entity": null,
               "line_id": "1",
-              "posting_type": null
-            },
-            {
-              "account": "Services:Install",
-              "account_id": "31",
-              "amount": 75.0,
-              "class": "West",
-              "description": "Trip charge credit",
-              "entity": null,
-              "line_id": "2",
+              "line_no": 1,
               "posting_type": null
             }
           ],
           "memo": null,
           "op": "update_txn",
           "operation": "update_txn",
+          "totals": {
+            "amount": 325.0,
+            "credit": 0.0,
+            "debit": 0.0
+          },
           "txn": {
             "doc_number": "CM-210",
             "id": "88",
@@ -391,6 +202,7 @@
             "type": "CreditMemo"
           },
           "txn_id": "88",
+          "unchanged_lines": 1,
           "why": {
             "text": "Recode the posted credit memo from Install to Repair, East"
           }
@@ -409,45 +221,7 @@
         "after": {
           "journal": {
             "DocNumber": "J-1050",
-            "Id": "151",
-            "Line": [
-              {
-                "Amount": 500.0,
-                "Description": "Dup freight",
-                "DetailType": "JournalEntryLineDetail",
-                "Id": "0",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "62"
-                  },
-                  "ClassRef": {
-                    "value": "2"
-                  },
-                  "PostingType": "Debit"
-                }
-              },
-              {
-                "Amount": 500.0,
-                "Description": "Dup freight",
-                "DetailType": "JournalEntryLineDetail",
-                "Id": "1",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "12"
-                  },
-                  "Entity": {
-                    "EntityRef": {
-                      "type": "Customer",
-                      "value": "7"
-                    },
-                    "Type": "Customer"
-                  },
-                  "PostingType": "Credit"
-                }
-              }
-            ],
             "PrivateNote": "Duplicate of J-1049",
-            "SyncToken": "0",
             "TxnDate": "2026-09-28"
           },
           "op": "delete_je"
@@ -455,45 +229,7 @@
         "before": {
           "journal": {
             "DocNumber": "J-1050",
-            "Id": "151",
-            "Line": [
-              {
-                "Amount": 500.0,
-                "Description": "Dup freight",
-                "DetailType": "JournalEntryLineDetail",
-                "Id": "0",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "62"
-                  },
-                  "ClassRef": {
-                    "value": "2"
-                  },
-                  "PostingType": "Debit"
-                }
-              },
-              {
-                "Amount": 500.0,
-                "Description": "Dup freight",
-                "DetailType": "JournalEntryLineDetail",
-                "Id": "1",
-                "JournalEntryLineDetail": {
-                  "AccountRef": {
-                    "value": "12"
-                  },
-                  "Entity": {
-                    "EntityRef": {
-                      "type": "Customer",
-                      "value": "7"
-                    },
-                    "Type": "Customer"
-                  },
-                  "PostingType": "Credit"
-                }
-              }
-            ],
             "PrivateNote": "Duplicate of J-1049",
-            "SyncToken": "0",
             "TxnDate": "2026-09-28"
           },
           "op": "delete_je"
@@ -511,6 +247,7 @@
               "description": "Dup freight",
               "entity": null,
               "line_id": "0",
+              "line_no": 1,
               "posting_type": "Debit"
             },
             {
@@ -521,9 +258,11 @@
               "description": "Dup freight",
               "entity": "Beacon Lease",
               "line_id": "1",
+              "line_no": 2,
               "posting_type": "Credit"
             }
           ],
+          "before_memo": "Duplicate of J-1049",
           "date": "2026-09-28",
           "details": {
             "sync_token": "0",
@@ -531,31 +270,16 @@
             "txn_type": "JournalEntry"
           },
           "doc_number": "J-1050",
-          "lines": [
-            {
-              "account": "6120 Shipping Expense (id 62)",
-              "account_id": "62",
-              "amount": 500.0,
-              "class": "East",
-              "description": "Dup freight",
-              "entity": null,
-              "line_id": "0",
-              "posting_type": "Debit"
-            },
-            {
-              "account": "1200 Accounts Receivable (id 12)",
-              "account_id": "12",
-              "amount": 500.0,
-              "class": null,
-              "description": "Dup freight",
-              "entity": "Beacon Lease",
-              "line_id": "1",
-              "posting_type": "Credit"
-            }
-          ],
+          "line_count": 2,
+          "lines": [],
           "memo": "Duplicate of J-1049",
           "op": "delete_je",
           "operation": "delete_je",
+          "totals": {
+            "amount": 1000.0,
+            "credit": 500.0,
+            "debit": 500.0
+          },
           "txn": {
             "doc_number": "J-1050",
             "id": "151",
@@ -563,6 +287,7 @@
             "type": "JournalEntry"
           },
           "txn_id": "151",
+          "unchanged_lines": 0,
           "why": {
             "text": "Duplicate of J-1049; remove the second copy"
           }
@@ -581,54 +306,14 @@
         "after": {
           "op": "void_txn",
           "txn": {
-            "CustomerRef": {
-              "value": "7"
-            },
             "DocNumber": "INV-1187",
-            "Id": "203",
-            "Line": [
-              {
-                "Amount": 515.0,
-                "Description": "Install, unit 4B",
-                "DetailType": "SalesItemLineDetail",
-                "Id": "1",
-                "SalesItemLineDetail": {
-                  "ItemRef": {
-                    "value": "31"
-                  },
-                  "Qty": 1,
-                  "UnitPrice": 515.0
-                }
-              }
-            ],
-            "SyncToken": "2",
             "TxnDate": "2026-09-11"
           }
         },
         "before": {
           "op": "void_txn",
           "txn": {
-            "CustomerRef": {
-              "value": "7"
-            },
             "DocNumber": "INV-1187",
-            "Id": "203",
-            "Line": [
-              {
-                "Amount": 515.0,
-                "Description": "Install, unit 4B",
-                "DetailType": "SalesItemLineDetail",
-                "Id": "1",
-                "SalesItemLineDetail": {
-                  "ItemRef": {
-                    "value": "31"
-                  },
-                  "Qty": 1,
-                  "UnitPrice": 515.0
-                }
-              }
-            ],
-            "SyncToken": "2",
             "TxnDate": "2026-09-11"
           }
         },
@@ -645,9 +330,11 @@
               "description": "Install, unit 4B",
               "entity": null,
               "line_id": "1",
+              "line_no": 1,
               "posting_type": null
             }
           ],
+          "before_memo": null,
           "date": "2026-09-11",
           "details": {
             "sync_token": "2",
@@ -655,21 +342,16 @@
             "txn_type": "Invoice"
           },
           "doc_number": "INV-1187",
-          "lines": [
-            {
-              "account": "Services:Install",
-              "account_id": "31",
-              "amount": 515.0,
-              "class": null,
-              "description": "Install, unit 4B",
-              "entity": null,
-              "line_id": "1",
-              "posting_type": null
-            }
-          ],
+          "line_count": 1,
+          "lines": [],
           "memo": null,
           "op": "void_txn",
           "operation": "void_txn",
+          "totals": {
+            "amount": 515.0,
+            "credit": 0.0,
+            "debit": 0.0
+          },
           "txn": {
             "doc_number": "INV-1187",
             "id": "203",
@@ -677,6 +359,7 @@
             "type": "Invoice"
           },
           "txn_id": "203",
+          "unchanged_lines": 0,
           "why": {
             "text": "Superseded by INV-1190"
           }
@@ -693,7 +376,7 @@
       }
     ],
     "period": "2026-09-14",
-    "schema": "qbo-change-set/2",
+    "schema": "qbo-change-set/3",
     "status": "proposed",
     "summary": "4 changes: 1 delete JournalEntry, 1 update CreditMemo, 1 update JournalEntry, 1 void Invoice"
   },

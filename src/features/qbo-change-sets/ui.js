@@ -3,7 +3,7 @@
 // It draws what the Estie gateway returned (see store.js); the buttons answer the NATIVE approval through the store, never anything of their own.
 import { createElement as h, useEffect, useState, useSyncExternalStore } from 'react'
 
-import { agreesWithText, isPreviewId, parseChangeSetCard } from './model.js'
+import { agreesWithText, isPreviewId, moneyText, parseChangeSetCard } from './model.js'
 
 // -- look: the approved Ledger look, with the app's own theme variables -----------------------------------------------------
 const mono = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
@@ -35,6 +35,9 @@ const palette = dark => ({
 
 const money = value => (value === null ? '' : value.toLocaleString('en-US', { currency: 'USD', style: 'currency' }))
 const fmtCents = value => money(value / 100)
+// `/3` cards print amounts exactly as the gateway's text does (no currency sign: a transaction may not be in dollars)
+const lineMoney = (card, value) => (value === null ? '' : card.strict ? moneyText(Math.round(value * 100)) : money(value))
+const totalMoney = (card, cents) => (card.strict ? moneyText(cents) : fmtCents(cents))
 
 const cell = { borderBottom: '1px solid var(--ui-stroke-tertiary)', padding: '5px 10px', verticalAlign: 'top' }
 const head = { ...cell, ...muted, borderBottom: '1px solid var(--ui-stroke-secondary)', fontSize: '0.6875rem', fontWeight: 500, textAlign: 'left', whiteSpace: 'nowrap' }
@@ -93,7 +96,7 @@ function Lines({ card, lines, name, title, totals, c }) {
     'div',
     { 'data-change-set-lines': name, style: { display: 'grid', gap: 4, maxWidth: '100%', minWidth: 0 } },
     h('div', { style: { ...muted, fontSize: '0.6875rem' } }, title),
-    lines.length
+    lines.length || (totals && card.strict && card.wholeTotals && (card.lineCount > 0 || card.beforeLines.length > 0))
       ? h(
           'div',
           { style: { margin: 0, overflowX: 'auto' } },
@@ -121,30 +124,48 @@ function Lines({ card, lines, name, title, totals, c }) {
                   h(
                     'td',
                     { style: cell },
-                    line.account,
+                    line.no ? h('span', { 'data-change-set-line-no': line.no, style: { ...muted, marginRight: 6 } }, `#${line.no}`) : null,
+                    card.strict ? line.rawAccount || '-' : line.account,
                     line.entity ? h('span', { style: { ...muted, marginLeft: 6 } }, `· ${line.entity}`) : null,
                     line.klass ? h('span', { style: { ...muted, marginLeft: 6 } }, `· class ${line.klass}`) : null
                   ),
                   card.hasSides
-                    ? [h('td', { key: 'd', style: num }, line.side === 'debit' ? money(line.amount) : ''), h('td', { key: 'c', style: num }, line.side === 'debit' ? '' : money(line.amount))]
-                    : h('td', { style: num }, money(line.amount)),
+                    ? [h('td', { key: 'd', style: num }, line.side === 'debit' ? lineMoney(card, line.amount) : ''), h('td', { key: 'c', style: num }, line.side === 'debit' ? '' : lineMoney(card, line.amount))]
+                    : h('td', { style: num }, lineMoney(card, line.amount)),
                   h('td', { style: { ...cell, ...muted } }, line.note)
                 )
               ),
+              totals && card.unchanged > 0
+                ? h(
+                    'tr',
+                    { 'data-change-set-unchanged': card.unchanged },
+                    h('td', { colSpan: card.hasSides ? 4 : 3, style: { ...cell, ...muted, fontStyle: 'italic' } },
+                      `${card.unchanged} other line${card.unchanged === 1 ? '' : 's'} of this entry ${card.unchanged === 1 ? 'is' : 'are'} unchanged (not shown); the totals are for the whole entry.`)
+                  )
+                : null,
               totals && card.balance
                 ? h(
                     'tr',
-                    { 'data-change-set-total': '', style: { fontWeight: 600 } },
-                    h('td', { style: cell }, 'Total'),
-                    h('td', { style: num }, fmtCents(debit)),
-                    h('td', { style: num }, fmtCents(credit)),
+                    { 'data-change-set-total': card.wholeTotals ? 'entry' : '', style: { fontWeight: 600 } },
+                    h('td', { style: cell }, card.unchanged > 0 ? `Total (all ${card.lineCount} lines)` : 'Total'),
+                    h('td', { style: num }, totalMoney(card, debit)),
+                    h('td', { style: num }, totalMoney(card, credit)),
                     h(
                       'td',
                       { style: cell },
                       debit === credit
                         ? h('span', { 'data-change-set-balance': 'balanced', style: { color: c.green } }, 'Balanced')
-                        : h('span', { 'data-change-set-balance': 'out', style: { color: c.red } }, `Out of balance by ${fmtCents(Math.abs(debit - credit))}`)
+                        : h('span', { 'data-change-set-balance': 'out', style: { color: c.red } }, `Out of balance by ${totalMoney(card, Math.abs(debit - credit))}`)
                     )
+                  )
+                : null,
+              totals && card.strict && !card.hasSides && card.wholeTotals && (card.lineCount > 0 || card.beforeLines.length > 0)
+                ? h(
+                    'tr',
+                    { 'data-change-set-total': 'sum', style: { fontWeight: 600 } },
+                    h('td', { style: cell }, card.unchanged > 0 ? `Sum of all ${card.lineCount} lines` : 'Sum of the lines'),
+                    h('td', { style: num }, totalMoney(card, card.wholeTotals.amount)),
+                    h('td', { style: { ...cell, ...muted } }, 'QuickBooks works out the transaction total')
                   )
                 : null
             )
@@ -160,7 +181,7 @@ function Fields({ card, c }) {
   return h(
     'div',
     { 'data-change-set-fields': '', style: { display: 'grid', gap: 4, minWidth: 0 } },
-    h('div', { style: { ...muted, fontSize: '0.6875rem' } }, update ? 'Also changes (exact fields, before → after)' : 'Also sets (exact fields)'),
+    h('div', { style: { ...muted, fontSize: '0.6875rem' } }, update ? 'Also changes (exact fields, before → after)' : isDestructive(card) ? 'Also in the entry' : 'Also sets (exact fields)'),
     h(
       'div',
       { style: { margin: 0, overflowX: 'auto' } },
@@ -185,6 +206,13 @@ function Fields({ card, c }) {
     ),
     null
   )
+}
+
+const afterTitle = (card, drawn) => {
+  if (!card.strict || (!card.unchanged && drawn.lines.length)) return 'Proposed entry'
+  if (card.lineCount === 0) return drawn.beforeLines.length ? 'No lines after this edit (it removes every line)' : 'This entry has no lines'
+  if (drawn.lines.length) return `Lines this edit changes, as they will be (${drawn.lines.length} of ${card.lineCount})`
+  return drawn.beforeLines.length ? `This edit only removes lines (${card.lineCount} lines stay, unchanged)` : `No line changes (${card.lineCount} lines unchanged)`
 }
 
 const OPERATION = {
@@ -225,8 +253,8 @@ function ItemBody({ card, c, set }) {
       { style: { alignItems: 'baseline', display: 'flex', flexWrap: 'wrap', fontSize: '0.875rem', gap: 8 } },
       h(Pill, { c, tone }, label),
       card.date ? h('span', { style: { fontVariantNumeric: 'tabular-nums' } }, card.date) : h('span', { style: muted }, 'no date'),
-      h('span', { style: muted }, '·'),
-      card.memo ? h('span', { style: { fontWeight: 600 } }, card.memo) : h('span', { style: muted }, 'no memo')
+      card.strict && !card.memo ? null : h('span', { style: muted }, '·'),
+      card.strict && !card.memo ? null : card.memo ? h('span', { style: { fontWeight: 600 } }, card.memo) : h('span', { style: muted }, 'no memo')
     ),
     destructive
       ? h(Banner, { c }, card.operation === 'delete' ? 'This entry will be deleted from QuickBooks. The lines below are what is removed.' : 'This transaction will be voided in QuickBooks. The lines below are what is voided.')
@@ -245,7 +273,7 @@ function ItemBody({ card, c, set }) {
           h('span', { style: { background: trusted ? c.add : 'transparent', borderRadius: 3, padding: '0 4px' } }, card.now.text)
         )
       : null,
-    h(Lines, { c, card: drawn, lines: drawn.lines, name: 'after', title: destructive ? 'Entry that will be removed (as it is now)' : edit ? 'Proposed entry' : 'Entry to create', totals: card.hasSides }),
+    h(Lines, { c, card: drawn, lines: drawn.lines, name: 'after', title: destructive ? 'Entry that will be removed (as it is now)' : edit ? afterTitle(card, drawn) : 'Entry to create', totals: card.hasSides || card.strict }),
     edit && drawn.beforeLines.length ? h(Lines, { c, card: drawn, lines: drawn.beforeLines, name: 'before', title: 'Lines this edit changes or removes (as they are now)', totals: false }) : null,
     card.fields.length ? h(Fields, { c, card }) : null,
     h(Field, { label: 'Why' }, card.why || h('span', { style: muted }, 'no reason recorded')),
@@ -467,7 +495,7 @@ function ChangeSetView({ previewId, sessionId, set, store }) {
         : null
     ),
     many && editable && !confirm
-      ? h('div', { 'data-change-set-all': '', style: { ...muted, borderTop: '1px solid var(--ui-stroke-tertiary)', fontSize: '0.6875rem', padding: '6px 10px' } }, `One approval covers all ${set.count} changes, in this order. Each is checked, written and read back on its own.`)
+      ? h('div', { 'data-change-set-all': '', style: { ...muted, borderTop: '1px solid var(--ui-stroke-tertiary)', fontSize: '0.6875rem', padding: '6px 10px' } }, `One approval covers all ${set.count} changes, in this order. Each change is checked, written and read back on its own; one can fail while the others go through.`)
       : null
   )
 }

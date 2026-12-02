@@ -1,0 +1,88 @@
+{
+  "change_set": "QUICKBOOKS CHANGE SET  [qbo-change-set/2]  fingerprint b1e66d4de935\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nChange:  CREATE Payment\nDate:    2026-10-02 (QuickBooks has the books closed through 2026-08-31 and\n         refuses changes on or before it)\nReason:  Record the October payment\n----------------------------------------------------------------------------\nWHAT THIS SETS\nCustomerRef           Beacon Lease\nTotalAmt              120.0\nTxnDate               2026-10-02\n----------------------------------------------------------------------------\nNothing is sent to QuickBooks until you approve.",
+  "closing_date": "2026-08-31",
+  "count": 1,
+  "expires_in_seconds": 900,
+  "fingerprint": "b1e66d4de935",
+  "items": [
+    {
+      "entity": "Payment",
+      "fingerprint": "b1e66d4de935",
+      "id": null,
+      "item_id": 1,
+      "operation": "create",
+      "summary": "Record the October payment"
+    }
+  ],
+  "ledger_change_set": {
+    "count": 1,
+    "digest": "689a18291c0dac1e2b20968cb4175881bccfd75db35dff13362e6150d7610e3a",
+    "entity": "acme-co",
+    "fingerprint": "b1e66d4de935",
+    "headline": "1 Payment to create",
+    "id": "a75813a18cfe19d79d6ba256676549a8",
+    "items": [
+      {
+        "after": {
+          "op": "create_txn",
+          "txn": {
+            "TxnDate": "2026-10-02"
+          }
+        },
+        "before": {
+          "op": "create_txn"
+        },
+        "display": {
+          "amount": 0.0,
+          "balanced": null,
+          "before_date": null,
+          "before_lines": [],
+          "before_memo": null,
+          "date": "2026-10-02",
+          "details": {
+            "sync_token": null,
+            "txn_id": null,
+            "txn_type": "Payment"
+          },
+          "doc_number": null,
+          "line_count": 0,
+          "lines": [],
+          "memo": null,
+          "op": "create_txn",
+          "operation": "create_txn",
+          "totals": {
+            "amount": 0.0,
+            "credit": 0.0,
+            "debit": 0.0
+          },
+          "txn": {
+            "doc_number": null,
+            "id": null,
+            "lines": 0,
+            "type": "Payment"
+          },
+          "txn_id": null,
+          "unchanged_lines": 0,
+          "why": {
+            "text": "Record the October payment"
+          }
+        },
+        "evidence": "Record the October payment",
+        "fingerprint": "b1e66d4de935",
+        "id": 1,
+        "item_id": 1,
+        "operation": "create",
+        "status": "proposed",
+        "sync_token": null,
+        "txn_id": "new:a75813a18cfe19d79d6ba256676549a8:1",
+        "txn_type": "Payment"
+      }
+    ],
+    "period": "2026-10-02",
+    "schema": "qbo-change-set/3",
+    "status": "proposed",
+    "summary": "Record the October payment"
+  },
+  "operation": "preview",
+  "preview_id": "a75813a18cfe19d79d6ba256676549a8"
+}

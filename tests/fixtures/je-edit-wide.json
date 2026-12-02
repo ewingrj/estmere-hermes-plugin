@@ -1,0 +1,141 @@
+{
+  "change_set": "QUICKBOOKS CHANGE SET  [qbo-change-set/2]  fingerprint 06283fd4a816\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nChange:  UPDATE JournalEntry Id 160 (WIP-0160)\nDate:    2026-10-31 (QuickBooks has the books closed through 2026-08-31 and\n         refuses changes on or before it)\nReason:  Correct the WIP coding on job 002\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nLine 5 account/item  6100 Freight (id 61)     -> 6120 Shipping Expense (id\u2026\n   was: 6100 Freight (id 61)\n   now: 6120 Shipping Expense (id 62)\nLine 6 account/item  1200 Accounts Receivabl\u2026 -> 2100 Accounts Payable (id\u2026\n   was: 1200 Accounts Receivable (id 12)\n   now: 2100 Accounts Payable (id 21)\n----------------------------------------------------------------------------\nTHE LINES THIS UPDATE CHANGES, AS THEY WILL BE (2 of 60 lines)\n #  Account                                   Debit       Credit\n 5* 6120 Shipping Expense (id 62)          1,075.00\n     class West | memo job 002 wip\n 6* 2100 Accounts Payable (id 21)                       1,075.00\n     name Beacon Lease | memo job 002 wip\n58 other lines of this entry are unchanged and not shown; the totals below\nare for the whole entry.\n                                  Total    46,312.50    46,312.50\nDebits and credits are equal: balanced.\n* = a line this update changes\nLINES AS THEY ARE NOW (the ones this update changes or removes)\n #  Account                                   Debit       Credit\n 5  6100 Freight (id 61)                   1,075.00\n     class West | memo job 002 wip\n 6  1200 Accounts Receivable (id 12)                    1,075.00\n     name Beacon Lease | memo job 002 wip\n----------------------------------------------------------------------------\nNothing is sent to QuickBooks until you approve.",
+  "closing_date": "2026-08-31",
+  "count": 1,
+  "expires_in_seconds": 900,
+  "fingerprint": "06283fd4a816",
+  "items": [
+    {
+      "entity": "JournalEntry",
+      "fingerprint": "06283fd4a816",
+      "id": "160",
+      "item_id": 1,
+      "operation": "update",
+      "summary": "Correct the WIP coding on job 002"
+    }
+  ],
+  "ledger_change_set": {
+    "count": 1,
+    "digest": "fa8ffcb96958341274be2eaa649458d1d5c9d17a965524bc77d356e6c2ad8c71",
+    "entity": "acme-co",
+    "fingerprint": "06283fd4a816",
+    "headline": "1 JournalEntry to update",
+    "id": "cab010e905f7c6c78db95a5097773472",
+    "items": [
+      {
+        "after": {
+          "journal": {
+            "DocNumber": "WIP-0160",
+            "PrivateNote": "October WIP",
+            "TxnDate": "2026-10-31"
+          },
+          "op": "update_je"
+        },
+        "before": {
+          "journal": {
+            "DocNumber": "WIP-0160",
+            "PrivateNote": "October WIP",
+            "TxnDate": "2026-10-31"
+          },
+          "op": "update_je"
+        },
+        "display": {
+          "amount": 46312.5,
+          "balanced": true,
+          "before_date": "2026-10-31",
+          "before_lines": [
+            {
+              "account": "6100 Freight (id 61)",
+              "account_id": "61",
+              "amount": 1075.0,
+              "class": "West",
+              "description": "job 002 wip",
+              "entity": null,
+              "line_id": "4",
+              "line_no": 5,
+              "posting_type": "Debit"
+            },
+            {
+              "account": "1200 Accounts Receivable (id 12)",
+              "account_id": "12",
+              "amount": 1075.0,
+              "class": null,
+              "description": "job 002 wip",
+              "entity": "Beacon Lease",
+              "line_id": "5",
+              "line_no": 6,
+              "posting_type": "Credit"
+            }
+          ],
+          "before_memo": "October WIP",
+          "date": "2026-10-31",
+          "details": {
+            "sync_token": "4",
+            "txn_id": "160",
+            "txn_type": "JournalEntry"
+          },
+          "doc_number": "WIP-0160",
+          "line_count": 60,
+          "lines": [
+            {
+              "account": "6120 Shipping Expense (id 62)",
+              "account_id": "62",
+              "amount": 1075.0,
+              "class": "West",
+              "description": "job 002 wip",
+              "entity": null,
+              "line_id": "4",
+              "line_no": 5,
+              "posting_type": "Debit"
+            },
+            {
+              "account": "2100 Accounts Payable (id 21)",
+              "account_id": "21",
+              "amount": 1075.0,
+              "class": null,
+              "description": "job 002 wip",
+              "entity": "Beacon Lease",
+              "line_id": "5",
+              "line_no": 6,
+              "posting_type": "Credit"
+            }
+          ],
+          "memo": "October WIP",
+          "op": "update_je",
+          "operation": "update_je",
+          "totals": {
+            "amount": 92625.0,
+            "credit": 46312.5,
+            "debit": 46312.5
+          },
+          "txn": {
+            "doc_number": "WIP-0160",
+            "id": "160",
+            "lines": 60,
+            "type": "JournalEntry"
+          },
+          "txn_id": "160",
+          "unchanged_lines": 58,
+          "why": {
+            "text": "Correct the WIP coding on job 002"
+          }
+        },
+        "evidence": "Correct the WIP coding on job 002",
+        "fingerprint": "06283fd4a816",
+        "id": 1,
+        "item_id": 1,
+        "operation": "update",
+        "status": "proposed",
+        "sync_token": "4",
+        "txn_id": "160",
+        "txn_type": "JournalEntry"
+      }
+    ],
+    "period": "2026-10-31",
+    "schema": "qbo-change-set/3",
+    "status": "proposed",
+    "summary": "Correct the WIP coding on job 002"
+  },
+  "operation": "preview",
+  "preview_id": "cab010e905f7c6c78db95a5097773472"
+}
