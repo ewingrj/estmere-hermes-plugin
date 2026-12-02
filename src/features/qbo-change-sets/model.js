@@ -234,6 +234,8 @@ function parseItem(item, text, position, setHead, schema) {
     const isDelete = operation === 'delete' || operation === 'void';
     const shown = readLines(display.lines);
     const current = readLines(display.before_lines);
+    const textRead = strict ? readText(text) : null;
+    const parsed = strict ? textFields(textRead.verbatim, { operation, mainNumbers: new Set(textRead.tables.main.map(r => r.no)), hasBefore: textRead.tables.before.length > 0 }) : null;
     // Marks: green for a line the change adds or alters, red for a line as it is now that it changes or removes.
     let lines = shown.lines;
     let beforeLines = [];
@@ -271,12 +273,13 @@ function parseItem(item, text, position, setHead, schema) {
     const date = strict ? (/^(\d{4}-\d{2}-\d{2})\b/.exec(dateRowText)?.[1] ?? '') : safeText(display.date) || safeText(afterBody.TxnDate);
     const rawMemo = safeText(display.memo) || safeText(afterBody.PrivateNote);
     // `/3`: the card draws nothing the text does not say. A memo the update leaves alone is not in the text, so it is not drawn.
-    const memo = strict ? '' : rawMemo;
+    const memo = strict ? (operation === 'update' ? '' : parsed.sets.memo) : rawMemo;
     const wasDate = safeText(display.before_date) || safeText(beforeBody?.TxnDate);
     const wasMemo = strict ? safeText(display.before_memo) : safeText(beforeBody?.PrivateNote);
-    // `/3`: every field is drawn from the text itself (its before -> after table, exact fields, a void's entry facts), line for line (readText().verbatim).
-    const { fields, more } = strict ? { fields: [], more: 0 } : fieldChanges(isDelete ? null : beforeBody, isDelete ? {} : afterBody, operation);
-    const verbatim = strict ? readText(text).verbatim : [];
+    // `/3`: every field comes from the text itself (its before -> after table, exact fields, a void's entry facts), parsed into the clean card's own
+    // places (header chip, date and memo, the field table). A line that fits none of them keeps the card from being drawn (agreesWithText).
+    const { fields, more } = strict ? { fields: parsed.fields.slice(0, MAX_FIELDS), more: Math.max(0, parsed.fields.length - MAX_FIELDS) }
+        : fieldChanges(isDelete ? null : beforeBody, isDelete ? {} : afterBody, operation);
     const why = isObj(display.why) ? safeText(display.why.text) : safeText(display.why) || safeText(item.evidence);
     const dateRow = head.find(([label]) => label === 'Date' || label === 'Books')?.[1] ?? '';
     const alert = /CLOSED PERIOD/i.test(dateRow) ? dateRow : '';
@@ -285,8 +288,14 @@ function parseItem(item, text, position, setHead, schema) {
     const dateMoved = !strict && operation === 'update' && wasDate !== date;
     const memoMoved = !strict && operation === 'update' && wasMemo !== memo;
     const headerText = (day, note) => [dateMoved ? day || 'no date' : '', memoMoved ? (note ? `“${note}”` : 'no memo') : ''].filter(Boolean).join(' · ');
-    const headerWas = dateMoved || memoMoved ? { text: headerText(wasDate, wasMemo) } : null;
-    const headerNow = dateMoved || memoMoved ? headerText(date, memo) : '';
+    const chip = (side) => {
+        const { date: day, memo: note } = parsed.header;
+        const shown = value => (value && value !== '(none)' && value !== '(empty)' ? value : '');
+        return [day ? shown(day[side]) || 'no date' : '', note ? (shown(note[side]) ? `“${note[side]}”` : 'no memo') : ''].filter(Boolean).join(' · ');
+    };
+    const strictChip = strict && (parsed.header.date || parsed.header.memo);
+    const headerWas = strictChip ? { text: chip('was') } : dateMoved || memoMoved ? { text: headerText(wasDate, wasMemo) } : null;
+    const headerNow = strictChip ? chip('now') : dateMoved || memoMoved ? headerText(date, memo) : '';
     return {
         operation,
         entity,
@@ -311,7 +320,7 @@ function parseItem(item, text, position, setHead, schema) {
         fingerprint: '',
         position,
         strict,
-        verbatim,
+        unparsed: strict ? parsed.unparsed : [],
         unchanged,
         lineCount: Number.isInteger(display.line_count) && display.line_count >= 0 ? display.line_count : lines.length,
         // `/3`: the entry's own totals, or null when the payload has none (then the card is not drawn as proven: see agreesWithText).
@@ -587,6 +596,101 @@ export function readText(text) {
     }
     return { tables, totals, unchanged, balanced, verbatim };
 }
+/**
+ * `/3`: turns the lines of the text the tables do not hold (readText().verbatim) into what the clean card draws: the header chip (memo and date before -> after),
+ * the date and memo of a create or a delete, and the rows of the "Also changes" field table. WHAT CHANGES rows about a line are covered by the line tables.
+ * A line this does not understand goes to `unparsed`; a card with anything there is not drawn (the native approval, which shows the whole text, stays).
+ * Nothing is shown as raw text.
+ */
+export function textFields(verbatim, { operation, mainNumbers, hasBefore }) {
+    const destructive = operation === 'delete' || operation === 'void';
+    const entries = []; // {path, was, now}
+    const unparsed = [];
+    let mode = destructive ? 'banner' : null;
+    let cur = null; // {entry, key}: where a continuation line goes
+    const add = (path, was, now, key) => {
+        const entry = { path, was, now };
+        entries.push(entry);
+        cur = { entry, key };
+        return entry;
+    };
+    for (const line of verbatim) {
+        const chars = Array.from(line);
+        const cols = (from, to) => chars.slice(from, to).join('');
+        if (/^WHAT CHANGES {9}BEFORE {19}-> {2}AFTER$/.test(line)) { mode = 'changes'; cur = null; continue; }
+        if (line === 'WHAT THIS SETS') { mode = 'sets'; cur = null; continue; }
+        if (/^THE ENTRY AS IT IS NOW \(it is the one that will be (deleted|voided)\)$/.test(line)) { mode = 'facts'; cur = null; continue; }
+        if (/^ALSO (CHANGES \(exact fields, before -> after\)|SETS \(exact fields\)|IN THE ENTRY \(more fields as they are now\))$/.test(line)) { mode = 'exact'; cur = null; continue; }
+        if (line === '(nothing differs)') continue;
+        // the DELETE / VOID notice in the head: the card's red banner says it
+        if (mode === 'banner' && /^\*\*\* (DELETE|VOID): /.test(line)) { mode = / \*\*\*$/.test(line) ? null : 'banner-open'; continue; }
+        if (mode === 'banner-open') { if (/ \*\*\*$/.test(line)) mode = null; continue; }
+        const recorded = /^QuickBooks' recorded total before this change: (\S+) \(QuickBooks recomputes$/.exec(line);
+        if (recorded) { add("Recorded total (QuickBooks recomputes it)", recorded[1], '', null); mode = 'recorded'; continue; }
+        if (mode === 'recorded' && line === 'it).') { mode = null; cur = null; continue; }
+        if (mode === 'changes') {
+            const more = /^ {3}(was|now): (.*)$/.exec(line);
+            if (more && cur) { cur.entry.full = cur.entry.full || {}; cur.entry.full[more[1]] = more[2]; cur.key = more[1]; continue; }
+            if (/^ {8}\S/.test(line) && cur && cur.entry.full && cur.key) { cur.entry.full[cur.key] += ` ${line.trim()}`; continue; }
+            if (chars.length >= 49 && cols(45, 49) === ' -> ' && chars[20] === ' ') {
+                const entry = add(cols(0, 20).trim(), cols(21, 45).trim(), cols(49).trim(), null);
+                entry.row = true;
+                continue;
+            }
+        }
+        if (mode === 'sets') {
+            if (/^ {22}\S/.test(line) && cur) { cur.entry.now += ` ${line.trim()}`; continue; }
+            if (chars.length > 22 && chars[21] === ' ' && /^\S+ *$/.test(cols(0, 21))) { add(cols(0, 21).trim(), '', cols(22), 'now'); continue; }
+        }
+        if (mode === 'facts') {
+            if (/^ {27}\S/.test(line) && cur) { cur.entry.now += ` ${line.trim()}`; continue; }
+            if (chars.length > 27 && chars[26] === ' ' && /^\S+ *$/.test(cols(0, 26)) && chars[27] !== ' ') { add(cols(0, 26).trim(), '', cols(27), 'now'); continue; }
+            if (/^\S{27,}$/.test(line)) { add(line, '', '', 'now').waiting = true; continue; }
+            if (/^ {6}\S/.test(line) && cur && cur.entry.waiting) { cur.entry.now = `${cur.entry.now} ${line.trim()}`.trim(); continue; }
+        }
+        if (mode === 'exact') {
+            if (/^ \S/.test(line)) {
+                if (cur && cur.key === 'path') { cur.entry.path += line.slice(1); continue; }
+                add(line.slice(1), '', '', 'path').value = '';
+                continue;
+            }
+            if (/^ {6}\S/.test(line) && cur && cur.entry.value !== undefined) { cur.key = 'value'; cur.entry.value = `${cur.entry.value} ${line.slice(6)}`.trim(); continue; }
+        }
+        unparsed.push(line);
+    }
+    const header = { date: null, memo: null };
+    const sets = { date: '', memo: '', doc: '' };
+    const fields = [];
+    for (const entry of entries) {
+        let { path, was, now } = entry;
+        if (entry.row) {
+            was = entry.full?.was ?? was;
+            now = entry.full?.now ?? now;
+            const lineRow = /^Line (\d+)(?: .+)?$/.exec(path);
+            if (lineRow && mainNumbers.has(Number(lineRow[1]))) continue; // the green row shows it
+            if (path === 'Line removed' && hasBefore) continue; // the red rows show it
+            if (/^Line\b/.test(path)) { unparsed.push(`WHAT CHANGES: ${path}`); continue; }
+            if (path === 'TxnDate' || path === 'PrivateNote') { header[path === 'TxnDate' ? 'date' : 'memo'] = { was, now }; continue; }
+        }
+        else if (entry.value !== undefined) {
+            // an exact field: "was -> now" on an update (one arrow exactly, or the card cannot say which side is which), the value otherwise
+            const parts = entry.value.split(' -> ');
+            if (operation === 'update') {
+                if (parts.length !== 2) { unparsed.push(`${path}: ${entry.value}`); continue; }
+                [was, now] = parts;
+            }
+            else {
+                now = entry.value;
+            }
+        }
+        else if (path === 'TxnDate' || path === 'PrivateNote' || path === 'DocNumber') {
+            sets[{ TxnDate: 'date', PrivateNote: 'memo', DocNumber: 'doc' }[path]] = now;
+            continue;
+        }
+        fields.push({ path, was, now });
+    }
+    return { fields, header, sets, unparsed };
+}
 const detailText = line => [line.klass ? `class ${line.klass}` : '', line.entity ? `name ${line.entity}` : '', line.note ? `memo ${line.note}` : ''].filter(Boolean).join(' | ') || '-';
 /** Does `value` read exactly as these wrapped chunks (Python textwrap: a break is a single space, or nothing where a long word was cut)? Case and spaces count. */
 function wrapsTo(chunks, value) {
@@ -635,6 +739,10 @@ function strictAgreement(card) {
         }
     };
     check(card.lines, read.tables.main, 'lines');
+    // every line of the text has a place on the clean card, or the card is not drawn
+    for (const line of card.unparsed || []) {
+        missing.push(`text the card cannot draw: ${line.trim().slice(0, 60)}`);
+    }
     check(card.beforeLines, read.tables.before, 'lines as they are now');
     // The whole entry's totals: the one Total / Sum row the text prints. An entry with no lines at all (a payment) prints none; its amount is in the verbatim lines.
     if (read.totals.length > 1) {

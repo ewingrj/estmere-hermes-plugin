@@ -181,7 +181,7 @@ function Fields({ card, c }) {
   return h(
     'div',
     { 'data-change-set-fields': '', style: { display: 'grid', gap: 4, minWidth: 0 } },
-    h('div', { style: { ...muted, fontSize: '0.6875rem' } }, update ? 'Also changes (exact fields, before → after)' : isDestructive(card) ? 'The entry as it is now (every field the text lists)' : 'Also sets (exact fields)'),
+    h('div', { style: { ...muted, fontSize: '0.6875rem' } }, update ? 'Also changes (exact fields, before → after)' : isDestructive(card) ? 'Also in the entry' : 'Also sets (exact fields)'),
     h(
       'div',
       { style: { margin: 0, overflowX: 'auto' } },
@@ -205,17 +205,6 @@ function Fields({ card, c }) {
       )
     ),
     null
-  )
-}
-
-/** `/3`: every line of the gateway's text the card does not draw as a row (its before -> after table, exact fields, a void's entry facts, QuickBooks'
- *  recorded total), shown exactly as the text has it, so nothing the approval says is missing from the card. */
-function Verbatim({ card }) {
-  return h(
-    'div',
-    { 'data-change-set-verbatim': '', style: { display: 'grid', gap: 4, minWidth: 0 } },
-    h('div', { style: { ...muted, fontSize: '0.6875rem' } }, card.operation === 'update' ? 'What changes (as the approval text says it)' : isDestructive(card) ? 'The entry as it is now (as the approval text says it)' : 'What this sets (as the approval text says it)'),
-    h('pre', { style: { fontFamily: mono, fontSize: '0.6875rem', lineHeight: 1.4, margin: 0, overflowX: 'auto', whiteSpace: 'pre' } }, card.verbatim.join('\n'))
   )
 }
 
@@ -264,8 +253,8 @@ function ItemBody({ card, c, set }) {
       { style: { alignItems: 'baseline', display: 'flex', flexWrap: 'wrap', fontSize: '0.875rem', gap: 8 } },
       h(Pill, { c, tone }, label),
       card.date ? h('span', { style: { fontVariantNumeric: 'tabular-nums' } }, card.date) : h('span', { style: muted }, 'no date'),
-      card.strict ? null : h('span', { style: muted }, '·'),
-      card.strict ? null : card.memo ? h('span', { style: { fontWeight: 600 } }, card.memo) : h('span', { style: muted }, 'no memo')
+      card.strict && !card.memo ? null : h('span', { style: muted }, '·'),
+      card.strict && !card.memo ? null : card.memo ? h('span', { style: { fontWeight: 600 } }, card.memo) : h('span', { style: muted }, 'no memo')
     ),
     destructive
       ? h(Banner, { c }, card.operation === 'delete' ? 'This entry will be deleted from QuickBooks. The lines below are what is removed.' : 'This transaction will be voided in QuickBooks. The lines below are what is voided.')
@@ -287,7 +276,6 @@ function ItemBody({ card, c, set }) {
     h(Lines, { c, card: drawn, lines: drawn.lines, name: 'after', title: destructive ? 'Entry that will be removed (as it is now)' : edit ? afterTitle(card, drawn) : 'Entry to create', totals: card.hasSides || card.strict }),
     edit && drawn.beforeLines.length ? h(Lines, { c, card: drawn, lines: drawn.beforeLines, name: 'before', title: 'Lines this edit changes or removes (as they are now)', totals: false }) : null,
     card.fields.length ? h(Fields, { c, card }) : null,
-    card.verbatim && card.verbatim.length ? h(Verbatim, { card }) : null,
     h(Field, { label: 'Why' }, card.why || h('span', { style: muted }, 'no reason recorded')),
     h(
       'div',
