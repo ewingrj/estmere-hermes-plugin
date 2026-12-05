@@ -321,7 +321,7 @@ function UniformBody({ set, c }) {
         h(
           'thead',
           null,
-          h('tr', null, ...['#', 'Date', 'Entry', 'Name', 'Lines', 'Job'].map(label => h('th', { key: label, style: head }, label)), h('th', { style: { ...head, textAlign: 'right' } }, 'Moved'))
+          h('tr', null, ...['#', 'Date', 'Entry', 'Name', 'Lines', 'Customer / project'].map(label => h('th', { key: label, style: head }, label)), h('th', { style: { ...head, textAlign: 'right' } }, 'Moved'))
         ),
         h(
           'tbody',
@@ -336,7 +336,7 @@ function UniformBody({ set, c }) {
                 withWhy && row.why ? h('div', { style: { ...muted, fontSize: '0.6875rem' } }, row.why) : null),
               h('td', { style: cell }, row.party || h('span', { style: muted }, '-')),
               h('td', { style: { ...cell, whiteSpace: 'nowrap' } }, row.lineNos.join(', ')),
-              h('td', { style: { ...cell, ...muted } }, row.jobs.join(', ') || '-'),
+              h('td', { style: { ...cell, ...muted } }, row.customers.join(', ') || '-', row.projects.length ? h('div', { style: { fontSize: '0.6875rem' } }, `project ${row.projects.join(', ')}`) : null),
               h('td', { style: num }, row.amount)
             )
           ),

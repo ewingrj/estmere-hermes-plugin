@@ -64,6 +64,8 @@ describe('compact set (qbo-change-set/4): the same change on every entry', () =>
     assert.ok(parseChangeSetCard(wireOf(fixture('set-uniform-why'))).items.every(row => /^Recode draw \d to COGS$/.test(row.why)), 'differing reasons ride on each row')
     assert.equal(parseChangeSetCard(wireOf(fixture('set-uniform-eur'))).uniform.currency, 'EUR', 'a shared currency the text names is drawn')
     assert.equal(big.uniform.currency, '', 'books with no currency on the entries name none')
+    assert.deepEqual(big.items[4].projects, ['4100005'], 'a project is its own field, never the customer')
+    assert.ok(big.items[4].customers.length === 1 && !big.items.some((row, i) => i !== 4 && row.projects.length), 'only the entry with a project names one')
   })
 
   it('the event the member runtime really sends is read, and the native approval for it is recognised as this preview', () => {
@@ -137,6 +139,9 @@ describe('compact set (qbo-change-set/4): the same change on every entry', () =>
     const otherCurrency = copy(eur.ledger_change_set)
     otherCurrency.uniform.currency = 'USD'
     refused('another currency in the payload', wireOf(eur, { ledger: otherCurrency }))
+    const noProject = copy(fx.ledger_change_set)
+    noProject.items[4].display.projects = []
+    refused('a project the text names but the payload drops', wireOf(fx, { ledger: noProject }))
   })
 
   it('a bill recode next to a credit-memo recode is not uniform: the full layout (/3), drawn as a set as before', () => {

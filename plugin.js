@@ -796,7 +796,7 @@ const WIDTH = 76;
 const RULE = '-'.repeat(WIDTH);
 const HEAVY = '='.repeat(WIDTH);
 const UNIFORM_FIRST = /^QUICKBOOKS CHANGE SET \[qbo-change-set\/2\] (\d+) changes fingerprint ([0-9a-f]{12})$/;
-const UNIFORM_HEAD = `ITEM FINGERPRINT  ${'DATE'.padEnd(10)} ${'MOVED'.padStart(12)} ENTRY | NAME | LINES | JOB`;
+const UNIFORM_HEAD = `ITEM FINGERPRINT  ${'DATE'.padEnd(10)} ${'MOVED'.padStart(12)} ENTRY | NAME | LINES | CUSTOMER`;
 const UNIFORM_FOOTER = 'Nothing is sent to QuickBooks until you approve. Each change is checked, written and read back on its own; one can fail while the others go through.';
 const MONEY_TEXT = /^-?\d{1,3}(,\d{3})*\.\d{2}$/;
 const padLeft = (value, n) => ' '.repeat(Math.max(0, n - cp(value).length)) + value;
@@ -846,8 +846,11 @@ function uniformDescription(entity, row) {
         parts.push(row.party);
     }
     parts.push(`${row.lineNos.length === 1 ? 'line' : 'lines'} ${row.lineNos.join(', ')}`);
-    if (row.jobs.length) {
-        parts.push(`job ${row.jobs.join(', ')}`);
+    if (row.customers.length) {
+        parts.push(`customer ${row.customers.join(', ')}`);
+    }
+    if (row.projects.length) {
+        parts.push(`project ${row.projects.join(', ')}`);
     }
     if (row.why) {
         parts.push(`why ${row.why}`);
@@ -903,7 +906,8 @@ function parseUniformCard(raw, ledgerItems) {
         const row = {
             uniform: true, matches: false, operation: 'update', entity, position: index + 1, fingerprint: safeText(item.fingerprint),
             txnId: safeText(d.txn_id), docNumber: safeText(d.doc_number), date: safeText(d.date), amount: safeText(d.amount), party: safeText(d.party),
-            jobs: (Array.isArray(d.jobs) ? d.jobs : []).map(job => safeText(job)), lineNos: lineNos.filter(n => Number.isInteger(n) && n > 0), why: safeText(d.why),
+            customers: (Array.isArray(d.customers) ? d.customers : []).map(name => safeText(name)), projects: (Array.isArray(d.projects) ? d.projects : []).map(p => safeText(p)),
+            lineNos: lineNos.filter(n => Number.isInteger(n) && n > 0), why: safeText(d.why),
             fieldsMore: 0
         };
         if (item.item_id !== index + 1 || item.operation !== 'update' || safeText(item.txn_type) !== entity || !/^[0-9a-f]{12}$/.test(row.fingerprint)
@@ -1837,7 +1841,7 @@ function UniformBody({ set, c }) {
         h(
           'thead',
           null,
-          h('tr', null, ...['#', 'Date', 'Entry', 'Name', 'Lines', 'Job'].map(label => h('th', { key: label, style: head }, label)), h('th', { style: { ...head, textAlign: 'right' } }, 'Moved'))
+          h('tr', null, ...['#', 'Date', 'Entry', 'Name', 'Lines', 'Customer / project'].map(label => h('th', { key: label, style: head }, label)), h('th', { style: { ...head, textAlign: 'right' } }, 'Moved'))
         ),
         h(
           'tbody',
@@ -1852,7 +1856,7 @@ function UniformBody({ set, c }) {
                 withWhy && row.why ? h('div', { style: { ...muted, fontSize: '0.6875rem' } }, row.why) : null),
               h('td', { style: cell }, row.party || h('span', { style: muted }, '-')),
               h('td', { style: { ...cell, whiteSpace: 'nowrap' } }, row.lineNos.join(', ')),
-              h('td', { style: { ...cell, ...muted } }, row.jobs.join(', ') || '-'),
+              h('td', { style: { ...cell, ...muted } }, row.customers.join(', ') || '-', row.projects.length ? h('div', { style: { fontSize: '0.6875rem' } }, `project ${row.projects.join(', ')}`) : null),
               h('td', { style: num }, row.amount)
             )
           ),
