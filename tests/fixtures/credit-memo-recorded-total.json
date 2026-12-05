@@ -107,6 +107,7 @@
         "txn_type": "CreditMemo"
       }
     ],
+    "layout": "full",
     "period": "2026-09-21",
     "schema": "qbo-change-set/3",
     "status": "proposed",

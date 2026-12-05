@@ -1,0 +1,100 @@
+{
+  "change_set": "QUICKBOOKS CHANGE SET [qbo-change-set/2] 2 changes fingerprint bab7ad7fac32\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nBooks:   QuickBooks has the books closed through 2026-08-31 and refuses\n         changes on or before it\nSet:     2 update Bill. One yes approves ALL of them, in this order.\n============================================================================\nSame change on all 2 entries: line account 6025 Subcontractor Pay G&A (id\n264) -> 5005 Cost of Goods Sold:Subcontractors (id 246). Nothing else on\nthese entries changes.\nReason:  Recode subcontractor cost from 6025 G&A to 5005 COGS\n----------------------------------------------------------------------------\nITEM FINGERPRINT  DATE              MOVED ENTRY | NAME | LINES | CUSTOMER\n   1 46c76fedf734 2026-10-01       950.00 Bill Id 1200 (SUB-3100) |\n     Copperline Electric | line 1 | customer Harbor View Remodel\n   2 63b578a8832a 2026-10-02     1,087.25 Bill Id 1201 (SUB-3101) |\n     Northgate Framing and Finish Carpentry Contractors of the Upper Valley\n     | line 1 | customer Juniper Street Duplex, Phase Two Interior Build-Out\n----------------------------------------------------------------------------\n      Total moved, 2 entries     2,037.25\n============================================================================\nNothing is sent to QuickBooks until you approve. Each change is checked,\nwritten and read back on its own; one can fail while the others go through.",
+  "closing_date": "2026-08-31",
+  "count": 2,
+  "expires_in_seconds": 900,
+  "fingerprint": "bab7ad7fac32",
+  "items": [
+    {
+      "entity": "Bill",
+      "fingerprint": "46c76fedf734",
+      "id": "1200",
+      "item_id": 1,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "63b578a8832a",
+      "id": "1201",
+      "item_id": 2,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    }
+  ],
+  "ledger_change_set": {
+    "count": 2,
+    "digest": "f1b5ca88df2cd2314f5298540fb76f3d601d41114d1ae5aeeb517b66fa267a79",
+    "entity": "acme-co",
+    "fingerprint": "bab7ad7fac32",
+    "headline": "2 changes: 2 update Bill",
+    "id": "65362b1cc2645e8f61e3e49cdf5bee14",
+    "items": [
+      {
+        "display": {
+          "amount": "950.00",
+          "customers": [
+            "Harbor View Remodel"
+          ],
+          "date": "2026-10-01",
+          "doc_number": "SUB-3100",
+          "line_nos": [
+            1
+          ],
+          "party": "Copperline Electric",
+          "projects": [],
+          "txn_id": "1200",
+          "why": null
+        },
+        "fingerprint": "46c76fedf734",
+        "id": 1,
+        "item_id": 1,
+        "operation": "update",
+        "txn_id": "1200",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "1,087.25",
+          "customers": [
+            "Juniper Street Duplex, Phase Two Interior Build-Out"
+          ],
+          "date": "2026-10-02",
+          "doc_number": "SUB-3101",
+          "line_nos": [
+            1
+          ],
+          "party": "Northgate Framing and Finish Carpentry Contractors of the Upper Valley",
+          "projects": [],
+          "txn_id": "1201",
+          "why": null
+        },
+        "fingerprint": "63b578a8832a",
+        "id": 2,
+        "item_id": 2,
+        "operation": "update",
+        "txn_id": "1201",
+        "txn_type": "Bill"
+      }
+    ],
+    "layout": "uniform-account",
+    "period": "2026-10-01",
+    "schema": "qbo-change-set/4",
+    "status": "proposed",
+    "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS",
+    "uniform": {
+      "count": 2,
+      "currency": null,
+      "field": "AccountRef",
+      "from": "6025 Subcontractor Pay G&A (id 264)",
+      "from_id": "264",
+      "reason": "Recode subcontractor cost from 6025 G&A to 5005 COGS",
+      "to": "5005 Cost of Goods Sold:Subcontractors (id 246)",
+      "to_id": "246",
+      "total": "2,037.25",
+      "txn_type": "Bill"
+    }
+  },
+  "operation": "preview",
+  "preview_id": "65362b1cc2645e8f61e3e49cdf5bee14"
+}

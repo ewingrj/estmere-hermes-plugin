@@ -20,6 +20,7 @@ This repository holds only the plugin source, its build, its tests and signed re
 * **Approve / Reject** send exactly what the native card's own fallback sends, once, only after a click on the card, only for a request that is pending now (nothing is queued), never `all: true`, `session` or `always`. A failed answer shows the reason and brings the native card back.
 * Every string from QuickBooks is escaped (hidden and bidirectional characters become visible `\uXXXX` escapes) and drawn with `createElement`, never `innerHTML`.
 * A set is **one** native approval: one decision covers all of its changes (`SCHEMA-batch.md` in the Estmere platform repo is the contract).
+* **The same change on many entries is one table** (0.1.5, `qbo-change-set/4`): when every entry of a set gets the same change (today: a line account A -> B, nothing else), the gateway says the change once and lists one row per entry, so 25 fit on one card. The plugin draws it as one table (the change once, a row per entry with its own fingerprint, the total moved, Approve all N / Reject all N), and only when the payload, rebuilt line for line into the gateway's text with Python's own wrapping, **is** that text. A layout it does not know, or any difference, is the native card.
 
 ## Install and update
 

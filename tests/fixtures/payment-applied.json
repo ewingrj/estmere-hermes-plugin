@@ -90,6 +90,7 @@
         "txn_type": "Payment"
       }
     ],
+    "layout": "full",
     "period": "2026-10-03",
     "schema": "qbo-change-set/3",
     "status": "proposed",

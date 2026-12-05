@@ -1,0 +1,816 @@
+{
+  "change_set": "QUICKBOOKS CHANGE SET [qbo-change-set/2] 25 changes fingerprint e1d5215d6689\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nBooks:   QuickBooks has the books closed through 2026-08-31 and refuses\n         changes on or before it\nSet:     25 update Bill. One yes approves ALL of them, in this order.\n============================================================================\nSame change on all 25 entries: line account 6025 Subcontractor Pay G&A (id\n264) -> 5005 Cost of Goods Sold:Subcontractors (id 246). Nothing else on\nthese entries changes.\nReason:  Recode subcontractor cost from 6025 G&A to 5005 COGS\n----------------------------------------------------------------------------\nITEM FINGERPRINT  DATE              MOVED ENTRY | NAME | LINES | CUSTOMER\n   1 46c76fedf734 2026-10-01       950.00 Bill Id 1200 (SUB-3100) |\n     Copperline Electric | line 1 | customer Harbor View Remodel\n   2 63b578a8832a 2026-10-02     1,087.25 Bill Id 1201 (SUB-3101) |\n     Northgate Framing and Finish Carpentry Contractors of the Upper Valley\n     | line 1 | customer Juniper Street Duplex, Phase Two Interior Build-Out\n   3 d3be7caa25c3 2026-10-03     1,224.50 Bill Id 1202 (SUB-3102) |\n     Ridgeback Plumbing | line 1 | customer Mill Pond ADU\n   4 07f422eaf45c 2026-10-04     1,761.75 Bill Id 1203 (SUB-3103) |\n     Copperline Electric | lines 1, 2 | customer Harbor View Remodel\n   5 cd7e7ba3bf00 2026-10-05     1,499.00 Bill Id 1204 (SUB-3104) |\n     Northgate Framing and Finish Carpentry Contractors of the Upper Valley\n     | line 1 | customer Juniper Street Duplex, Phase Two Interior Build-Out\n     | project 4100005\n   6 940d262c9294 2026-10-06     1,636.25 Bill Id 1205 (SUB-3105) |\n     Ridgeback Plumbing | line 1 | customer Mill Pond ADU\n   7 397fce6efd4a 2026-10-07     1,773.50 Bill Id 1206 (SUB-3106) |\n     Copperline Electric | line 1 | customer Harbor View Remodel\n   8 9b696a1b7a06 2026-10-08     1,910.75 Bill Id 1207 (SUB-3107) |\n     Northgate Framing and Finish Carpentry Contractors of the Upper Valley\n     | line 1 | customer Juniper Street Duplex, Phase Two Interior Build-Out\n   9 4434258e279b 2026-10-09     2,048.00 Bill Id 1208 (SUB-3108) |\n     Ridgeback Plumbing | line 1 | customer Mill Pond ADU\n  10 25b2c105086f 2026-10-10     2,185.25 Bill Id 1209 (SUB-3109) |\n     Copperline Electric | line 1 | customer Harbor View Remodel\n  11 a96134615a02 2026-10-11     2,322.50 Bill Id 1210 (SUB-3110) |\n     Northgate Framing and Finish Carpentry Contractors of the Upper Valley\n     | line 1 | customer Juniper Street Duplex, Phase Two Interior Build-Out\n  12 a89862eca31f 2026-10-12     2,459.75 Bill Id 1211 (SUB-3111) |\n     Ridgeback Plumbing | line 1 | customer Mill Pond ADU\n  13 b6c2c3e5087f 2026-10-13     2,597.00 Bill Id 1212 (SUB-3112) |\n     Copperline Electric | line 1 | customer Harbor View Remodel\n  14 7d86388a279a 2026-10-14     2,734.25 Bill Id 1213 (SUB-3113) |\n     Northgate Framing and Finish Carpentry Contractors of the Upper Valley\n     | line 1 | customer Juniper Street Duplex, Phase Two Interior Build-Out\n  15 31b5ae9aa63c 2026-10-15     2,871.50 Bill Id 1214 (SUB-3114) |\n     Ridgeback Plumbing | line 1 | customer Mill Pond ADU\n  16 639843db6ad3 2026-10-16     3,008.75 Bill Id 1215 (SUB-3115) |\n     Copperline Electric | line 1 | customer Harbor View Remodel\n  17 89ac3ea9bc22 2026-10-17     3,146.00 Bill Id 1216 (SUB-3116) |\n     Northgate Framing and Finish Carpentry Contractors of the Upper Valley\n     | line 1 | customer Juniper Street Duplex, Phase Two Interior Build-Out\n  18 da79e475c533 2026-10-18     3,283.25 Bill Id 1217 (SUB-3117) |\n     Ridgeback Plumbing | line 1 | customer Mill Pond ADU\n  19 bfb7350bde6a 2026-10-19     3,420.50 Bill Id 1218 (SUB-3118) |\n     Copperline Electric | line 1 | customer Harbor View Remodel\n  20 ba882ea59bf0 2026-10-20     3,557.75 Bill Id 1219 (SUB-3119) |\n     Northgate Framing and Finish Carpentry Contractors of the Upper Valley\n     | line 1 | customer Juniper Street Duplex, Phase Two Interior Build-Out\n  21 aea371311e15 2026-10-21     3,695.00 Bill Id 1220 (SUB-3120) |\n     Ridgeback Plumbing | line 1 | customer Mill Pond ADU\n  22 ffc0ececd99c 2026-10-22     3,832.25 Bill Id 1221 (SUB-3121) |\n     Copperline Electric | line 1 | customer Harbor View Remodel\n  23 76314494b4c2 2026-10-23     3,969.50 Bill Id 1222 (SUB-3122) |\n     Northgate Framing and Finish Carpentry Contractors of the Upper Valley\n     | line 1 | customer Juniper Street Duplex, Phase Two Interior Build-Out\n  24 e44130cbadcf 2026-10-24     4,106.75 Bill Id 1223 (SUB-3123) |\n     Ridgeback Plumbing | line 1 | customer Mill Pond ADU\n  25 2f867a83a024 2026-10-25     4,244.00 Bill Id 1224 (SUB-3124) |\n     Copperline Electric | line 1 | customer Harbor View Remodel\n----------------------------------------------------------------------------\n     Total moved, 25 entries    65,325.00\n============================================================================\nNothing is sent to QuickBooks until you approve. Each change is checked,\nwritten and read back on its own; one can fail while the others go through.",
+  "closing_date": "2026-08-31",
+  "count": 25,
+  "expires_in_seconds": 900,
+  "fingerprint": "e1d5215d6689",
+  "items": [
+    {
+      "entity": "Bill",
+      "fingerprint": "46c76fedf734",
+      "id": "1200",
+      "item_id": 1,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "63b578a8832a",
+      "id": "1201",
+      "item_id": 2,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "d3be7caa25c3",
+      "id": "1202",
+      "item_id": 3,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "07f422eaf45c",
+      "id": "1203",
+      "item_id": 4,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "cd7e7ba3bf00",
+      "id": "1204",
+      "item_id": 5,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "940d262c9294",
+      "id": "1205",
+      "item_id": 6,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "397fce6efd4a",
+      "id": "1206",
+      "item_id": 7,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "9b696a1b7a06",
+      "id": "1207",
+      "item_id": 8,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "4434258e279b",
+      "id": "1208",
+      "item_id": 9,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "25b2c105086f",
+      "id": "1209",
+      "item_id": 10,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "a96134615a02",
+      "id": "1210",
+      "item_id": 11,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "a89862eca31f",
+      "id": "1211",
+      "item_id": 12,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "b6c2c3e5087f",
+      "id": "1212",
+      "item_id": 13,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "7d86388a279a",
+      "id": "1213",
+      "item_id": 14,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "31b5ae9aa63c",
+      "id": "1214",
+      "item_id": 15,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "639843db6ad3",
+      "id": "1215",
+      "item_id": 16,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "89ac3ea9bc22",
+      "id": "1216",
+      "item_id": 17,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "da79e475c533",
+      "id": "1217",
+      "item_id": 18,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "bfb7350bde6a",
+      "id": "1218",
+      "item_id": 19,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "ba882ea59bf0",
+      "id": "1219",
+      "item_id": 20,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "aea371311e15",
+      "id": "1220",
+      "item_id": 21,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "ffc0ececd99c",
+      "id": "1221",
+      "item_id": 22,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "76314494b4c2",
+      "id": "1222",
+      "item_id": 23,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "e44130cbadcf",
+      "id": "1223",
+      "item_id": 24,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "2f867a83a024",
+      "id": "1224",
+      "item_id": 25,
+      "operation": "update",
+      "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS"
+    }
+  ],
+  "ledger_change_set": {
+    "count": 25,
+    "digest": "1ca49140fec318d612217c1403d23cca324e1b8df6d16d5ab0f601825df2df75",
+    "entity": "acme-co",
+    "fingerprint": "e1d5215d6689",
+    "headline": "25 changes: 25 update Bill",
+    "id": "4cf7450feb79ddb7244f73e571cdabaa",
+    "items": [
+      {
+        "display": {
+          "amount": "950.00",
+          "customers": [
+            "Harbor View Remodel"
+          ],
+          "date": "2026-10-01",
+          "doc_number": "SUB-3100",
+          "line_nos": [
+            1
+          ],
+          "party": "Copperline Electric",
+          "projects": [],
+          "txn_id": "1200",
+          "why": null
+        },
+        "fingerprint": "46c76fedf734",
+        "id": 1,
+        "item_id": 1,
+        "operation": "update",
+        "txn_id": "1200",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "1,087.25",
+          "customers": [
+            "Juniper Street Duplex, Phase Two Interior Build-Out"
+          ],
+          "date": "2026-10-02",
+          "doc_number": "SUB-3101",
+          "line_nos": [
+            1
+          ],
+          "party": "Northgate Framing and Finish Carpentry Contractors of the Upper Valley",
+          "projects": [],
+          "txn_id": "1201",
+          "why": null
+        },
+        "fingerprint": "63b578a8832a",
+        "id": 2,
+        "item_id": 2,
+        "operation": "update",
+        "txn_id": "1201",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "1,224.50",
+          "customers": [
+            "Mill Pond ADU"
+          ],
+          "date": "2026-10-03",
+          "doc_number": "SUB-3102",
+          "line_nos": [
+            1
+          ],
+          "party": "Ridgeback Plumbing",
+          "projects": [],
+          "txn_id": "1202",
+          "why": null
+        },
+        "fingerprint": "d3be7caa25c3",
+        "id": 3,
+        "item_id": 3,
+        "operation": "update",
+        "txn_id": "1202",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "1,761.75",
+          "customers": [
+            "Harbor View Remodel"
+          ],
+          "date": "2026-10-04",
+          "doc_number": "SUB-3103",
+          "line_nos": [
+            1,
+            2
+          ],
+          "party": "Copperline Electric",
+          "projects": [],
+          "txn_id": "1203",
+          "why": null
+        },
+        "fingerprint": "07f422eaf45c",
+        "id": 4,
+        "item_id": 4,
+        "operation": "update",
+        "txn_id": "1203",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "1,499.00",
+          "customers": [
+            "Juniper Street Duplex, Phase Two Interior Build-Out"
+          ],
+          "date": "2026-10-05",
+          "doc_number": "SUB-3104",
+          "line_nos": [
+            1
+          ],
+          "party": "Northgate Framing and Finish Carpentry Contractors of the Upper Valley",
+          "projects": [
+            "4100005"
+          ],
+          "txn_id": "1204",
+          "why": null
+        },
+        "fingerprint": "cd7e7ba3bf00",
+        "id": 5,
+        "item_id": 5,
+        "operation": "update",
+        "txn_id": "1204",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "1,636.25",
+          "customers": [
+            "Mill Pond ADU"
+          ],
+          "date": "2026-10-06",
+          "doc_number": "SUB-3105",
+          "line_nos": [
+            1
+          ],
+          "party": "Ridgeback Plumbing",
+          "projects": [],
+          "txn_id": "1205",
+          "why": null
+        },
+        "fingerprint": "940d262c9294",
+        "id": 6,
+        "item_id": 6,
+        "operation": "update",
+        "txn_id": "1205",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "1,773.50",
+          "customers": [
+            "Harbor View Remodel"
+          ],
+          "date": "2026-10-07",
+          "doc_number": "SUB-3106",
+          "line_nos": [
+            1
+          ],
+          "party": "Copperline Electric",
+          "projects": [],
+          "txn_id": "1206",
+          "why": null
+        },
+        "fingerprint": "397fce6efd4a",
+        "id": 7,
+        "item_id": 7,
+        "operation": "update",
+        "txn_id": "1206",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "1,910.75",
+          "customers": [
+            "Juniper Street Duplex, Phase Two Interior Build-Out"
+          ],
+          "date": "2026-10-08",
+          "doc_number": "SUB-3107",
+          "line_nos": [
+            1
+          ],
+          "party": "Northgate Framing and Finish Carpentry Contractors of the Upper Valley",
+          "projects": [],
+          "txn_id": "1207",
+          "why": null
+        },
+        "fingerprint": "9b696a1b7a06",
+        "id": 8,
+        "item_id": 8,
+        "operation": "update",
+        "txn_id": "1207",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "2,048.00",
+          "customers": [
+            "Mill Pond ADU"
+          ],
+          "date": "2026-10-09",
+          "doc_number": "SUB-3108",
+          "line_nos": [
+            1
+          ],
+          "party": "Ridgeback Plumbing",
+          "projects": [],
+          "txn_id": "1208",
+          "why": null
+        },
+        "fingerprint": "4434258e279b",
+        "id": 9,
+        "item_id": 9,
+        "operation": "update",
+        "txn_id": "1208",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "2,185.25",
+          "customers": [
+            "Harbor View Remodel"
+          ],
+          "date": "2026-10-10",
+          "doc_number": "SUB-3109",
+          "line_nos": [
+            1
+          ],
+          "party": "Copperline Electric",
+          "projects": [],
+          "txn_id": "1209",
+          "why": null
+        },
+        "fingerprint": "25b2c105086f",
+        "id": 10,
+        "item_id": 10,
+        "operation": "update",
+        "txn_id": "1209",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "2,322.50",
+          "customers": [
+            "Juniper Street Duplex, Phase Two Interior Build-Out"
+          ],
+          "date": "2026-10-11",
+          "doc_number": "SUB-3110",
+          "line_nos": [
+            1
+          ],
+          "party": "Northgate Framing and Finish Carpentry Contractors of the Upper Valley",
+          "projects": [],
+          "txn_id": "1210",
+          "why": null
+        },
+        "fingerprint": "a96134615a02",
+        "id": 11,
+        "item_id": 11,
+        "operation": "update",
+        "txn_id": "1210",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "2,459.75",
+          "customers": [
+            "Mill Pond ADU"
+          ],
+          "date": "2026-10-12",
+          "doc_number": "SUB-3111",
+          "line_nos": [
+            1
+          ],
+          "party": "Ridgeback Plumbing",
+          "projects": [],
+          "txn_id": "1211",
+          "why": null
+        },
+        "fingerprint": "a89862eca31f",
+        "id": 12,
+        "item_id": 12,
+        "operation": "update",
+        "txn_id": "1211",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "2,597.00",
+          "customers": [
+            "Harbor View Remodel"
+          ],
+          "date": "2026-10-13",
+          "doc_number": "SUB-3112",
+          "line_nos": [
+            1
+          ],
+          "party": "Copperline Electric",
+          "projects": [],
+          "txn_id": "1212",
+          "why": null
+        },
+        "fingerprint": "b6c2c3e5087f",
+        "id": 13,
+        "item_id": 13,
+        "operation": "update",
+        "txn_id": "1212",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "2,734.25",
+          "customers": [
+            "Juniper Street Duplex, Phase Two Interior Build-Out"
+          ],
+          "date": "2026-10-14",
+          "doc_number": "SUB-3113",
+          "line_nos": [
+            1
+          ],
+          "party": "Northgate Framing and Finish Carpentry Contractors of the Upper Valley",
+          "projects": [],
+          "txn_id": "1213",
+          "why": null
+        },
+        "fingerprint": "7d86388a279a",
+        "id": 14,
+        "item_id": 14,
+        "operation": "update",
+        "txn_id": "1213",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "2,871.50",
+          "customers": [
+            "Mill Pond ADU"
+          ],
+          "date": "2026-10-15",
+          "doc_number": "SUB-3114",
+          "line_nos": [
+            1
+          ],
+          "party": "Ridgeback Plumbing",
+          "projects": [],
+          "txn_id": "1214",
+          "why": null
+        },
+        "fingerprint": "31b5ae9aa63c",
+        "id": 15,
+        "item_id": 15,
+        "operation": "update",
+        "txn_id": "1214",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "3,008.75",
+          "customers": [
+            "Harbor View Remodel"
+          ],
+          "date": "2026-10-16",
+          "doc_number": "SUB-3115",
+          "line_nos": [
+            1
+          ],
+          "party": "Copperline Electric",
+          "projects": [],
+          "txn_id": "1215",
+          "why": null
+        },
+        "fingerprint": "639843db6ad3",
+        "id": 16,
+        "item_id": 16,
+        "operation": "update",
+        "txn_id": "1215",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "3,146.00",
+          "customers": [
+            "Juniper Street Duplex, Phase Two Interior Build-Out"
+          ],
+          "date": "2026-10-17",
+          "doc_number": "SUB-3116",
+          "line_nos": [
+            1
+          ],
+          "party": "Northgate Framing and Finish Carpentry Contractors of the Upper Valley",
+          "projects": [],
+          "txn_id": "1216",
+          "why": null
+        },
+        "fingerprint": "89ac3ea9bc22",
+        "id": 17,
+        "item_id": 17,
+        "operation": "update",
+        "txn_id": "1216",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "3,283.25",
+          "customers": [
+            "Mill Pond ADU"
+          ],
+          "date": "2026-10-18",
+          "doc_number": "SUB-3117",
+          "line_nos": [
+            1
+          ],
+          "party": "Ridgeback Plumbing",
+          "projects": [],
+          "txn_id": "1217",
+          "why": null
+        },
+        "fingerprint": "da79e475c533",
+        "id": 18,
+        "item_id": 18,
+        "operation": "update",
+        "txn_id": "1217",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "3,420.50",
+          "customers": [
+            "Harbor View Remodel"
+          ],
+          "date": "2026-10-19",
+          "doc_number": "SUB-3118",
+          "line_nos": [
+            1
+          ],
+          "party": "Copperline Electric",
+          "projects": [],
+          "txn_id": "1218",
+          "why": null
+        },
+        "fingerprint": "bfb7350bde6a",
+        "id": 19,
+        "item_id": 19,
+        "operation": "update",
+        "txn_id": "1218",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "3,557.75",
+          "customers": [
+            "Juniper Street Duplex, Phase Two Interior Build-Out"
+          ],
+          "date": "2026-10-20",
+          "doc_number": "SUB-3119",
+          "line_nos": [
+            1
+          ],
+          "party": "Northgate Framing and Finish Carpentry Contractors of the Upper Valley",
+          "projects": [],
+          "txn_id": "1219",
+          "why": null
+        },
+        "fingerprint": "ba882ea59bf0",
+        "id": 20,
+        "item_id": 20,
+        "operation": "update",
+        "txn_id": "1219",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "3,695.00",
+          "customers": [
+            "Mill Pond ADU"
+          ],
+          "date": "2026-10-21",
+          "doc_number": "SUB-3120",
+          "line_nos": [
+            1
+          ],
+          "party": "Ridgeback Plumbing",
+          "projects": [],
+          "txn_id": "1220",
+          "why": null
+        },
+        "fingerprint": "aea371311e15",
+        "id": 21,
+        "item_id": 21,
+        "operation": "update",
+        "txn_id": "1220",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "3,832.25",
+          "customers": [
+            "Harbor View Remodel"
+          ],
+          "date": "2026-10-22",
+          "doc_number": "SUB-3121",
+          "line_nos": [
+            1
+          ],
+          "party": "Copperline Electric",
+          "projects": [],
+          "txn_id": "1221",
+          "why": null
+        },
+        "fingerprint": "ffc0ececd99c",
+        "id": 22,
+        "item_id": 22,
+        "operation": "update",
+        "txn_id": "1221",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "3,969.50",
+          "customers": [
+            "Juniper Street Duplex, Phase Two Interior Build-Out"
+          ],
+          "date": "2026-10-23",
+          "doc_number": "SUB-3122",
+          "line_nos": [
+            1
+          ],
+          "party": "Northgate Framing and Finish Carpentry Contractors of the Upper Valley",
+          "projects": [],
+          "txn_id": "1222",
+          "why": null
+        },
+        "fingerprint": "76314494b4c2",
+        "id": 23,
+        "item_id": 23,
+        "operation": "update",
+        "txn_id": "1222",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "4,106.75",
+          "customers": [
+            "Mill Pond ADU"
+          ],
+          "date": "2026-10-24",
+          "doc_number": "SUB-3123",
+          "line_nos": [
+            1
+          ],
+          "party": "Ridgeback Plumbing",
+          "projects": [],
+          "txn_id": "1223",
+          "why": null
+        },
+        "fingerprint": "e44130cbadcf",
+        "id": 24,
+        "item_id": 24,
+        "operation": "update",
+        "txn_id": "1223",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "4,244.00",
+          "customers": [
+            "Harbor View Remodel"
+          ],
+          "date": "2026-10-25",
+          "doc_number": "SUB-3124",
+          "line_nos": [
+            1
+          ],
+          "party": "Copperline Electric",
+          "projects": [],
+          "txn_id": "1224",
+          "why": null
+        },
+        "fingerprint": "2f867a83a024",
+        "id": 25,
+        "item_id": 25,
+        "operation": "update",
+        "txn_id": "1224",
+        "txn_type": "Bill"
+      }
+    ],
+    "layout": "uniform-account",
+    "period": "2026-10-01",
+    "schema": "qbo-change-set/4",
+    "status": "proposed",
+    "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS",
+    "uniform": {
+      "count": 25,
+      "currency": null,
+      "field": "AccountRef",
+      "from": "6025 Subcontractor Pay G&A (id 264)",
+      "from_id": "264",
+      "reason": "Recode subcontractor cost from 6025 G&A to 5005 COGS",
+      "to": "5005 Cost of Goods Sold:Subcontractors (id 246)",
+      "to_id": "246",
+      "total": "65,325.00",
+      "txn_type": "Bill"
+    }
+  },
+  "operation": "preview",
+  "preview_id": "4cf7450feb79ddb7244f73e571cdabaa"
+}

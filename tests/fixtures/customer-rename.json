@@ -77,6 +77,7 @@
         "txn_type": "Customer"
       }
     ],
+    "layout": "full",
     "period": "",
     "schema": "qbo-change-set/3",
     "status": "proposed",

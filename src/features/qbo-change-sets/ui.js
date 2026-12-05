@@ -287,6 +287,78 @@ function ItemBody({ card, c, set }) {
   )
 }
 
+// -- a compact set (`/4`): the change once, one row per entry ------------------------------------------------------------------
+function UniformBody({ set, c }) {
+  const u = set.uniform
+  const dateRow = set.head.find(([k]) => k === 'Books')
+  const withWhy = set.items.some(row => row.why)
+
+  return h(
+    'div',
+    { 'data-change-set-body': '', 'data-change-set-layout': 'uniform', style: { display: 'grid', gap: 6, padding: '10px' } },
+    h(
+      'div',
+      { style: { alignItems: 'baseline', display: 'flex', flexWrap: 'wrap', fontSize: '0.875rem', gap: 8 } },
+      h(Pill, { c, tone: 'warn' }, `Edit ${set.count} ${u.entity}s`),
+      h('span', { style: { fontWeight: 600 } }, 'The same change on every entry')
+    ),
+    h(
+      Field,
+      { label: 'Change' },
+      h('span', { 'data-change-set-from': u.fromId, style: { background: c.remove, borderRadius: 3, padding: '0 4px' } }, u.from),
+      h('span', { style: { ...muted, padding: '0 6px' } }, '→'),
+      h('span', { 'data-change-set-to': u.toId, style: { background: c.add, borderRadius: 3, padding: '0 4px' } }, u.to),
+      h('div', { style: { ...muted, fontSize: '0.75rem' } }, `Line account, on all ${set.count} entries. Nothing else on these entries changes.${u.currency ? ` Amounts are in ${u.currency}.` : ''}`)
+    ),
+    dateRow ? h(Field, { label: dateRow[0] }, dateRow[1]) : null,
+    h(Field, { label: 'Why' }, u.reason || h('span', { style: muted }, 'each entry has its own reason (below)')),
+    h(
+      'div',
+      { style: { margin: 0, overflowX: 'auto' } },
+      h(
+        'table',
+        { 'data-change-set-rows': set.count, style: { borderCollapse: 'collapse', fontSize: '0.75rem', margin: 0, width: '100%' } },
+        h(
+          'thead',
+          null,
+          h('tr', null, ...['#', 'Date', 'Entry', 'Name', 'Lines', 'Customer / project'].map(label => h('th', { key: label, style: head }, label)), h('th', { style: { ...head, textAlign: 'right' } }, 'Moved'))
+        ),
+        h(
+          'tbody',
+          null,
+          set.items.map(row =>
+            h(
+              'tr',
+              { 'data-change-set-row': row.position, key: row.position },
+              h('td', { style: { ...cell, ...muted } }, String(row.position), h('div', { 'data-change-set-row-fingerprint': row.fingerprint, style: { fontFamily: mono, fontSize: '0.625rem' } }, row.fingerprint)),
+              h('td', { style: { ...cell, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } }, row.date || '-'),
+              h('td', { style: cell }, `${u.entity} ${row.txnId}`, row.docNumber ? h('span', { style: muted }, ` (${row.docNumber})`) : null,
+                withWhy && row.why ? h('div', { style: { ...muted, fontSize: '0.6875rem' } }, row.why) : null),
+              h('td', { style: cell }, row.party || h('span', { style: muted }, '-')),
+              h('td', { style: { ...cell, whiteSpace: 'nowrap' } }, row.lineNos.join(', ')),
+              h('td', { style: { ...cell, ...muted } }, row.customers.join(', ') || '-', row.projects.length ? h('div', { style: { fontSize: '0.6875rem' } }, `project ${row.projects.join(', ')}`) : null),
+              h('td', { style: num }, row.amount)
+            )
+          ),
+          h(
+            'tr',
+            { 'data-change-set-total': 'moved', style: { fontWeight: 600 } },
+            h('td', { colSpan: 6, style: cell }, `Total moved, ${set.count} entries`),
+            h('td', { style: num }, u.currency ? `${u.total} ${u.currency}` : u.total)
+          )
+        )
+      )
+    ),
+    h(
+      'div',
+      { 'data-change-set-fingerprint': set.fingerprint, style: { alignItems: 'baseline', borderTop: '1px solid var(--ui-stroke-tertiary)', display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 6 } },
+      h('span', { style: { ...muted, fontSize: '0.6875rem' } }, 'Set fingerprint'),
+      h('span', { style: { fontFamily: mono, fontWeight: 600 } }, set.fingerprint),
+      h('span', { style: { ...muted, fontSize: '0.6875rem' } }, '· each row carries its own')
+    )
+  )
+}
+
 // -- status and buttons ------------------------------------------------------------------------------------------------------
 function statusLine(status, set, c) {
   switch (status.kind) {
@@ -374,7 +446,8 @@ function ChangeSetView({ previewId, sessionId, set, store }) {
 
   useEffect(() => (takesOver && requestId ? store.claim(sessionId, requestId) : undefined), [store, takesOver, requestId, sessionId])
 
-  const many = set.count > 1
+  const compact = set.kind === 'uniform'
+  const many = set.count > 1 && !compact
   const at = Math.min(index, set.count - 1)
   const card = set.items[at]
   const line = statusLine(status, set, c)
@@ -386,8 +459,8 @@ function ChangeSetView({ previewId, sessionId, set, store }) {
     setConfirm(false)
     setIndex(Math.max(0, Math.min(set.count - 1, at + delta)))
   }
-  const approveLabel = many ? `Approve all ${set.count}` : destructive ? `Approve ${set.items[0].operation}` : 'Approve'
-  const rejectLabel = many ? `Reject all ${set.count}` : 'Reject'
+  const approveLabel = set.count > 1 ? `Approve all ${set.count}` : destructive ? `Approve ${set.items[0].operation}` : 'Approve'
+  const rejectLabel = set.count > 1 ? `Reject all ${set.count}` : 'Reject'
   // The click is bound to the request this card was drawn for; if the chat has moved on to another request the store answers nothing.
   const decide = choice => (setConfirm(false), void store.decide(previewId, choice, requestId))
   // A set with a delete or a void asks once more: a delete cannot be undone from here.
@@ -426,10 +499,10 @@ function ChangeSetView({ previewId, sessionId, set, store }) {
         h(
           'div',
           { 'data-change-set-headline': '', style: { fontWeight: 600 } },
-          isDestructive(card) ? `${card.operation.toUpperCase()} · ${card.entity}${card.txnId ? ` ${card.txnId}` : ''}${card.docNumber ? ` (${card.docNumber})` : ''}` : many ? `${card.entity} to ${card.operation}` : set.headline,
+          isDestructive(card) ? `${card.operation.toUpperCase()} · ${card.entity}${card.txnId ? ` ${card.txnId}` : ''}${card.docNumber ? ` (${card.docNumber})` : ''}` : compact ? `${set.count} ${set.uniform.entity} changes, the same on each` : many ? `${card.entity} to ${card.operation}` : set.headline,
           many ? h('span', { 'data-carousel-position': '', style: { ...muted, fontWeight: 500, marginLeft: 8 } }, `${at + 1} of ${set.count}`) : null
         ),
-        h('div', { style: { ...muted, fontSize: '0.6875rem' } }, [client, company, many ? `set of ${set.count}: ${set.headline.replace(/^\d+ changes?: ?/, '')}` : 'QuickBooks change set'].filter(Boolean).join(' · '))
+        h('div', { style: { ...muted, fontSize: '0.6875rem' } }, [client, company, set.count > 1 ? `set of ${set.count}: ${set.headline.replace(/^\d+ changes?: ?/, '')}` : 'QuickBooks change set'].filter(Boolean).join(' · '))
       ),
       many
         ? h(
@@ -439,7 +512,7 @@ function ChangeSetView({ previewId, sessionId, set, store }) {
             h(Button, { c, 'data-carousel-next': '', disabled: at === set.count - 1, label: 'Next change', onClick: () => go(1) }, '›')
           )
         : null,
-      h(Pill, { c, tone: destructive ? 'danger' : 'warn' }, many ? `one decision for all ${set.count}` : 'preview: not yet approved')
+      h(Pill, { c, tone: destructive ? 'danger' : 'warn' }, set.count > 1 ? `one decision for all ${set.count}` : 'preview: not yet approved')
     ),
     many
       ? h(
@@ -476,7 +549,7 @@ function ChangeSetView({ previewId, sessionId, set, store }) {
           )
         )
       : null,
-    h('div', { style: { minHeight: 0, overflowY: 'auto' } }, h(ItemBody, { c, card, set })),
+    h('div', { style: { minHeight: 0, overflowY: 'auto' } }, compact ? h(UniformBody, { c, set }) : h(ItemBody, { c, card, set })),
     h(
       'footer',
       { 'data-change-set-actions': '', style: { alignItems: 'center', borderTop: '1px solid var(--ui-stroke-tertiary)', display: 'flex', flexWrap: 'wrap', gap: 8, padding: '8px 10px' } },
@@ -494,7 +567,7 @@ function ChangeSetView({ previewId, sessionId, set, store }) {
             ]
         : null
     ),
-    many && editable && !confirm
+    set.count > 1 && editable && !confirm
       ? h('div', { 'data-change-set-all': '', style: { ...muted, borderTop: '1px solid var(--ui-stroke-tertiary)', fontSize: '0.6875rem', padding: '6px 10px' } }, `One approval covers all ${set.count} changes, in this order. Each change is checked, written and read back on its own; one can fail while the others go through.`)
       : null
   )
