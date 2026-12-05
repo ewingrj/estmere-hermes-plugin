@@ -625,9 +625,11 @@ export function textFields(verbatim, { operation, mainNumbers, hasBefore }) {
         // the DELETE / VOID notice in the head: the card's red banner says it
         if (mode === 'banner' && /^\*\*\* (DELETE|VOID): /.test(line)) { mode = / \*\*\*$/.test(line) ? null : 'banner-open'; continue; }
         if (mode === 'banner-open') { if (/ \*\*\*$/.test(line)) mode = null; continue; }
-        const recorded = /^QuickBooks' recorded total before this change: (\S+) \(QuickBooks recomputes$/.exec(line);
-        if (recorded) { add("Recorded total (QuickBooks recomputes it)", recorded[1], '', null); mode = 'recorded'; continue; }
-        if (mode === 'recorded' && line === 'it).') { mode = null; cur = null; continue; }
+        // The gateway wraps this sentence at 76 columns, so where it breaks depends on the amount's width: "... 350.19 (QuickBooks recomputes" / "it)." under
+        // 1,000.00, "... 8,102.00 (QuickBooks" / "recomputes it)." from 1,000.00 up. Both are the same sentence.
+        const recorded = /^QuickBooks' recorded total before this change: (\S+) \(QuickBooks( recomputes)?$/.exec(line);
+        if (recorded) { add("Recorded total (QuickBooks recomputes it)", recorded[1], '', null); mode = recorded[2] ? 'recorded' : 'recorded-wide'; continue; }
+        if ((mode === 'recorded' && line === 'it).') || (mode === 'recorded-wide' && line === 'recomputes it).')) { mode = null; cur = null; continue; }
         if (mode === 'changes') {
             const more = /^ {3}(was|now): (.*)$/.exec(line);
             if (more && cur) { cur.entry.full = cur.entry.full || {}; cur.entry.full[more[1]] = more[2]; cur.key = more[1]; continue; }
