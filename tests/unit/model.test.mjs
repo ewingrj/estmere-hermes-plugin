@@ -334,6 +334,23 @@ describe('model: the diff card (qbo-change-set/3: an update draws the lines it c
     }
   })
 
+  it('a recorded total of 1,000.00 or more draws: the gateway wraps that sentence one word earlier', () => {
+    // textwrap at 76 columns: "... 350.19 (QuickBooks recomputes" / "it)." but "... 1,350.19 (QuickBooks" / "recomputes it)."
+    const w = wire('credit-memo-recorded-total')
+    const narrow = "QuickBooks' recorded total before this change: 350.19 (QuickBooks recomputes\nit)."
+    const wide = "QuickBooks' recorded total before this change: 1,350.19 (QuickBooks\nrecomputes it)."
+
+    assert.ok(w.text.includes(narrow))
+    const memo = parseChangeSetCard({ ...w, text: w.text.replace(narrow, wide) }).items[0]
+
+    assert.deepEqual(memo.fields[0], { path: 'Recorded total (QuickBooks recomputes it)', was: '1,350.19', now: '' })
+    assert.deepEqual(agreesWithText(memo), { agrees: true, missing: [] })
+    // a wrap that is neither of the two is still text the card cannot draw
+    const odd = parseChangeSetCard({ ...w, text: w.text.replace(narrow, "QuickBooks' recorded total before this change: 1,350.19 (QuickBooks\nrecomputes it) later.") }).items[0]
+
+    assert.equal(agreesWithText(odd).agrees, false)
+  })
+
   it('round 3: the Change row, not the payload, says what and which; values of dashes stay; spacing and case count; wide amounts draw', () => {
     const w = wire('je-delete')
     const asVoid = { ...w, ledger: { ...w.ledger, items: w.ledger.items.map(item => ({ ...item, operation: 'void', txn_id: '152', display: { ...item.display, op: 'void_je', operation: 'void_je', txn_id: '152', doc_number: 'J-9999', date: '2026-01-01' } })) } }
