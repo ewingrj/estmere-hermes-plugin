@@ -8,7 +8,11 @@ export const CHANGE_SET_SCHEMA = 'qbo-change-set/2';
 /** The gateway's draw model since the diff card (SCHEMA-batch.md): an update lists only the lines it changes (each with its `line_no`), and
  *  `display.totals` / `unchanged_lines` carry the whole entry's totals and how many lines are not drawn. Read the same way as `/2`. */
 export const CARD_SCHEMA = 'qbo-change-set/3';
-const SCHEMAS = new Set([CHANGE_SET_SCHEMA, CARD_SCHEMA]);
+/** A set where every entry gets the same change (SCHEMA-batch.md, Dec 5): the change said once and one row per entry. Its only layout so far is
+ *  `uniform-account` (line account A -> B on every entry); any other layout is not drawn (the native card shows the whole text). */
+export const UNIFORM_SCHEMA = 'qbo-change-set/4';
+export const UNIFORM_LAYOUTS = new Set(['uniform-account']);
+const SCHEMAS = new Set([CHANGE_SET_SCHEMA, CARD_SCHEMA, UNIFORM_SCHEMA]);
 export const MAX_ITEMS = 25;
 const MAX_TEXT = 32_000; // the gateway refuses a card over 30000 characters, so nothing it makes is cut here
 const MAX_TEXT_LINES = 400;
@@ -340,6 +344,9 @@ export function parseChangeSetCard(raw) {
     if (ledgerItems.length < 1 || ledgerItems.length > MAX_ITEMS || !ledgerItems.every(isObj)) {
         return null;
     }
+    if (raw.schema === UNIFORM_SCHEMA || raw.ledger.schema === UNIFORM_SCHEMA) {
+        return raw.schema === raw.ledger.schema ? parseUniformCard(raw, ledgerItems) : null;
+    }
     const text = safeBlock(raw.text);
     const lines = text.split('\n');
     const count = ledgerItems.length;
@@ -459,6 +466,10 @@ const squash = (value) => value.replace(/\s+/g, '').toLowerCase();
 /** Does the drawing say what the exact text says? Every drawn account and amount must be in the text (the gateway wraps long
  *  names, so spaces are ignored). A mismatch means: trust the text, not the drawing. */
 export function agreesWithText(card) {
+    if (card.uniform) {
+        // a compact set is held to its text as a whole when it is read (parseUniformCard): every line of the text is rebuilt from the payload and compared
+        return { agrees: card.matches === true, missing: card.matches === true ? [] : ['the compact text'] };
+    }
     if (card.strict) {
         return strictAgreement(card);
     }
@@ -773,6 +784,153 @@ function strictAgreement(card) {
         missing.push('line count');
     }
     return { agrees: missing.length === 0, missing: [...new Set(missing)].slice(0, 6) };
+}
+
+// -- `/4`: a set where every entry gets the same change ------------------------------------------------------------------
+const WIDTH = 76;
+const RULE = '-'.repeat(WIDTH);
+const HEAVY = '='.repeat(WIDTH);
+const UNIFORM_FIRST = /^QUICKBOOKS CHANGE SET \[qbo-change-set\/2\] (\d+) changes fingerprint ([0-9a-f]{12})$/;
+const UNIFORM_HEAD = `ITEM FINGERPRINT  ${'DATE'.padEnd(10)} ${'MOVED'.padStart(12)} ENTRY | NAME | LINES | JOB`;
+const UNIFORM_FOOTER = 'Nothing is sent to QuickBooks until you approve. Each change is checked, written and read back on its own; one can fail while the others go through.';
+const MONEY_TEXT = /^-?\d{1,3}(,\d{3})*\.\d{2}$/;
+const padLeft = (value, n) => ' '.repeat(Math.max(0, n - cp(value).length)) + value;
+const padRight = (value, n) => value + ' '.repeat(Math.max(0, n - cp(value).length));
+const textCents = value => (MONEY_TEXT.test(value) ? Number(value.replace(/,/g, '').replace('.', '')) : NaN);
+/**
+ * Python's `textwrap.wrap(text, width, initial_indent, subsequent_indent)` with `break_long_words=True, break_on_hyphens=False`, which is how the gateway wraps
+ * every line of the card (qbo_changeset.wrapped / uniform_row_lines). Columns are code points, as Python counts them. Exported for the tests.
+ */
+export function pyWrap(text, width, initial = '', subsequent = '') {
+    const chunks = String(text).replace(/[\t\n\v\f\r]/g, ' ').split(/([ ]+)/).filter(chunk => chunk !== '').map(chunk => cp(chunk));
+    chunks.reverse();
+    const out = [];
+    const blank = chunk => chunk.join('').trim() === '';
+    while (chunks.length) {
+        const cur = [];
+        let len = 0;
+        const indent = out.length ? subsequent : initial;
+        const room = width - cp(indent).length;
+        if (out.length && blank(chunks[chunks.length - 1])) {
+            chunks.pop();
+        }
+        while (chunks.length && len + chunks[chunks.length - 1].length <= room) {
+            const chunk = chunks.pop();
+            cur.push(chunk);
+            len += chunk.length;
+        }
+        if (chunks.length && chunks[chunks.length - 1].length > room) {
+            const space = room < 1 ? 1 : room - len;
+            const chunk = chunks[chunks.length - 1];
+            cur.push(chunk.slice(0, space));
+            chunks[chunks.length - 1] = chunk.slice(space);
+        }
+        if (cur.length && blank(cur[cur.length - 1])) {
+            cur.pop();
+        }
+        if (cur.length) {
+            out.push(indent + cur.map(chunk => chunk.join('')).join(''));
+        }
+    }
+    return out;
+}
+/** The wrapped part of a compact row, as the gateway writes it (qbo_changeset.uniform_description). */
+export function uniformDescription(entity, row) {
+    const parts = [`${entity} Id ${row.txnId}${row.docNumber ? ` (${row.docNumber})` : ''}`];
+    if (row.party) {
+        parts.push(row.party);
+    }
+    parts.push(`${row.lineNos.length === 1 ? 'line' : 'lines'} ${row.lineNos.join(', ')}`);
+    if (row.jobs.length) {
+        parts.push(`job ${row.jobs.join(', ')}`);
+    }
+    if (row.why) {
+        parts.push(`why ${row.why}`);
+    }
+    return parts.join(' | ');
+}
+function uniformRowLines(entity, row) {
+    const prefix = `${padLeft(String(row.position), 4)} ${row.fingerprint} ${padRight(row.date || '-', 10)} ${padLeft(row.amount, 12)} `;
+    const lines = pyWrap(uniformDescription(entity, row), WIDTH, prefix, ' '.repeat(5));
+    return lines.length ? lines : [prefix];
+}
+/**
+ * A compact set: the payload's rows rebuilt into the gateway's text, line for line (head rows taken from the text itself), and compared with the text. The
+ * card is drawn only when the two are identical, so every drawn row, the shared change, the reason and the total say exactly what the text says, and no
+ * line of the text is left off. A layout, field or shape this does not know returns null (the native card).
+ */
+function parseUniformCard(raw, ledgerItems) {
+    const ledger = raw.ledger;
+    const u = isObj(ledger.uniform) ? ledger.uniform : null;
+    if (!UNIFORM_LAYOUTS.has(ledger.layout) || !u || u.field !== 'AccountRef' || ledgerItems.length < 2) {
+        return null;
+    }
+    const text = safeBlock(raw.text);
+    const lines = text.split('\n');
+    const first = UNIFORM_FIRST.exec(lines[0] ?? '');
+    const heavyAt = lines.indexOf(HEAVY);
+    if (!first || heavyAt < 2) {
+        return null;
+    }
+    const count = ledgerItems.length;
+    const fingerprint = first[2];
+    const problems = [];
+    if (Number(first[1]) !== count || ledger.count !== count || u.count !== count) {
+        problems.push('the text and the drawing model count a different number of changes');
+    }
+    if (ledger.fingerprint !== fingerprint) {
+        problems.push('the drawing model and the text carry different fingerprints');
+    }
+    if (typeof raw.fingerprint === 'string' && raw.fingerprint !== fingerprint) {
+        problems.push('the preview result and the text carry different fingerprints');
+    }
+    const headLines = lines.slice(1, heavyAt);
+    if (!headLines.every(line => HEAD_ROW.test(line) || /^ {9}\S/.test(line))) {
+        problems.push('the head of the text has a line this card does not read');
+    }
+    const entity = safeText(u.txn_type);
+    if (!/^[A-Za-z]{2,40}$/.test(entity)) {
+        return null;
+    }
+    const items = ledgerItems.map((item, index) => {
+        const d = isObj(item.display) ? item.display : {};
+        const lineNos = Array.isArray(d.line_nos) ? d.line_nos : [];
+        const row = {
+            uniform: true, matches: false, operation: 'update', entity, position: index + 1, fingerprint: safeText(item.fingerprint),
+            txnId: safeText(d.txn_id), docNumber: safeText(d.doc_number), date: safeText(d.date), amount: safeText(d.amount), party: safeText(d.party),
+            jobs: (Array.isArray(d.jobs) ? d.jobs : []).map(job => safeText(job)), lineNos: lineNos.filter(n => Number.isInteger(n) && n > 0), why: safeText(d.why),
+            fieldsMore: 0
+        };
+        if (item.item_id !== index + 1 || item.operation !== 'update' || safeText(item.txn_type) !== entity || !/^[0-9a-f]{12}$/.test(row.fingerprint)
+            || !MONEY_TEXT.test(row.amount) || !row.txnId || !row.lineNos.length || row.lineNos.length !== lineNos.length) {
+            problems.push(`item ${index + 1} is not a row this card draws`);
+        }
+        return row;
+    });
+    const total = safeText(u.total);
+    if (!MONEY_TEXT.test(total) || items.reduce((sum, row) => sum + textCents(row.amount), 0) !== textCents(total)) {
+        problems.push('the rows do not add up to the total');
+    }
+    const reason = safeText(u.reason);
+    const rebuilt = [lines[0], ...headLines, HEAVY,
+        ...pyWrap(`Same change on all ${count} entries: line account ${safeText(u.from)} -> ${safeText(u.to)}. Nothing else on these entries changes.`, WIDTH),
+        ...(reason ? pyWrap(reason, WIDTH, 'Reason:  ', ' '.repeat(9)) : []),
+        RULE, UNIFORM_HEAD, ...items.flatMap(row => uniformRowLines(entity, row)), RULE,
+        `${padLeft(`Total moved, ${count} entries`, 28)} ${padLeft(total, 12)}`, HEAVY, ...pyWrap(UNIFORM_FOOTER, WIDTH)]
+        .map(line => line.replace(/\s+$/, ''));
+    const off = rebuilt.findIndex((line, i) => line !== lines[i]);
+    if (off >= 0 || rebuilt.length !== lines.length) {
+        problems.push(`the text is not the compact card this draws (line ${(off >= 0 ? off : Math.min(rebuilt.length, lines.length)) + 1})`);
+    }
+    const matches = problems.length === 0;
+    for (const row of items) {
+        row.matches = matches;
+    }
+    return {
+        kind: 'uniform', count, destructive: 0, fingerprint, head: readHead(headLines.join('\n')).head,
+        headline: safeText(ledger.headline) || `${count} changes`, items, problems, text,
+        uniform: { entity, from: safeText(u.from), to: safeText(u.to), fromId: safeText(u.from_id), toId: safeText(u.to_id), reason, total, count }
+    };
 }
 
 // -- tying a pending approval to a preview ----------------------------------------------------------------------------

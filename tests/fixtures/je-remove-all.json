@@ -130,6 +130,7 @@
         "txn_type": "JournalEntry"
       }
     ],
+    "layout": "full",
     "period": "2026-10-15",
     "schema": "qbo-change-set/3",
     "status": "proposed",

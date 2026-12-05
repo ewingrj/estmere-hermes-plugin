@@ -90,6 +90,7 @@
         "txn_type": "Invoice"
       }
     ],
+    "layout": "full",
     "period": "2026-10-01",
     "schema": "qbo-change-set/3",
     "status": "proposed",

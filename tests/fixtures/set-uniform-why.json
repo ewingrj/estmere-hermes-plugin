@@ -1,0 +1,127 @@
+{
+  "change_set": "QUICKBOOKS CHANGE SET [qbo-change-set/2] 3 changes fingerprint bf092dda76ae\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nBooks:   QuickBooks has the books closed through 2026-08-31 and refuses\n         changes on or before it\nSet:     3 update Bill. One yes approves ALL of them, in this order.\n============================================================================\nSame change on all 3 entries: line account 6025 Subcontractor Pay G&A (id\n264) -> 5005 Cost of Goods Sold:Subcontractors (id 246). Nothing else on\nthese entries changes.\n----------------------------------------------------------------------------\nITEM FINGERPRINT  DATE              MOVED ENTRY | NAME | LINES | JOB\n   1 6d0a37a82a34 2026-10-01       950.00 Bill Id 1200 (SUB-3100) |\n     Copperline Electric | line 1 | job Harbor View Remodel | why Recode\n     draw 1 to COGS\n   2 a17c2a0774f9 2026-10-02     1,087.25 Bill Id 1201 (SUB-3101) |\n     Northgate Framing and Finish Carpentry Contractors of the Upper Valley\n     | line 1 | job Juniper Street Duplex, Phase Two Interior Build-Out |\n     why Recode draw 2 to COGS\n   3 53473d345dd7 2026-10-03     1,224.50 Bill Id 1202 (SUB-3102) |\n     Ridgeback Plumbing | line 1 | job Mill Pond ADU | why Recode draw 3 to\n     COGS\n----------------------------------------------------------------------------\n      Total moved, 3 entries     3,261.75\n============================================================================\nNothing is sent to QuickBooks until you approve. Each change is checked,\nwritten and read back on its own; one can fail while the others go through.",
+  "closing_date": "2026-08-31",
+  "count": 3,
+  "expires_in_seconds": 900,
+  "fingerprint": "bf092dda76ae",
+  "items": [
+    {
+      "entity": "Bill",
+      "fingerprint": "6d0a37a82a34",
+      "id": "1200",
+      "item_id": 1,
+      "operation": "update",
+      "summary": "Recode draw 1 to COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "a17c2a0774f9",
+      "id": "1201",
+      "item_id": 2,
+      "operation": "update",
+      "summary": "Recode draw 2 to COGS"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "53473d345dd7",
+      "id": "1202",
+      "item_id": 3,
+      "operation": "update",
+      "summary": "Recode draw 3 to COGS"
+    }
+  ],
+  "ledger_change_set": {
+    "count": 3,
+    "digest": "075deed777d5bcfd390f6c3283c475385c47b0118fdfaec620cb5bec4184a440",
+    "entity": "acme-co",
+    "fingerprint": "bf092dda76ae",
+    "headline": "3 changes: 3 update Bill",
+    "id": "14eab7f0c1c2cbb4769577933b04b549",
+    "items": [
+      {
+        "display": {
+          "amount": "950.00",
+          "date": "2026-10-01",
+          "doc_number": "SUB-3100",
+          "jobs": [
+            "Harbor View Remodel"
+          ],
+          "line_nos": [
+            1
+          ],
+          "party": "Copperline Electric",
+          "txn_id": "1200",
+          "why": "Recode draw 1 to COGS"
+        },
+        "fingerprint": "6d0a37a82a34",
+        "id": 1,
+        "item_id": 1,
+        "operation": "update",
+        "txn_id": "1200",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "1,087.25",
+          "date": "2026-10-02",
+          "doc_number": "SUB-3101",
+          "jobs": [
+            "Juniper Street Duplex, Phase Two Interior Build-Out"
+          ],
+          "line_nos": [
+            1
+          ],
+          "party": "Northgate Framing and Finish Carpentry Contractors of the Upper Valley",
+          "txn_id": "1201",
+          "why": "Recode draw 2 to COGS"
+        },
+        "fingerprint": "a17c2a0774f9",
+        "id": 2,
+        "item_id": 2,
+        "operation": "update",
+        "txn_id": "1201",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "1,224.50",
+          "date": "2026-10-03",
+          "doc_number": "SUB-3102",
+          "jobs": [
+            "Mill Pond ADU"
+          ],
+          "line_nos": [
+            1
+          ],
+          "party": "Ridgeback Plumbing",
+          "txn_id": "1202",
+          "why": "Recode draw 3 to COGS"
+        },
+        "fingerprint": "53473d345dd7",
+        "id": 3,
+        "item_id": 3,
+        "operation": "update",
+        "txn_id": "1202",
+        "txn_type": "Bill"
+      }
+    ],
+    "layout": "uniform-account",
+    "period": "2026-10-01",
+    "schema": "qbo-change-set/4",
+    "status": "proposed",
+    "summary": "3 changes: 3 update Bill",
+    "uniform": {
+      "count": 3,
+      "field": "AccountRef",
+      "from": "6025 Subcontractor Pay G&A (id 264)",
+      "from_id": "264",
+      "reason": null,
+      "to": "5005 Cost of Goods Sold:Subcontractors (id 246)",
+      "to_id": "246",
+      "total": "3,261.75",
+      "txn_type": "Bill"
+    }
+  },
+  "operation": "preview",
+  "preview_id": "14eab7f0c1c2cbb4769577933b04b549"
+}
