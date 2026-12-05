@@ -773,6 +773,7 @@
     "summary": "Recode subcontractor cost from 6025 G&A to 5005 COGS",
     "uniform": {
       "count": 25,
+      "currency": null,
       "field": "AccountRef",
       "from": "6025 Subcontractor Pay G&A (id 264)",
       "from_id": "264",

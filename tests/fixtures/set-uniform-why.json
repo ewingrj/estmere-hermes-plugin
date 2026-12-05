@@ -112,6 +112,7 @@
     "summary": "3 changes: 3 update Bill",
     "uniform": {
       "count": 3,
+      "currency": null,
       "field": "AccountRef",
       "from": "6025 Subcontractor Pay G&A (id 264)",
       "from_id": "264",

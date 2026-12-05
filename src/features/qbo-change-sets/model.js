@@ -912,8 +912,9 @@ function parseUniformCard(raw, ledgerItems) {
         problems.push('the rows do not add up to the total');
     }
     const reason = safeText(u.reason);
+    const currency = safeText(u.currency);
     const rebuilt = [lines[0], ...headLines, HEAVY,
-        ...pyWrap(`Same change on all ${count} entries: line account ${safeText(u.from)} -> ${safeText(u.to)}. Nothing else on these entries changes.`, WIDTH),
+        ...pyWrap(`Same change on all ${count} entries: line account ${safeText(u.from)} -> ${safeText(u.to)}. Nothing else on these entries changes.${currency ? ` Amounts are in ${currency}.` : ''}`, WIDTH),
         ...(reason ? pyWrap(reason, WIDTH, 'Reason:  ', ' '.repeat(9)) : []),
         RULE, UNIFORM_HEAD, ...items.flatMap(row => uniformRowLines(entity, row)), RULE,
         `${padLeft(`Total moved, ${count} entries`, 28)} ${padLeft(total, 12)}`, HEAVY, ...pyWrap(UNIFORM_FOOTER, WIDTH)]
@@ -929,7 +930,7 @@ function parseUniformCard(raw, ledgerItems) {
     return {
         kind: 'uniform', count, destructive: 0, fingerprint, head: readHead(headLines.join('\n')).head,
         headline: safeText(ledger.headline) || `${count} changes`, items, problems, text,
-        uniform: { entity, from: safeText(u.from), to: safeText(u.to), fromId: safeText(u.from_id), toId: safeText(u.to_id), reason, total, count }
+        uniform: { entity, from: safeText(u.from), to: safeText(u.to), fromId: safeText(u.from_id), toId: safeText(u.to_id), reason, total, count, currency }
     };
 }
 

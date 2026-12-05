@@ -308,7 +308,7 @@ function UniformBody({ set, c }) {
       h('span', { 'data-change-set-from': u.fromId, style: { background: c.remove, borderRadius: 3, padding: '0 4px' } }, u.from),
       h('span', { style: { ...muted, padding: '0 6px' } }, '→'),
       h('span', { 'data-change-set-to': u.toId, style: { background: c.add, borderRadius: 3, padding: '0 4px' } }, u.to),
-      h('div', { style: { ...muted, fontSize: '0.75rem' } }, `Line account, on all ${set.count} entries. Nothing else on these entries changes.`)
+      h('div', { style: { ...muted, fontSize: '0.75rem' } }, `Line account, on all ${set.count} entries. Nothing else on these entries changes.${u.currency ? ` Amounts are in ${u.currency}.` : ''}`)
     ),
     dateRow ? h(Field, { label: dateRow[0] }, dateRow[1]) : null,
     h(Field, { label: 'Why' }, u.reason || h('span', { style: muted }, 'each entry has its own reason (below)')),
@@ -344,7 +344,7 @@ function UniformBody({ set, c }) {
             'tr',
             { 'data-change-set-total': 'moved', style: { fontWeight: 600 } },
             h('td', { colSpan: 6, style: cell }, `Total moved, ${set.count} entries`),
-            h('td', { style: num }, u.total)
+            h('td', { style: num }, u.currency ? `${u.total} ${u.currency}` : u.total)
           )
         )
       )

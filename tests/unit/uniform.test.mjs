@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { agreesWithText, isApprovalFor, parseChangeSetCard, previewFromEvent, pyWrap, UNIFORM_SCHEMA } from '../../src/features/qbo-change-sets/model.js'
 import { filtered, fixture, nativeCommand, realEvent } from './helpers.mjs'
 
-const UNIFORM = ['set-uniform-two', 'set-uniform-25', 'set-uniform-why']
+const UNIFORM = ['set-uniform-two', 'set-uniform-25', 'set-uniform-why', 'set-uniform-eur']
 const wireOf = (fx, patch = {}) => ({ fingerprint: fx.fingerprint, ledger: fx.ledger_change_set, schema: fx.ledger_change_set.schema, text: fx.change_set, ...patch })
 const copy = value => JSON.parse(JSON.stringify(value))
 
@@ -62,6 +62,8 @@ describe('compact set (qbo-change-set/4): the same change on every entry', () =>
     assert.equal(big.uniform.total, '65,325.00')
     assert.match(big.items[1].party, /^Northgate Framing and Finish Carpentry Contractors of the Upper Valley$/, 'a long name, wrapped in the text, whole on the card')
     assert.ok(parseChangeSetCard(wireOf(fixture('set-uniform-why'))).items.every(row => /^Recode draw \d to COGS$/.test(row.why)), 'differing reasons ride on each row')
+    assert.equal(parseChangeSetCard(wireOf(fixture('set-uniform-eur'))).uniform.currency, 'EUR', 'a shared currency the text names is drawn')
+    assert.equal(big.uniform.currency, '', 'books with no currency on the entries name none')
   })
 
   it('the event the member runtime really sends is read, and the native approval for it is recognised as this preview', () => {
@@ -128,6 +130,13 @@ describe('compact set (qbo-change-set/4): the same change on every entry', () =>
     assert.equal(parseChangeSetCard(wireOf(fx, { ledger: field })), null, 'an unknown field is never drawn')
     assert.equal(parseChangeSetCard(wireOf(fx, { schema: 'qbo-change-set/3' })), null, 'a /4 payload announced as /3 is never drawn')
     refused('another fingerprint in the result', wireOf(fx, { fingerprint: '000000000000' }))
+    const eur = fixture('set-uniform-eur')
+    const noCurrency = copy(eur.ledger_change_set)
+    noCurrency.uniform.currency = null
+    refused('a currency the text names but the payload drops', wireOf(eur, { ledger: noCurrency }))
+    const otherCurrency = copy(eur.ledger_change_set)
+    otherCurrency.uniform.currency = 'USD'
+    refused('another currency in the payload', wireOf(eur, { ledger: otherCurrency }))
   })
 
   it('a bill recode next to a credit-memo recode is not uniform: the full layout (/3), drawn as a set as before', () => {
