@@ -8,10 +8,13 @@ export const CHANGE_SET_SCHEMA = 'qbo-change-set/2';
 /** The gateway's draw model since the diff card (SCHEMA-batch.md): an update lists only the lines it changes (each with its `line_no`), and
  *  `display.totals` / `unchanged_lines` carry the whole entry's totals and how many lines are not drawn. Read the same way as `/2`. */
 export const CARD_SCHEMA = 'qbo-change-set/3';
-/** A set where every entry gets the same change (SCHEMA-batch.md, Dec 5): the change said once and one row per entry. Its only layout so far is
- *  `uniform-account` (line account A -> B on every entry); any other layout is not drawn (the native card shows the whole text). */
+/** A set where every entry gets the same kind of change (SCHEMA-batch.md, Dec 5 and Dec 6): the change said once and one row per entry. `/4` carries one
+ *  layout per compact set: `uniform-account` (line account A -> B on every entry), `apply-payments` (customer payments applied to open invoices) and
+ *  `link-customer` (expense lines linked to a customer/job); any other layout is not drawn (the native card shows the whole text). */
 export const UNIFORM_SCHEMA = 'qbo-change-set/4';
 export const UNIFORM_LAYOUTS = new Set(['uniform-account']);
+export const APPLY_LAYOUT = 'apply-payments';
+export const LINK_LAYOUT = 'link-customer';
 const SCHEMAS = new Set([CHANGE_SET_SCHEMA, CARD_SCHEMA, UNIFORM_SCHEMA]);
 export const MAX_ITEMS = 25;
 const MAX_TEXT = 32_000; // the gateway refuses a card over 30000 characters, so nothing it makes is cut here
@@ -345,7 +348,16 @@ export function parseChangeSetCard(raw) {
         return null;
     }
     if (raw.schema === UNIFORM_SCHEMA || raw.ledger.schema === UNIFORM_SCHEMA) {
-        return raw.schema === raw.ledger.schema ? parseUniformCard(raw, ledgerItems) : null;
+        if (raw.schema !== raw.ledger.schema) {
+            return null;
+        }
+        if (raw.ledger.layout === APPLY_LAYOUT) {
+            return parseApplyCard(raw, ledgerItems);
+        }
+        if (raw.ledger.layout === LINK_LAYOUT) {
+            return parseLinkCard(raw, ledgerItems);
+        }
+        return parseUniformCard(raw, ledgerItems);
     }
     const text = safeBlock(raw.text);
     const lines = text.split('\n');
@@ -933,8 +945,217 @@ function parseUniformCard(raw, ledgerItems) {
     }
     return {
         kind: 'uniform', count, destructive: 0, fingerprint, head: readHead(headLines.join('\n')).head,
-        headline: safeText(ledger.headline) || `${count} changes`, items, problems, text,
+        headline: compactHeadline(raw, count, entity, problems), items, problems, text,
         uniform: { entity, from: safeText(u.from), to: safeText(u.to), fromId: safeText(u.from_id), toId: safeText(u.to_id), reason, total, count, currency }
+    };
+}
+
+// -- `/4`, two more layouts (Dec 6): payments applied to open invoices, expense lines linked to a customer/job -------------
+const COMPACT_FOOTER = UNIFORM_FOOTER;
+const cents12 = value => padLeft(value, 12);
+const rowPrefix = (position, fingerprint, date, amount) => `${padLeft(String(position), 4)} ${fingerprint} ${padRight(date || '-', 10)} ${cents12(amount)} `;
+const wrapRow = (text, prefix, indent) => {
+    const lines = pyWrap(text, WIDTH, prefix, ' '.repeat(indent));
+    return lines.length ? lines : [prefix.replace(/\s+$/, '')];
+};
+/** The head both layouts share with `/4`'s uniform card (count, fingerprints, the Client/Company/Books/Set rows taken from the text itself), or null. */
+function compactHead(raw, ledgerItems, checkCount) {
+    const ledger = raw.ledger;
+    const text = safeBlock(raw.text);
+    const lines = text.split('\n');
+    const first = UNIFORM_FIRST.exec(lines[0] ?? '');
+    const heavyAt = lines.indexOf(HEAVY);
+    if (!first || heavyAt < 2 || ledgerItems.length < 2) {
+        return null;
+    }
+    const count = ledgerItems.length;
+    const fingerprint = first[2];
+    const problems = [];
+    if (Number(first[1]) !== count || ledger.count !== count || checkCount !== count) {
+        problems.push('the text and the drawing model count a different number of changes');
+    }
+    if (ledger.fingerprint !== fingerprint) {
+        problems.push('the drawing model and the text carry different fingerprints');
+    }
+    if (typeof raw.fingerprint === 'string' && raw.fingerprint !== fingerprint) {
+        problems.push('the preview result and the text carry different fingerprints');
+    }
+    const headLines = lines.slice(1, heavyAt);
+    if (!headLines.every(line => HEAD_ROW.test(line) || /^ {9}\S/.test(line))) {
+        problems.push('the head of the text has a line this card does not read');
+    }
+    return { count, fingerprint, headLines, lines, problems, text };
+}
+function compare(rebuilt, lines, problems) {
+    const clean = rebuilt.map(line => line.replace(/\s+$/, ''));
+    const off = clean.findIndex((line, i) => line !== lines[i]);
+    if (off >= 0 || clean.length !== lines.length) {
+        problems.push(`the text is not the compact card this draws (line ${(off >= 0 ? off : Math.min(clean.length, lines.length)) + 1})`);
+    }
+}
+const itemShapeOk = (item, index, entity, fingerprint) => item.item_id === index + 1 && item.operation === 'update' && safeText(item.txn_type) === entity && /^[0-9a-f]{12}$/.test(fingerprint);
+/** The separators a compact row is built from: a value holding one could be read as two fields with the same text (review round 1), so it is never drawn. */
+const SEPARATORS = [' | ', ' -> ', ', billable status stays '];
+const ambiguous = (...values) => values.some(value => SEPARATORS.some(sep => value.includes(sep)));
+const BILLABLE = new Set(['Billable', 'NotBillable']);
+/** The subtitle is the validated count and entity, never the payload's own headline (review round 1): a headline that says anything else is a problem. */
+function compactHeadline(raw, count, entity, problems) {
+    const headline = `${count} changes: ${count} update ${entity}`;
+    if (raw.ledger.headline !== headline) {
+        problems.push('the drawing model\'s headline is not the set the text shows');
+    }
+    return headline;
+}
+/** The statement of an application card, as the gateway writes it (qbo_compact.apply_statement). */
+export function applyStatement(currency) {
+    return 'Apply payments to open invoices: each payment below is applied to the invoices listed under it. Nothing else on these payments changes '
+        + `(amount, customer, date, deposit account and earlier applications stay as they are). UNAPPLIED is what stays unapplied on the payment.${currency ? ` Amounts are in ${currency}.` : ''}`;
+}
+const APPLY_HEAD = [`ITEM FINGERPRINT  ${'DATE'.padEnd(10)} ${'UNAPPLIED'.padStart(12)} PAYMENT | CUSTOMER`,
+    `     ${'INV DATE'.padEnd(10)} ${'OPEN BEFORE'.padStart(12)} ${'APPLIED'.padStart(12)} ${'OPEN AFTER'.padStart(12)} INVOICE`];
+/**
+ * Customer payments applied to open invoices (`apply-payments`): each payment's row (its own fingerprint, date, what stays unapplied, id, reference,
+ * customer) and one row per invoice it pays (date, open before, applied, open after), every value rebuilt into the gateway's text and compared line for line.
+ * Each invoice row must also add up (open before - applied = open after), and the totals must be the rows' own.
+ */
+function parseApplyCard(raw, ledgerItems) {
+    const a = isObj(raw.ledger.apply) ? raw.ledger.apply : null;
+    if (!a || safeText(a.txn_type) !== 'Payment') {
+        return null;
+    }
+    const head = compactHead(raw, ledgerItems, a.count);
+    if (!head) {
+        return null;
+    }
+    const { count, fingerprint, headLines, lines, problems, text } = head;
+    const open = new Map();
+    let applied = 0;
+    let left = 0;
+    const items = ledgerItems.map((item, index) => {
+        const d = isObj(item.display) ? item.display : {};
+        const apps = (Array.isArray(d.applications) ? d.applications : []).filter(isObj).map(app => ({
+            invoiceId: safeText(app.invoice_id), docNumber: safeText(app.doc_number), date: safeText(app.date),
+            openBefore: safeText(app.open_before), applied: safeText(app.applied), openAfter: safeText(app.open_after)
+        }));
+        const row = {
+            uniform: true, matches: false, operation: 'update', entity: 'Payment', position: index + 1, fingerprint: safeText(item.fingerprint),
+            txnId: safeText(d.txn_id), ref: safeText(d.ref), date: safeText(d.date), customer: safeText(d.customer), unappliedAfter: safeText(d.unapplied_after),
+            why: safeText(d.why), applications: apps, fieldsMore: 0
+        };
+        const appsOk = apps.length > 0 && apps.length === (d.applications || []).length && apps.every(app => /^\d{1,18}$/.test(app.invoiceId)
+            && [app.openBefore, app.applied, app.openAfter].every(v => MONEY_TEXT.test(v)) && textCents(app.openBefore) - textCents(app.applied) === textCents(app.openAfter)
+            && textCents(app.applied) > 0 && textCents(app.openAfter) >= 0);
+        if (!itemShapeOk(item, index, 'Payment', row.fingerprint) || !row.txnId || !MONEY_TEXT.test(row.unappliedAfter) || !appsOk
+            || ambiguous(row.customer, row.ref, row.txnId, ...apps.map(app => app.docNumber))) {
+            problems.push(`item ${index + 1} is not a row this card draws`);
+        }
+        for (const app of apps) {
+            open.set(app.invoiceId, textCents(app.openAfter));
+            applied += textCents(app.applied);
+        }
+        left += textCents(row.unappliedAfter);
+        return row;
+    });
+    const total = safeText(a.total);
+    const unappliedLeft = safeText(a.unapplied_left);
+    const closed = [...open.values()].filter(v => v === 0).length;
+    if (!MONEY_TEXT.test(total) || applied !== textCents(total) || !MONEY_TEXT.test(unappliedLeft) || left !== textCents(unappliedLeft)
+        || a.invoices !== open.size || a.closed !== closed) {
+        problems.push('the rows do not add up to the totals');
+    }
+    const reason = safeText(a.reason);
+    const currency = safeText(a.currency);
+    const headline = compactHeadline(raw, count, 'Payment', problems);
+    const rows = items.flatMap(row => [
+        ...wrapRow([`Payment Id ${row.txnId}${row.ref ? ` (ref ${row.ref})` : ''}`, row.customer, ...(row.why ? [`why ${row.why}`] : [])].join(' | '),
+            rowPrefix(row.position, row.fingerprint, row.date, row.unappliedAfter), 5),
+        ...row.applications.flatMap(app => wrapRow(app.docNumber ? `${app.docNumber} (Id ${app.invoiceId})` : `Id ${app.invoiceId}`,
+            `     ${padRight(app.date || '-', 10)} ${cents12(app.openBefore)} ${cents12(app.applied)} ${cents12(app.openAfter)} `, 7))
+    ]);
+    compare([lines[0], ...headLines, HEAVY, ...pyWrap(applyStatement(currency), WIDTH), ...(reason ? pyWrap(reason, WIDTH, 'Reason:  ', ' '.repeat(9)) : []),
+        RULE, ...APPLY_HEAD, ...rows, RULE, `${padLeft(`Total applied, ${count} payments`, 28)} ${cents12(total)}`,
+        ...pyWrap(`Invoices closed in full: ${a.closed} of ${a.invoices}. Unapplied left on these payments: ${unappliedLeft}.`, WIDTH), HEAVY, ...pyWrap(COMPACT_FOOTER, WIDTH)], lines, problems);
+    const matches = problems.length === 0;
+    for (const row of items) {
+        row.matches = matches;
+    }
+    return {
+        kind: 'apply', count, destructive: 0, fingerprint, head: readHead(headLines.join('\n')).head, headline,
+        items, problems, text, apply: { entity: 'Payment', reason, total, count, invoices: open.size, closed, unappliedLeft, currency }
+    };
+}
+/** The statement of a customer-link card, as the gateway writes it (qbo_compact.link_statement). */
+export function linkStatement(currency) {
+    return 'Link lines to a customer/job: on each entry below, only the customer on the lines named is set or changed. Nothing else on these entries '
+        + `changes; each of those lines is sent with its billable status as it is now, shown on its row.${currency ? ` Amounts are in ${currency}.` : ''}`;
+}
+const LINK_HEAD = `ITEM FINGERPRINT  ${'DATE'.padEnd(10)} ${'LINKED'.padStart(12)} ENTRY | VENDOR | LINES: CUSTOMER`;
+/** The wrapped part of a customer-link row, as the gateway writes it (qbo_compact.link_description). */
+export function linkDescription(entity, row) {
+    const parts = [`${entity} Id ${row.txnId}${row.docNumber ? ` (${row.docNumber})` : ''}`];
+    if (row.party) {
+        parts.push(row.party);
+    }
+    for (const move of row.moves) {
+        parts.push(`${move.lineNos.length === 1 ? 'line' : 'lines'} ${move.lineNos.join(', ')}: ${move.from} -> ${move.to}, billable status stays ${move.billable}`);
+    }
+    if (row.why) {
+        parts.push(`why ${row.why}`);
+    }
+    return parts.join(' | ');
+}
+/**
+ * Expense lines linked to a customer/job (`link-customer`): one row per entry (its own fingerprint, date, the amount on the linked lines, entry, vendor,
+ * and for each group of lines the customer before -> after and the billable status that stays), rebuilt into the gateway's text and compared line for line.
+ */
+function parseLinkCard(raw, ledgerItems) {
+    const k = isObj(raw.ledger.link) ? raw.ledger.link : null;
+    const entity = k ? safeText(k.txn_type) : '';
+    if (!k || (entity !== 'Bill' && entity !== 'Purchase')) {
+        return null;
+    }
+    const head = compactHead(raw, ledgerItems, k.count);
+    if (!head) {
+        return null;
+    }
+    const { count, fingerprint, headLines, lines, problems, text } = head;
+    let sum = 0;
+    const items = ledgerItems.map((item, index) => {
+        const d = isObj(item.display) ? item.display : {};
+        const moves = (Array.isArray(d.moves) ? d.moves : []).filter(isObj).map(m => ({
+            lineNos: (Array.isArray(m.line_nos) ? m.line_nos : []).filter(n => Number.isInteger(n) && n > 0), rawLines: Array.isArray(m.line_nos) ? m.line_nos.length : -1,
+            from: safeText(m.from), to: safeText(m.to), billable: safeText(m.billable)
+        }));
+        const row = {
+            uniform: true, matches: false, operation: 'update', entity, position: index + 1, fingerprint: safeText(item.fingerprint),
+            txnId: safeText(d.txn_id), docNumber: safeText(d.doc_number), date: safeText(d.date), amount: safeText(d.amount), party: safeText(d.party),
+            moves, why: safeText(d.why), fieldsMore: 0
+        };
+        const movesOk = moves.length > 0 && moves.length === (d.moves || []).length && moves.every(m => m.lineNos.length && m.lineNos.length === m.rawLines && m.to && m.from && BILLABLE.has(m.billable));
+        if (!itemShapeOk(item, index, entity, row.fingerprint) || !row.txnId || !MONEY_TEXT.test(row.amount) || !movesOk
+            || ambiguous(row.party, row.docNumber, row.txnId, ...moves.flatMap(m => [m.from, m.to]))) {
+            problems.push(`item ${index + 1} is not a row this card draws`);
+        }
+        sum += textCents(row.amount);
+        return row;
+    });
+    const total = safeText(k.total);
+    if (!MONEY_TEXT.test(total) || sum !== textCents(total)) {
+        problems.push('the rows do not add up to the total');
+    }
+    const reason = safeText(k.reason);
+    const currency = safeText(k.currency);
+    const headline = compactHeadline(raw, count, entity, problems);
+    compare([lines[0], ...headLines, HEAVY, ...pyWrap(linkStatement(currency), WIDTH), ...(reason ? pyWrap(reason, WIDTH, 'Reason:  ', ' '.repeat(9)) : []),
+        RULE, LINK_HEAD, ...items.flatMap(row => wrapRow(linkDescription(entity, row), rowPrefix(row.position, row.fingerprint, row.date, row.amount), 5)), RULE,
+        `${padLeft(`Total linked, ${count} entries`, 28)} ${cents12(total)}`, HEAVY, ...pyWrap(COMPACT_FOOTER, WIDTH)], lines, problems);
+    const matches = problems.length === 0;
+    for (const row of items) {
+        row.matches = matches;
+    }
+    return {
+        kind: 'link', count, destructive: 0, fingerprint, head: readHead(headLines.join('\n')).head, headline,
+        items, problems, text, link: { entity, reason, total, count, currency }
     };
 }
 

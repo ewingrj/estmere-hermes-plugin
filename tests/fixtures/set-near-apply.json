@@ -1,0 +1,207 @@
+{
+  "change_set": "QUICKBOOKS CHANGE SET [qbo-change-set/2] 2 changes fingerprint 995a77a71d2d\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nBooks:   QuickBooks has the books closed through 2026-08-31 and refuses\n         changes on or before it\nSet:     1 update Bill, 1 update Payment. One yes approves ALL of them, in\n         this order.\n============================================================================\nITEM 1 of 2   fingerprint cd2c5f645fa7\nChange:  UPDATE Payment Id 900\nDate:    2026-10-01\nReason:  Apply October receipts to open invoices\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nLine 1               NEW LINE                 ->\nLine 2               NEW LINE                 ->\n----------------------------------------------------------------------------\nTHE ENTRY AFTER THIS CHANGE\n #  Account                                  Amount\n 1* -                                      1,180.00\n     -\n 2* -                                        160.00\n     -\n                       Sum of all lines     1,340.00\nQuickBooks' recorded total before this change: 1,440.00 (QuickBooks\nrecomputes it).\n* = a line this update changes\n----------------------------------------------------------------------------\nALSO CHANGES (exact fields, before -> after)\n Line[#0].LinkedTxn[#0].TxnId\n      (none) -> 2000\n Line[#0].LinkedTxn[#0].TxnType\n      (none) -> Invoice\n Line[#1].LinkedTxn[#0].TxnId\n      (none) -> 2001\n Line[#1].LinkedTxn[#0].TxnType\n      (none) -> Invoice\n----------------------------------------------------------------------------\n============================================================================\nITEM 2 of 2   fingerprint c956b999ceb2\nChange:  UPDATE Bill Id 1201 (SUB-3101)\nDate:    2026-10-02\nReason:  Link subcontractor bills to their jobs\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nLine 1 name          (none)                   -> Juniper Street Duplex, Ph\u2026\n   was: (none)\n   now: Juniper Street Duplex, Phase Two Interior Build-Out\n----------------------------------------------------------------------------\nTHE ENTRY AFTER THIS CHANGE\n #  Account                                  Amount\n 1* 6025 Subcontractor Pay G&A (id         1,087.25\n    264)\n     name Juniper Street Duplex, Phase Two Interior Build-Out | memo\n     Subcontract draw 02\n                       Sum of all lines     1,087.25\nQuickBooks' recorded total before this change: 1,087.25 (QuickBooks\nrecomputes it).\n* = a line this update changes\nLINES AS THEY ARE NOW (the ones this update changes or removes)\n #  Account                                  Amount\n 1  6025 Subcontractor Pay G&A (id         1,087.25\n    264)\n     memo Subcontract draw 02\n----------------------------------------------------------------------------\n============================================================================\nNothing is sent to QuickBooks until you approve. Each change is checked,\nwritten and read back on its own; one can fail while the others go through.",
+  "closing_date": "2026-08-31",
+  "count": 2,
+  "expires_in_seconds": 900,
+  "fingerprint": "995a77a71d2d",
+  "items": [
+    {
+      "entity": "Payment",
+      "fingerprint": "cd2c5f645fa7",
+      "id": "900",
+      "item_id": 1,
+      "operation": "update",
+      "summary": "Apply October receipts to open invoices"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "c956b999ceb2",
+      "id": "1201",
+      "item_id": 2,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    }
+  ],
+  "ledger_change_set": {
+    "count": 2,
+    "digest": "f43c59b07acf6f53115bde155ec655ff6de9c22e9f459b122d9210e8c6719948",
+    "entity": "acme-co",
+    "fingerprint": "995a77a71d2d",
+    "headline": "2 changes: 1 update Bill, 1 update Payment",
+    "id": "eedac5c3b01629b81b1856a4fa0686c4",
+    "items": [
+      {
+        "after": {
+          "op": "update_txn",
+          "txn": {
+            "TxnDate": "2026-10-01"
+          }
+        },
+        "before": {
+          "op": "update_txn",
+          "txn": {
+            "TxnDate": "2026-10-01"
+          }
+        },
+        "display": {
+          "amount": 1340.0,
+          "balanced": null,
+          "before_date": "2026-10-01",
+          "before_lines": [],
+          "before_memo": null,
+          "date": "2026-10-01",
+          "details": {
+            "sync_token": "0",
+            "txn_id": "900",
+            "txn_type": "Payment"
+          },
+          "doc_number": null,
+          "line_count": 2,
+          "lines": [
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 1180.0,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 1,
+              "posting_type": null
+            },
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 160.0,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 2,
+              "posting_type": null
+            }
+          ],
+          "memo": null,
+          "op": "update_txn",
+          "operation": "update_txn",
+          "totals": {
+            "amount": 1340.0,
+            "credit": 0.0,
+            "debit": 0.0
+          },
+          "txn": {
+            "doc_number": null,
+            "id": "900",
+            "lines": 2,
+            "type": "Payment"
+          },
+          "txn_id": "900",
+          "unchanged_lines": 0,
+          "why": {
+            "text": "Apply October receipts to open invoices"
+          }
+        },
+        "evidence": "Apply October receipts to open invoices",
+        "fingerprint": "cd2c5f645fa7",
+        "id": 1,
+        "item_id": 1,
+        "operation": "update",
+        "status": "proposed",
+        "sync_token": "0",
+        "txn_id": "900",
+        "txn_type": "Payment"
+      },
+      {
+        "after": {
+          "op": "update_txn",
+          "txn": {
+            "DocNumber": "SUB-3101",
+            "TxnDate": "2026-10-02"
+          }
+        },
+        "before": {
+          "op": "update_txn",
+          "txn": {
+            "DocNumber": "SUB-3101",
+            "TxnDate": "2026-10-02"
+          }
+        },
+        "display": {
+          "amount": 1087.25,
+          "balanced": null,
+          "before_date": "2026-10-02",
+          "before_lines": [
+            {
+              "account": "6025 Subcontractor Pay G&A (id 264)",
+              "account_id": "264",
+              "amount": 1087.25,
+              "class": null,
+              "description": "Subcontract draw 02",
+              "entity": null,
+              "line_id": "1",
+              "line_no": 1,
+              "posting_type": null
+            }
+          ],
+          "before_memo": null,
+          "date": "2026-10-02",
+          "details": {
+            "sync_token": "1",
+            "txn_id": "1201",
+            "txn_type": "Bill"
+          },
+          "doc_number": "SUB-3101",
+          "line_count": 1,
+          "lines": [
+            {
+              "account": "6025 Subcontractor Pay G&A (id 264)",
+              "account_id": "264",
+              "amount": 1087.25,
+              "class": null,
+              "description": "Subcontract draw 02",
+              "entity": "Juniper Street Duplex, Phase Two Interior Build-Out",
+              "line_id": "1",
+              "line_no": 1,
+              "posting_type": null
+            }
+          ],
+          "memo": null,
+          "op": "update_txn",
+          "operation": "update_txn",
+          "totals": {
+            "amount": 1087.25,
+            "credit": 0.0,
+            "debit": 0.0
+          },
+          "txn": {
+            "doc_number": "SUB-3101",
+            "id": "1201",
+            "lines": 1,
+            "type": "Bill"
+          },
+          "txn_id": "1201",
+          "unchanged_lines": 0,
+          "why": {
+            "text": "Link subcontractor bills to their jobs"
+          }
+        },
+        "evidence": "Link subcontractor bills to their jobs",
+        "fingerprint": "c956b999ceb2",
+        "id": 2,
+        "item_id": 2,
+        "operation": "update",
+        "status": "proposed",
+        "sync_token": "1",
+        "txn_id": "1201",
+        "txn_type": "Bill"
+      }
+    ],
+    "layout": "full",
+    "period": "2026-10-01",
+    "schema": "qbo-change-set/3",
+    "status": "proposed",
+    "summary": "2 changes: 1 update Bill, 1 update Payment"
+  },
+  "operation": "preview",
+  "preview_id": "eedac5c3b01629b81b1856a4fa0686c4"
+}
