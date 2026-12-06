@@ -1,0 +1,162 @@
+{
+  "change_set": "QUICKBOOKS CHANGE SET [qbo-change-set/2] 3 changes fingerprint f2a7b300f700\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nBooks:   QuickBooks has the books closed through 2026-08-31 and refuses\n         changes on or before it\nSet:     3 update Payment. One yes approves ALL of them, in this order.\n============================================================================\nApply payments to open invoices: each payment below is applied to the\ninvoices listed under it. Nothing else on these payments changes (amount,\ncustomer, date, deposit account and earlier applications stay as they are).\nUNAPPLIED is what stays unapplied on the payment.\n----------------------------------------------------------------------------\nITEM FINGERPRINT  DATE          UNAPPLIED PAYMENT | CUSTOMER\n     INV DATE    OPEN BEFORE      APPLIED   OPEN AFTER INVOICE\n   1 4ae414be974c 2026-10-01       100.00 Payment Id 900 (ref 4400) | Harbor\n     View Remodel | why Apply receipt 1 to its invoices\n     2026-09-01     1,180.00     1,180.00         0.00 INV-5000 (Id 2000)\n     2026-09-04       260.00       160.00       100.00 INV-5001 (Id 2001)\n   2 e2fa64a84806 2026-10-02       100.00 Payment Id 901 (ref 4401) |\n     Juniper Street Duplex, Phase Two Interior Build-Out | why Apply receipt\n     2 to its invoices\n     2026-09-02     1,271.50     1,271.50         0.00 INV-5002 (Id 2002)\n     2026-09-05       270.00       170.00       100.00 INV-5003 (Id 2003)\n   3 5768031ee252 2026-10-03       100.00 Payment Id 902 (ref 4402) | Mill\n     Pond ADU | why Apply receipt 3 to its invoices\n     2026-09-03     1,363.00     1,363.00         0.00 INV-5004 (Id 2004)\n     2026-09-06       280.00       180.00       100.00 INV-5005 (Id 2005)\n----------------------------------------------------------------------------\n   Total applied, 3 payments     4,324.50\nInvoices closed in full: 3 of 6. Unapplied left on these payments: 300.00.\n============================================================================\nNothing is sent to QuickBooks until you approve. Each change is checked,\nwritten and read back on its own; one can fail while the others go through.",
+  "closing_date": "2026-08-31",
+  "count": 3,
+  "expires_in_seconds": 900,
+  "fingerprint": "f2a7b300f700",
+  "items": [
+    {
+      "entity": "Payment",
+      "fingerprint": "4ae414be974c",
+      "id": "900",
+      "item_id": 1,
+      "operation": "update",
+      "summary": "Apply receipt 1 to its invoices"
+    },
+    {
+      "entity": "Payment",
+      "fingerprint": "e2fa64a84806",
+      "id": "901",
+      "item_id": 2,
+      "operation": "update",
+      "summary": "Apply receipt 2 to its invoices"
+    },
+    {
+      "entity": "Payment",
+      "fingerprint": "5768031ee252",
+      "id": "902",
+      "item_id": 3,
+      "operation": "update",
+      "summary": "Apply receipt 3 to its invoices"
+    }
+  ],
+  "ledger_change_set": {
+    "apply": {
+      "closed": 3,
+      "count": 3,
+      "currency": null,
+      "invoices": 6,
+      "reason": null,
+      "total": "4,324.50",
+      "txn_type": "Payment",
+      "unapplied_left": "300.00"
+    },
+    "count": 3,
+    "digest": "1ba3dc620487d7d5aae55003c40bf699703d22b7a30acc1516e196d98cfecf7f",
+    "entity": "acme-co",
+    "fingerprint": "f2a7b300f700",
+    "headline": "3 changes: 3 update Payment",
+    "id": "a24f50f270eb43c6f72281f18c98334e",
+    "items": [
+      {
+        "display": {
+          "applications": [
+            {
+              "applied": "1,180.00",
+              "date": "2026-09-01",
+              "doc_number": "INV-5000",
+              "invoice_id": "2000",
+              "open_after": "0.00",
+              "open_before": "1,180.00"
+            },
+            {
+              "applied": "160.00",
+              "date": "2026-09-04",
+              "doc_number": "INV-5001",
+              "invoice_id": "2001",
+              "open_after": "100.00",
+              "open_before": "260.00"
+            }
+          ],
+          "customer": "Harbor View Remodel",
+          "date": "2026-10-01",
+          "ref": "4400",
+          "txn_id": "900",
+          "unapplied_after": "100.00",
+          "why": "Apply receipt 1 to its invoices"
+        },
+        "fingerprint": "4ae414be974c",
+        "id": 1,
+        "item_id": 1,
+        "operation": "update",
+        "txn_id": "900",
+        "txn_type": "Payment"
+      },
+      {
+        "display": {
+          "applications": [
+            {
+              "applied": "1,271.50",
+              "date": "2026-09-02",
+              "doc_number": "INV-5002",
+              "invoice_id": "2002",
+              "open_after": "0.00",
+              "open_before": "1,271.50"
+            },
+            {
+              "applied": "170.00",
+              "date": "2026-09-05",
+              "doc_number": "INV-5003",
+              "invoice_id": "2003",
+              "open_after": "100.00",
+              "open_before": "270.00"
+            }
+          ],
+          "customer": "Juniper Street Duplex, Phase Two Interior Build-Out",
+          "date": "2026-10-02",
+          "ref": "4401",
+          "txn_id": "901",
+          "unapplied_after": "100.00",
+          "why": "Apply receipt 2 to its invoices"
+        },
+        "fingerprint": "e2fa64a84806",
+        "id": 2,
+        "item_id": 2,
+        "operation": "update",
+        "txn_id": "901",
+        "txn_type": "Payment"
+      },
+      {
+        "display": {
+          "applications": [
+            {
+              "applied": "1,363.00",
+              "date": "2026-09-03",
+              "doc_number": "INV-5004",
+              "invoice_id": "2004",
+              "open_after": "0.00",
+              "open_before": "1,363.00"
+            },
+            {
+              "applied": "180.00",
+              "date": "2026-09-06",
+              "doc_number": "INV-5005",
+              "invoice_id": "2005",
+              "open_after": "100.00",
+              "open_before": "280.00"
+            }
+          ],
+          "customer": "Mill Pond ADU",
+          "date": "2026-10-03",
+          "ref": "4402",
+          "txn_id": "902",
+          "unapplied_after": "100.00",
+          "why": "Apply receipt 3 to its invoices"
+        },
+        "fingerprint": "5768031ee252",
+        "id": 3,
+        "item_id": 3,
+        "operation": "update",
+        "txn_id": "902",
+        "txn_type": "Payment"
+      }
+    ],
+    "layout": "apply-payments",
+    "period": "2026-10-01",
+    "schema": "qbo-change-set/4",
+    "status": "proposed",
+    "summary": "3 changes: 3 update Payment"
+  },
+  "operation": "preview",
+  "preview_id": "a24f50f270eb43c6f72281f18c98334e"
+}

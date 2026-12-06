@@ -359,6 +359,158 @@ function UniformBody({ set, c }) {
   )
 }
 
+// -- payments applied to open invoices (`/4`, apply-payments): the change once, a row per payment and per invoice it pays -------------
+function ApplyBody({ set, c }) {
+  const a = set.apply
+  const dateRow = set.head.find(([k]) => k === 'Books')
+  const withWhy = set.items.some(row => row.why)
+
+  return h(
+    'div',
+    { 'data-change-set-body': '', 'data-change-set-layout': 'apply', style: { display: 'grid', gap: 6, padding: '10px' } },
+    h(
+      'div',
+      { style: { alignItems: 'baseline', display: 'flex', flexWrap: 'wrap', fontSize: '0.875rem', gap: 8 } },
+      h(Pill, { c, tone: 'warn' }, `Apply ${set.count} payments`),
+      h('span', { style: { fontWeight: 600 } }, 'Apply payments to open invoices')
+    ),
+    h('div', { style: { ...muted, fontSize: '0.75rem' } }, `Each payment is applied to the invoices under it. Nothing else on these payments changes (amount, customer, date, deposit account and earlier applications stay as they are).${a.currency ? ` Amounts are in ${a.currency}.` : ''}`),
+    dateRow ? h(Field, { label: dateRow[0] }, dateRow[1]) : null,
+    h(Field, { label: 'Why' }, a.reason || h('span', { style: muted }, 'each payment has its own reason (below)')),
+    h(
+      'div',
+      { style: { margin: 0, overflowX: 'auto' } },
+      h(
+        'table',
+        { 'data-change-set-rows': set.count, style: { borderCollapse: 'collapse', fontSize: '0.75rem', margin: 0, width: '100%' } },
+        h(
+          'thead',
+          null,
+          h('tr', null, ...['#', 'Date', 'Payment / invoice'].map(label => h('th', { key: label, style: head }, label)),
+            ...['Open before', 'Applied', 'Open after'].map(label => h('th', { key: label, style: { ...head, textAlign: 'right' } }, label)))
+        ),
+        h(
+          'tbody',
+          null,
+          set.items.flatMap(row => [
+            h(
+              'tr',
+              { 'data-change-set-row': row.position, key: `p${row.position}`, style: { borderTop: '1px solid var(--ui-stroke-tertiary)' } },
+              h('td', { style: { ...cell, ...muted } }, String(row.position), h('div', { 'data-change-set-row-fingerprint': row.fingerprint, style: { fontFamily: mono, fontSize: '0.625rem' } }, row.fingerprint)),
+              h('td', { style: { ...cell, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } }, row.date || '-'),
+              h('td', { style: { ...cell, fontWeight: 600 } }, `Payment ${row.txnId}`, row.ref ? h('span', { style: muted }, ` (ref ${row.ref})`) : null, ` · ${row.customer}`,
+                withWhy && row.why ? h('div', { style: { ...muted, fontSize: '0.6875rem', fontWeight: 400 } }, row.why) : null),
+              h('td', { colSpan: 3, 'data-change-set-unapplied': row.unappliedAfter, style: { ...num, ...muted } }, `unapplied left ${row.unappliedAfter}`)
+            ),
+            ...row.applications.map(app =>
+              h(
+                'tr',
+                { 'data-change-set-application': `${row.position}:${app.invoiceId}`, key: `p${row.position}i${app.invoiceId}` },
+                h('td', { style: cell }),
+                h('td', { style: { ...cell, ...muted, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } }, app.date || '-'),
+                h('td', { style: cell }, app.docNumber ? `${app.docNumber} ` : '', h('span', { style: muted }, `Id ${app.invoiceId}`),
+                  app.openAfter === '0.00' ? h('span', { 'data-change-set-closed': '', style: { color: c.green, fontWeight: 600, marginLeft: 6 } }, 'paid in full') : null),
+                h('td', { style: num }, app.openBefore),
+                h('td', { style: { ...num, fontWeight: 600 } }, app.applied),
+                h('td', { style: num }, app.openAfter)
+              )
+            )
+          ]),
+          h(
+            'tr',
+            { 'data-change-set-total': 'applied', style: { borderTop: '1px solid var(--ui-stroke-secondary)', fontWeight: 600 } },
+            h('td', { colSpan: 4, style: cell }, `Total applied, ${set.count} payments`),
+            h('td', { style: num }, a.currency ? `${a.total} ${a.currency}` : a.total),
+            h('td', { style: cell })
+          )
+        )
+      )
+    ),
+    h('div', { 'data-change-set-summary': '', style: { fontSize: '0.75rem' } }, `Invoices closed in full: ${a.closed} of ${a.invoices}. Unapplied left on these payments: ${a.unappliedLeft}.`),
+    h(
+      'div',
+      { 'data-change-set-fingerprint': set.fingerprint, style: { alignItems: 'baseline', borderTop: '1px solid var(--ui-stroke-tertiary)', display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 6 } },
+      h('span', { style: { ...muted, fontSize: '0.6875rem' } }, 'Set fingerprint'),
+      h('span', { style: { fontFamily: mono, fontWeight: 600 } }, set.fingerprint),
+      h('span', { style: { ...muted, fontSize: '0.6875rem' } }, '· each payment carries its own')
+    )
+  )
+}
+
+// -- lines linked to a customer/job (`/4`, link-customer): a row per entry, customer before -> after ------------------------------
+function LinkBody({ set, c }) {
+  const k = set.link
+  const dateRow = set.head.find(([key]) => key === 'Books')
+  const withWhy = set.items.some(row => row.why)
+
+  return h(
+    'div',
+    { 'data-change-set-body': '', 'data-change-set-layout': 'link', style: { display: 'grid', gap: 6, padding: '10px' } },
+    h(
+      'div',
+      { style: { alignItems: 'baseline', display: 'flex', flexWrap: 'wrap', fontSize: '0.875rem', gap: 8 } },
+      h(Pill, { c, tone: 'warn' }, `Edit ${set.count} ${k.entity}s`),
+      h('span', { style: { fontWeight: 600 } }, 'Link lines to a customer/job')
+    ),
+    h('div', { style: { ...muted, fontSize: '0.75rem' } }, `Only the customer on the lines named is set or changed. Nothing else on these entries changes; each line keeps the billable status shown.${k.currency ? ` Amounts are in ${k.currency}.` : ''}`),
+    dateRow ? h(Field, { label: dateRow[0] }, dateRow[1]) : null,
+    h(Field, { label: 'Why' }, k.reason || h('span', { style: muted }, 'each entry has its own reason (below)')),
+    h(
+      'div',
+      { style: { margin: 0, overflowX: 'auto' } },
+      h(
+        'table',
+        { 'data-change-set-rows': set.count, style: { borderCollapse: 'collapse', fontSize: '0.75rem', margin: 0, width: '100%' } },
+        h(
+          'thead',
+          null,
+          h('tr', null, ...['#', 'Date', 'Entry', 'Vendor', 'Customer before → after'].map(label => h('th', { key: label, style: head }, label)), h('th', { style: { ...head, textAlign: 'right' } }, 'Linked'))
+        ),
+        h(
+          'tbody',
+          null,
+          set.items.map(row =>
+            h(
+              'tr',
+              { 'data-change-set-row': row.position, key: row.position },
+              h('td', { style: { ...cell, ...muted } }, String(row.position), h('div', { 'data-change-set-row-fingerprint': row.fingerprint, style: { fontFamily: mono, fontSize: '0.625rem' } }, row.fingerprint)),
+              h('td', { style: { ...cell, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } }, row.date || '-'),
+              h('td', { style: cell }, `${k.entity} ${row.txnId}`, row.docNumber ? h('span', { style: muted }, ` (${row.docNumber})`) : null,
+                withWhy && row.why ? h('div', { style: { ...muted, fontSize: '0.6875rem' } }, row.why) : null),
+              h('td', { style: cell }, row.party || h('span', { style: muted }, '-')),
+              h('td', { style: cell }, ...row.moves.map((move, i) =>
+                h('div', { 'data-change-set-move': `${row.position}:${move.lineNos.join(',')}`, key: i },
+                  h('span', { style: muted }, `${move.lineNos.length === 1 ? 'line' : 'lines'} ${move.lineNos.join(', ')}: `),
+                  h('span', { style: { background: c.remove, borderRadius: 3, padding: '0 3px' } }, move.from),
+                  h('span', { style: { ...muted, padding: '0 4px' } }, '→'),
+                  h('span', { style: { background: c.add, borderRadius: 3, padding: '0 3px' } }, move.to),
+                  h('div', { style: { ...muted, fontSize: '0.6875rem' } }, `billable status stays ${move.billable}`)))),
+              h('td', { style: num }, row.amount)
+            )
+          ),
+          h(
+            'tr',
+            { 'data-change-set-total': 'linked', style: { fontWeight: 600 } },
+            h('td', { colSpan: 5, style: cell }, `Total linked, ${set.count} entries`),
+            h('td', { style: num }, k.currency ? `${k.total} ${k.currency}` : k.total)
+          )
+        )
+      )
+    ),
+    h(
+      'div',
+      { 'data-change-set-fingerprint': set.fingerprint, style: { alignItems: 'baseline', borderTop: '1px solid var(--ui-stroke-tertiary)', display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 6 } },
+      h('span', { style: { ...muted, fontSize: '0.6875rem' } }, 'Set fingerprint'),
+      h('span', { style: { fontFamily: mono, fontWeight: 600 } }, set.fingerprint),
+      h('span', { style: { ...muted, fontSize: '0.6875rem' } }, '· each row carries its own')
+    )
+  )
+}
+
+const COMPACT_BODY = { apply: ApplyBody, link: LinkBody, uniform: UniformBody }
+const compactHeadline = set =>
+  set.kind === 'apply' ? `${set.count} payments applied to open invoices` : set.kind === 'link' ? `${set.count} ${set.link.entity}s linked to a customer/job` : `${set.count} ${set.uniform.entity} changes, the same on each`
+
 // -- status and buttons ------------------------------------------------------------------------------------------------------
 function statusLine(status, set, c) {
   switch (status.kind) {
@@ -446,7 +598,7 @@ function ChangeSetView({ previewId, sessionId, set, store }) {
 
   useEffect(() => (takesOver && requestId ? store.claim(sessionId, requestId) : undefined), [store, takesOver, requestId, sessionId])
 
-  const compact = set.kind === 'uniform'
+  const compact = Boolean(COMPACT_BODY[set.kind])
   const many = set.count > 1 && !compact
   const at = Math.min(index, set.count - 1)
   const card = set.items[at]
@@ -499,7 +651,7 @@ function ChangeSetView({ previewId, sessionId, set, store }) {
         h(
           'div',
           { 'data-change-set-headline': '', style: { fontWeight: 600 } },
-          isDestructive(card) ? `${card.operation.toUpperCase()} · ${card.entity}${card.txnId ? ` ${card.txnId}` : ''}${card.docNumber ? ` (${card.docNumber})` : ''}` : compact ? `${set.count} ${set.uniform.entity} changes, the same on each` : many ? `${card.entity} to ${card.operation}` : set.headline,
+          isDestructive(card) ? `${card.operation.toUpperCase()} · ${card.entity}${card.txnId ? ` ${card.txnId}` : ''}${card.docNumber ? ` (${card.docNumber})` : ''}` : compact ? compactHeadline(set) : many ? `${card.entity} to ${card.operation}` : set.headline,
           many ? h('span', { 'data-carousel-position': '', style: { ...muted, fontWeight: 500, marginLeft: 8 } }, `${at + 1} of ${set.count}`) : null
         ),
         h('div', { style: { ...muted, fontSize: '0.6875rem' } }, [client, company, set.count > 1 ? `set of ${set.count}: ${set.headline.replace(/^\d+ changes?: ?/, '')}` : 'QuickBooks change set'].filter(Boolean).join(' · '))
@@ -549,7 +701,7 @@ function ChangeSetView({ previewId, sessionId, set, store }) {
           )
         )
       : null,
-    h('div', { style: { minHeight: 0, overflowY: 'auto' } }, compact ? h(UniformBody, { c, set }) : h(ItemBody, { c, card, set })),
+    h('div', { style: { minHeight: 0, overflowY: 'auto' } }, compact ? h(COMPACT_BODY[set.kind], { c, set }) : h(ItemBody, { c, card, set })),
     h(
       'footer',
       { 'data-change-set-actions': '', style: { alignItems: 'center', borderTop: '1px solid var(--ui-stroke-tertiary)', display: 'flex', flexWrap: 'wrap', gap: 8, padding: '8px 10px' } },

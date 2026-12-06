@@ -1,0 +1,943 @@
+{
+  "change_set": "QUICKBOOKS CHANGE SET [qbo-change-set/2] 25 changes fingerprint 9c5ab70b3716\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nBooks:   QuickBooks has the books closed through 2026-08-31 and refuses\n         changes on or before it\nSet:     25 update Bill. One yes approves ALL of them, in this order.\n============================================================================\nLink lines to a customer/job: on each entry below, only the customer on the\nlines named is set or changed. Nothing else on these entries changes; each\nof those lines is sent with its billable status as it is now, shown on its\nrow.\nReason:  Link subcontractor bills to their jobs\n----------------------------------------------------------------------------\nITEM FINGERPRINT  DATE             LINKED ENTRY | VENDOR | LINES: CUSTOMER\n   1 be00f5ed9fe9 2026-10-01       950.00 Bill Id 1200 (SUB-3100) |\n     Copperline Electric | line 1: (none) -> Harbor View Remodel, billable\n     status stays NotBillable\n   2 c956b999ceb2 2026-10-02     1,087.25 Bill Id 1201 (SUB-3101) |\n     Northgate Framing and Finish Carpentry Contractors of the Upper Valley\n     | line 1: (none) -> Juniper Street Duplex, Phase Two Interior\n     Build-Out, billable status stays NotBillable\n   3 f268262cdcb2 2026-10-03     1,224.50 Bill Id 1202 (SUB-3102) |\n     Ridgeback Plumbing | line 1: Mill Pond ADU -> Harbor View Remodel,\n     billable status stays NotBillable\n   4 98719e7e9192 2026-10-04     1,761.75 Bill Id 1203 (SUB-3103) |\n     Copperline Electric | line 1: (none) -> Harbor View Remodel, billable\n     status stays NotBillable | line 2: (none) -> Juniper Street Duplex,\n     Phase Two Interior Build-Out, billable status stays NotBillable\n   5 d6470614a3f2 2026-10-05     1,499.00 Bill Id 1204 (SUB-3104) |\n     Northgate Framing and Finish Carpentry Contractors of the Upper Valley\n     | line 1: (none) -> Juniper Street Duplex, Phase Two Interior\n     Build-Out, billable status stays NotBillable\n   6 16ae2ee05492 2026-10-06     1,636.25 Bill Id 1205 (SUB-3105) |\n     Ridgeback Plumbing | line 1: (none) -> Mill Pond ADU, billable status\n     stays NotBillable\n   7 837c1c98e5e1 2026-10-07     1,773.50 Bill Id 1206 (SUB-3106) |\n     Copperline Electric | line 1: (none) -> Harbor View Remodel, billable\n     status stays NotBillable\n   8 bf010085b522 2026-10-08     1,910.75 Bill Id 1207 (SUB-3107) |\n     Northgate Framing and Finish Carpentry Contractors of the Upper Valley\n     | line 1: (none) -> Juniper Street Duplex, Phase Two Interior\n     Build-Out, billable status stays NotBillable\n   9 b911d0328ebc 2026-10-09     2,048.00 Bill Id 1208 (SUB-3108) |\n     Ridgeback Plumbing | line 1: (none) -> Mill Pond ADU, billable status\n     stays NotBillable\n  10 4d1486f3333c 2026-10-10     2,185.25 Bill Id 1209 (SUB-3109) |\n     Copperline Electric | line 1: (none) -> Harbor View Remodel, billable\n     status stays NotBillable\n  11 caa11287e70b 2026-10-11     2,322.50 Bill Id 1210 (SUB-3110) |\n     Northgate Framing and Finish Carpentry Contractors of the Upper Valley\n     | line 1: (none) -> Juniper Street Duplex, Phase Two Interior\n     Build-Out, billable status stays NotBillable\n  12 ee1c7c926889 2026-10-12     2,459.75 Bill Id 1211 (SUB-3111) |\n     Ridgeback Plumbing | line 1: (none) -> Mill Pond ADU, billable status\n     stays NotBillable\n  13 ea48059e53f8 2026-10-13     2,597.00 Bill Id 1212 (SUB-3112) |\n     Copperline Electric | line 1: (none) -> Harbor View Remodel, billable\n     status stays NotBillable\n  14 9bf155e43e4d 2026-10-14     2,734.25 Bill Id 1213 (SUB-3113) |\n     Northgate Framing and Finish Carpentry Contractors of the Upper Valley\n     | line 1: (none) -> Juniper Street Duplex, Phase Two Interior\n     Build-Out, billable status stays NotBillable\n  15 f729430b16a3 2026-10-15     2,871.50 Bill Id 1214 (SUB-3114) |\n     Ridgeback Plumbing | line 1: (none) -> Mill Pond ADU, billable status\n     stays NotBillable\n  16 cff985dea8f3 2026-10-16     3,008.75 Bill Id 1215 (SUB-3115) |\n     Copperline Electric | line 1: (none) -> Harbor View Remodel, billable\n     status stays NotBillable\n  17 c2a4df78daa4 2026-10-17     3,146.00 Bill Id 1216 (SUB-3116) |\n     Northgate Framing and Finish Carpentry Contractors of the Upper Valley\n     | line 1: (none) -> Juniper Street Duplex, Phase Two Interior\n     Build-Out, billable status stays NotBillable\n  18 ad2a16abf3ec 2026-10-18     3,283.25 Bill Id 1217 (SUB-3117) |\n     Ridgeback Plumbing | line 1: (none) -> Mill Pond ADU, billable status\n     stays NotBillable\n  19 7c9747c8a2ea 2026-10-19     3,420.50 Bill Id 1218 (SUB-3118) |\n     Copperline Electric | line 1: (none) -> Harbor View Remodel, billable\n     status stays NotBillable\n  20 da493fb746b5 2026-10-20     3,557.75 Bill Id 1219 (SUB-3119) |\n     Northgate Framing and Finish Carpentry Contractors of the Upper Valley\n     | line 1: (none) -> Juniper Street Duplex, Phase Two Interior\n     Build-Out, billable status stays NotBillable\n  21 4775171ecaa4 2026-10-21     3,695.00 Bill Id 1220 (SUB-3120) |\n     Ridgeback Plumbing | line 1: (none) -> Mill Pond ADU, billable status\n     stays NotBillable\n  22 bef9fa891971 2026-10-22     3,832.25 Bill Id 1221 (SUB-3121) |\n     Copperline Electric | line 1: (none) -> Harbor View Remodel, billable\n     status stays NotBillable\n  23 9ae8005b3b43 2026-10-23     3,969.50 Bill Id 1222 (SUB-3122) |\n     Northgate Framing and Finish Carpentry Contractors of the Upper Valley\n     | line 1: (none) -> Juniper Street Duplex, Phase Two Interior\n     Build-Out, billable status stays NotBillable\n  24 6eca6bfe4529 2026-10-24     4,106.75 Bill Id 1223 (SUB-3123) |\n     Ridgeback Plumbing | line 1: (none) -> Mill Pond ADU, billable status\n     stays NotBillable\n  25 af2e582f8821 2026-10-25     4,244.00 Bill Id 1224 (SUB-3124) |\n     Copperline Electric | line 1: (none) -> Harbor View Remodel, billable\n     status stays NotBillable\n----------------------------------------------------------------------------\n    Total linked, 25 entries    65,325.00\n============================================================================\nNothing is sent to QuickBooks until you approve. Each change is checked,\nwritten and read back on its own; one can fail while the others go through.",
+  "closing_date": "2026-08-31",
+  "count": 25,
+  "expires_in_seconds": 900,
+  "fingerprint": "9c5ab70b3716",
+  "items": [
+    {
+      "entity": "Bill",
+      "fingerprint": "be00f5ed9fe9",
+      "id": "1200",
+      "item_id": 1,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "c956b999ceb2",
+      "id": "1201",
+      "item_id": 2,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "f268262cdcb2",
+      "id": "1202",
+      "item_id": 3,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "98719e7e9192",
+      "id": "1203",
+      "item_id": 4,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "d6470614a3f2",
+      "id": "1204",
+      "item_id": 5,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "16ae2ee05492",
+      "id": "1205",
+      "item_id": 6,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "837c1c98e5e1",
+      "id": "1206",
+      "item_id": 7,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "bf010085b522",
+      "id": "1207",
+      "item_id": 8,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "b911d0328ebc",
+      "id": "1208",
+      "item_id": 9,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "4d1486f3333c",
+      "id": "1209",
+      "item_id": 10,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "caa11287e70b",
+      "id": "1210",
+      "item_id": 11,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "ee1c7c926889",
+      "id": "1211",
+      "item_id": 12,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "ea48059e53f8",
+      "id": "1212",
+      "item_id": 13,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "9bf155e43e4d",
+      "id": "1213",
+      "item_id": 14,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "f729430b16a3",
+      "id": "1214",
+      "item_id": 15,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "cff985dea8f3",
+      "id": "1215",
+      "item_id": 16,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "c2a4df78daa4",
+      "id": "1216",
+      "item_id": 17,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "ad2a16abf3ec",
+      "id": "1217",
+      "item_id": 18,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "7c9747c8a2ea",
+      "id": "1218",
+      "item_id": 19,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "da493fb746b5",
+      "id": "1219",
+      "item_id": 20,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "4775171ecaa4",
+      "id": "1220",
+      "item_id": 21,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "bef9fa891971",
+      "id": "1221",
+      "item_id": 22,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "9ae8005b3b43",
+      "id": "1222",
+      "item_id": 23,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "6eca6bfe4529",
+      "id": "1223",
+      "item_id": 24,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    },
+    {
+      "entity": "Bill",
+      "fingerprint": "af2e582f8821",
+      "id": "1224",
+      "item_id": 25,
+      "operation": "update",
+      "summary": "Link subcontractor bills to their jobs"
+    }
+  ],
+  "ledger_change_set": {
+    "count": 25,
+    "digest": "a4307b658b4870d071c324cbed3eb13cce3de0fe1eab5c4080914c7a419e1e3a",
+    "entity": "acme-co",
+    "fingerprint": "9c5ab70b3716",
+    "headline": "25 changes: 25 update Bill",
+    "id": "b6aaeb1eee08eafdecfcfbf6e6069ce0",
+    "items": [
+      {
+        "display": {
+          "amount": "950.00",
+          "date": "2026-10-01",
+          "doc_number": "SUB-3100",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Harbor View Remodel",
+              "to_id": "81"
+            }
+          ],
+          "party": "Copperline Electric",
+          "txn_id": "1200",
+          "why": null
+        },
+        "fingerprint": "be00f5ed9fe9",
+        "id": 1,
+        "item_id": 1,
+        "operation": "update",
+        "txn_id": "1200",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "1,087.25",
+          "date": "2026-10-02",
+          "doc_number": "SUB-3101",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Juniper Street Duplex, Phase Two Interior Build-Out",
+              "to_id": "82"
+            }
+          ],
+          "party": "Northgate Framing and Finish Carpentry Contractors of the Upper Valley",
+          "txn_id": "1201",
+          "why": null
+        },
+        "fingerprint": "c956b999ceb2",
+        "id": 2,
+        "item_id": 2,
+        "operation": "update",
+        "txn_id": "1201",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "1,224.50",
+          "date": "2026-10-03",
+          "doc_number": "SUB-3102",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "Mill Pond ADU",
+              "from_id": "83",
+              "line_nos": [
+                1
+              ],
+              "to": "Harbor View Remodel",
+              "to_id": "81"
+            }
+          ],
+          "party": "Ridgeback Plumbing",
+          "txn_id": "1202",
+          "why": null
+        },
+        "fingerprint": "f268262cdcb2",
+        "id": 3,
+        "item_id": 3,
+        "operation": "update",
+        "txn_id": "1202",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "1,761.75",
+          "date": "2026-10-04",
+          "doc_number": "SUB-3103",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Harbor View Remodel",
+              "to_id": "81"
+            },
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                2
+              ],
+              "to": "Juniper Street Duplex, Phase Two Interior Build-Out",
+              "to_id": "82"
+            }
+          ],
+          "party": "Copperline Electric",
+          "txn_id": "1203",
+          "why": null
+        },
+        "fingerprint": "98719e7e9192",
+        "id": 4,
+        "item_id": 4,
+        "operation": "update",
+        "txn_id": "1203",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "1,499.00",
+          "date": "2026-10-05",
+          "doc_number": "SUB-3104",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Juniper Street Duplex, Phase Two Interior Build-Out",
+              "to_id": "82"
+            }
+          ],
+          "party": "Northgate Framing and Finish Carpentry Contractors of the Upper Valley",
+          "txn_id": "1204",
+          "why": null
+        },
+        "fingerprint": "d6470614a3f2",
+        "id": 5,
+        "item_id": 5,
+        "operation": "update",
+        "txn_id": "1204",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "1,636.25",
+          "date": "2026-10-06",
+          "doc_number": "SUB-3105",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Mill Pond ADU",
+              "to_id": "83"
+            }
+          ],
+          "party": "Ridgeback Plumbing",
+          "txn_id": "1205",
+          "why": null
+        },
+        "fingerprint": "16ae2ee05492",
+        "id": 6,
+        "item_id": 6,
+        "operation": "update",
+        "txn_id": "1205",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "1,773.50",
+          "date": "2026-10-07",
+          "doc_number": "SUB-3106",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Harbor View Remodel",
+              "to_id": "81"
+            }
+          ],
+          "party": "Copperline Electric",
+          "txn_id": "1206",
+          "why": null
+        },
+        "fingerprint": "837c1c98e5e1",
+        "id": 7,
+        "item_id": 7,
+        "operation": "update",
+        "txn_id": "1206",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "1,910.75",
+          "date": "2026-10-08",
+          "doc_number": "SUB-3107",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Juniper Street Duplex, Phase Two Interior Build-Out",
+              "to_id": "82"
+            }
+          ],
+          "party": "Northgate Framing and Finish Carpentry Contractors of the Upper Valley",
+          "txn_id": "1207",
+          "why": null
+        },
+        "fingerprint": "bf010085b522",
+        "id": 8,
+        "item_id": 8,
+        "operation": "update",
+        "txn_id": "1207",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "2,048.00",
+          "date": "2026-10-09",
+          "doc_number": "SUB-3108",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Mill Pond ADU",
+              "to_id": "83"
+            }
+          ],
+          "party": "Ridgeback Plumbing",
+          "txn_id": "1208",
+          "why": null
+        },
+        "fingerprint": "b911d0328ebc",
+        "id": 9,
+        "item_id": 9,
+        "operation": "update",
+        "txn_id": "1208",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "2,185.25",
+          "date": "2026-10-10",
+          "doc_number": "SUB-3109",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Harbor View Remodel",
+              "to_id": "81"
+            }
+          ],
+          "party": "Copperline Electric",
+          "txn_id": "1209",
+          "why": null
+        },
+        "fingerprint": "4d1486f3333c",
+        "id": 10,
+        "item_id": 10,
+        "operation": "update",
+        "txn_id": "1209",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "2,322.50",
+          "date": "2026-10-11",
+          "doc_number": "SUB-3110",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Juniper Street Duplex, Phase Two Interior Build-Out",
+              "to_id": "82"
+            }
+          ],
+          "party": "Northgate Framing and Finish Carpentry Contractors of the Upper Valley",
+          "txn_id": "1210",
+          "why": null
+        },
+        "fingerprint": "caa11287e70b",
+        "id": 11,
+        "item_id": 11,
+        "operation": "update",
+        "txn_id": "1210",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "2,459.75",
+          "date": "2026-10-12",
+          "doc_number": "SUB-3111",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Mill Pond ADU",
+              "to_id": "83"
+            }
+          ],
+          "party": "Ridgeback Plumbing",
+          "txn_id": "1211",
+          "why": null
+        },
+        "fingerprint": "ee1c7c926889",
+        "id": 12,
+        "item_id": 12,
+        "operation": "update",
+        "txn_id": "1211",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "2,597.00",
+          "date": "2026-10-13",
+          "doc_number": "SUB-3112",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Harbor View Remodel",
+              "to_id": "81"
+            }
+          ],
+          "party": "Copperline Electric",
+          "txn_id": "1212",
+          "why": null
+        },
+        "fingerprint": "ea48059e53f8",
+        "id": 13,
+        "item_id": 13,
+        "operation": "update",
+        "txn_id": "1212",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "2,734.25",
+          "date": "2026-10-14",
+          "doc_number": "SUB-3113",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Juniper Street Duplex, Phase Two Interior Build-Out",
+              "to_id": "82"
+            }
+          ],
+          "party": "Northgate Framing and Finish Carpentry Contractors of the Upper Valley",
+          "txn_id": "1213",
+          "why": null
+        },
+        "fingerprint": "9bf155e43e4d",
+        "id": 14,
+        "item_id": 14,
+        "operation": "update",
+        "txn_id": "1213",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "2,871.50",
+          "date": "2026-10-15",
+          "doc_number": "SUB-3114",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Mill Pond ADU",
+              "to_id": "83"
+            }
+          ],
+          "party": "Ridgeback Plumbing",
+          "txn_id": "1214",
+          "why": null
+        },
+        "fingerprint": "f729430b16a3",
+        "id": 15,
+        "item_id": 15,
+        "operation": "update",
+        "txn_id": "1214",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "3,008.75",
+          "date": "2026-10-16",
+          "doc_number": "SUB-3115",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Harbor View Remodel",
+              "to_id": "81"
+            }
+          ],
+          "party": "Copperline Electric",
+          "txn_id": "1215",
+          "why": null
+        },
+        "fingerprint": "cff985dea8f3",
+        "id": 16,
+        "item_id": 16,
+        "operation": "update",
+        "txn_id": "1215",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "3,146.00",
+          "date": "2026-10-17",
+          "doc_number": "SUB-3116",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Juniper Street Duplex, Phase Two Interior Build-Out",
+              "to_id": "82"
+            }
+          ],
+          "party": "Northgate Framing and Finish Carpentry Contractors of the Upper Valley",
+          "txn_id": "1216",
+          "why": null
+        },
+        "fingerprint": "c2a4df78daa4",
+        "id": 17,
+        "item_id": 17,
+        "operation": "update",
+        "txn_id": "1216",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "3,283.25",
+          "date": "2026-10-18",
+          "doc_number": "SUB-3117",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Mill Pond ADU",
+              "to_id": "83"
+            }
+          ],
+          "party": "Ridgeback Plumbing",
+          "txn_id": "1217",
+          "why": null
+        },
+        "fingerprint": "ad2a16abf3ec",
+        "id": 18,
+        "item_id": 18,
+        "operation": "update",
+        "txn_id": "1217",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "3,420.50",
+          "date": "2026-10-19",
+          "doc_number": "SUB-3118",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Harbor View Remodel",
+              "to_id": "81"
+            }
+          ],
+          "party": "Copperline Electric",
+          "txn_id": "1218",
+          "why": null
+        },
+        "fingerprint": "7c9747c8a2ea",
+        "id": 19,
+        "item_id": 19,
+        "operation": "update",
+        "txn_id": "1218",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "3,557.75",
+          "date": "2026-10-20",
+          "doc_number": "SUB-3119",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Juniper Street Duplex, Phase Two Interior Build-Out",
+              "to_id": "82"
+            }
+          ],
+          "party": "Northgate Framing and Finish Carpentry Contractors of the Upper Valley",
+          "txn_id": "1219",
+          "why": null
+        },
+        "fingerprint": "da493fb746b5",
+        "id": 20,
+        "item_id": 20,
+        "operation": "update",
+        "txn_id": "1219",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "3,695.00",
+          "date": "2026-10-21",
+          "doc_number": "SUB-3120",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Mill Pond ADU",
+              "to_id": "83"
+            }
+          ],
+          "party": "Ridgeback Plumbing",
+          "txn_id": "1220",
+          "why": null
+        },
+        "fingerprint": "4775171ecaa4",
+        "id": 21,
+        "item_id": 21,
+        "operation": "update",
+        "txn_id": "1220",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "3,832.25",
+          "date": "2026-10-22",
+          "doc_number": "SUB-3121",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Harbor View Remodel",
+              "to_id": "81"
+            }
+          ],
+          "party": "Copperline Electric",
+          "txn_id": "1221",
+          "why": null
+        },
+        "fingerprint": "bef9fa891971",
+        "id": 22,
+        "item_id": 22,
+        "operation": "update",
+        "txn_id": "1221",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "3,969.50",
+          "date": "2026-10-23",
+          "doc_number": "SUB-3122",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Juniper Street Duplex, Phase Two Interior Build-Out",
+              "to_id": "82"
+            }
+          ],
+          "party": "Northgate Framing and Finish Carpentry Contractors of the Upper Valley",
+          "txn_id": "1222",
+          "why": null
+        },
+        "fingerprint": "9ae8005b3b43",
+        "id": 23,
+        "item_id": 23,
+        "operation": "update",
+        "txn_id": "1222",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "4,106.75",
+          "date": "2026-10-24",
+          "doc_number": "SUB-3123",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Mill Pond ADU",
+              "to_id": "83"
+            }
+          ],
+          "party": "Ridgeback Plumbing",
+          "txn_id": "1223",
+          "why": null
+        },
+        "fingerprint": "6eca6bfe4529",
+        "id": 24,
+        "item_id": 24,
+        "operation": "update",
+        "txn_id": "1223",
+        "txn_type": "Bill"
+      },
+      {
+        "display": {
+          "amount": "4,244.00",
+          "date": "2026-10-25",
+          "doc_number": "SUB-3124",
+          "moves": [
+            {
+              "billable": "NotBillable",
+              "from": "(none)",
+              "from_id": null,
+              "line_nos": [
+                1
+              ],
+              "to": "Harbor View Remodel",
+              "to_id": "81"
+            }
+          ],
+          "party": "Copperline Electric",
+          "txn_id": "1224",
+          "why": null
+        },
+        "fingerprint": "af2e582f8821",
+        "id": 25,
+        "item_id": 25,
+        "operation": "update",
+        "txn_id": "1224",
+        "txn_type": "Bill"
+      }
+    ],
+    "layout": "link-customer",
+    "link": {
+      "count": 25,
+      "currency": null,
+      "reason": "Link subcontractor bills to their jobs",
+      "total": "65,325.00",
+      "txn_type": "Bill"
+    },
+    "period": "2026-10-01",
+    "schema": "qbo-change-set/4",
+    "status": "proposed",
+    "summary": "Link subcontractor bills to their jobs"
+  },
+  "operation": "preview",
+  "preview_id": "b6aaeb1eee08eafdecfcfbf6e6069ce0"
+}
