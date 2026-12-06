@@ -508,7 +508,7 @@ function LinkBody({ set, c }) {
 }
 
 const COMPACT_BODY = { apply: ApplyBody, link: LinkBody, uniform: UniformBody }
-const compactHeadline = set =>
+const compactTitle = set =>
   set.kind === 'apply' ? `${set.count} payments applied to open invoices` : set.kind === 'link' ? `${set.count} ${set.link.entity}s linked to a customer/job` : `${set.count} ${set.uniform.entity} changes, the same on each`
 
 // -- status and buttons ------------------------------------------------------------------------------------------------------
@@ -651,7 +651,7 @@ function ChangeSetView({ previewId, sessionId, set, store }) {
         h(
           'div',
           { 'data-change-set-headline': '', style: { fontWeight: 600 } },
-          isDestructive(card) ? `${card.operation.toUpperCase()} · ${card.entity}${card.txnId ? ` ${card.txnId}` : ''}${card.docNumber ? ` (${card.docNumber})` : ''}` : compact ? compactHeadline(set) : many ? `${card.entity} to ${card.operation}` : set.headline,
+          isDestructive(card) ? `${card.operation.toUpperCase()} · ${card.entity}${card.txnId ? ` ${card.txnId}` : ''}${card.docNumber ? ` (${card.docNumber})` : ''}` : compact ? compactTitle(set) : many ? `${card.entity} to ${card.operation}` : set.headline,
           many ? h('span', { 'data-carousel-position': '', style: { ...muted, fontWeight: 500, marginLeft: 8 } }, `${at + 1} of ${set.count}`) : null
         ),
         h('div', { style: { ...muted, fontSize: '0.6875rem' } }, [client, company, set.count > 1 ? `set of ${set.count}: ${set.headline.replace(/^\d+ changes?: ?/, '')}` : 'QuickBooks change set'].filter(Boolean).join(' · '))

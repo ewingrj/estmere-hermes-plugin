@@ -2,6 +2,7 @@
 // lines linked to a customer/job (`link-customer`). The plugin draws either as one table card only when the payload, rebuilt line for line into the gateway's
 // own text, IS the text; anything else (a changed character, a row that does not add up, an unknown layout) is the native card.
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, it } from 'node:test'
@@ -204,6 +205,12 @@ describe('lines linked to a customer/job (qbo-change-set/4, link-customer)', () 
 })
 
 describe('both: what the member runtime really sends, and a mixed set', () => {
+  it('review round 2: the shipped bundle (plugin.js, every src module concatenated) parses: no name is declared twice across modules', () => {
+    const run = spawnSync(process.execPath, ['--check', join(here, '../../plugin.js')], { encoding: 'utf8' })
+
+    assert.equal(run.status, 0, run.stderr)
+  })
+
   it('the real tool.complete event is read and the native approval for it is recognised as this preview', () => {
     for (const name of [...APPLY, ...LINK]) {
       const got = previewFromEvent(realEvent(name))
