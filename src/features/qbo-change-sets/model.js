@@ -267,6 +267,9 @@ function parseItem(item, text, position, setHead, schema) {
     else if (operation === 'create') {
         lines = shown.lines.map(line => ({ ...line, mark: 'add' }));
     }
+    if (strict && parsed) {
+        lines = lines.map(line => linkedLabel(line, parsed.fields));
+    }
     // `/3`: a journal entry has debit and credit columns even when no line is drawn (a memo-only edit), as the text has.
     const hasSides = strict ? entity === 'JournalEntry' : lines.some(line => line.side) || beforeLines.some(line => line.side);
     const sum = (side) => lines.filter(line => line.side === side).reduce((total, line) => total + cents(line.amount), 0);
@@ -657,7 +660,8 @@ export function textFields(verbatim, { operation, mainNumbers, hasBefore }) {
             const more = /^ {3}(was|now): (.*)$/.exec(line);
             if (more && cur) { cur.entry.full = cur.entry.full || {}; cur.entry.full[more[1]] = more[2]; cur.key = more[1]; continue; }
             if (/^ {8}\S/.test(line) && cur && cur.entry.full && cur.key) { cur.entry.full[cur.key] += ` ${line.trim()}`; continue; }
-            if (chars.length >= 49 && cols(45, 49) === ' -> ' && chars[20] === ' ') {
+            // a row whose AFTER column is empty ends at the arrow (the gateway strips trailing blanks): a new payment line has no account to show
+            if (chars[20] === ' ' && ((chars.length >= 49 && cols(45, 49) === ' -> ') || (chars.length === 48 && cols(45, 48) === ' ->'))) {
                 const entry = add(cols(0, 20).trim(), cols(21, 45).trim(), cols(49).trim(), null);
                 entry.row = true;
                 continue;
@@ -715,6 +719,26 @@ export function textFields(verbatim, { operation, mainNumbers, hasBefore }) {
         fields.push({ path, was, now });
     }
     return { fields, header, sets, unparsed };
+}
+const LINKED_NAMES = { Invoice: 'invoice', JournalEntry: 'journal entry', CreditMemo: 'credit memo', Bill: 'bill', VendorCredit: 'vendor credit' };
+/**
+ * A payment or bill-payment line has no account: it applies a transaction, which the text states in its exact fields (`Line[#k].LinkedTxn[#0].TxnId` and
+ * `.TxnType`). Such a line is labelled with what it applies (`applies invoice 2000`) instead of an unknown account. The label is only a name for the row:
+ * the row is still held to the text by its raw account (`-`), and the exact fields stay on the card.
+ */
+function linkedLabel(line, fields) {
+    if (line.rawAccount || line.account !== '?' || !Number.isInteger(line.no)) {
+        return line;
+    }
+    const at = `Line[#${line.no - 1}].LinkedTxn[#`;
+    const links = fields.filter(f => f.path.startsWith(at));
+    const id = links.find(f => f.path === `${at}0].TxnId`);
+    const type = links.find(f => f.path === `${at}0].TxnType`);
+    if (links.length !== 2 || !id || !type || !/^\d{1,18}$/.test(id.now) || !LINKED_NAMES[type.now]) {
+        return line;
+    }
+    const label = `applies ${LINKED_NAMES[type.now]} ${id.now}`;
+    return { ...line, account: label, linked: label };
 }
 const detailText = line => [line.klass ? `class ${line.klass}` : '', line.entity ? `name ${line.entity}` : '', line.note ? `memo ${line.note}` : ''].filter(Boolean).join(' | ') || '-';
 /** Does `value` read exactly as these wrapped chunks (Python textwrap: a break is a single space, or nothing where a long word was cut)? Case and spaces count. */
@@ -1007,12 +1031,25 @@ function compactHeadline(raw, count, entity, problems) {
     return headline;
 }
 /** The statement of an application card, as the gateway writes it (qbo_compact.apply_statement). */
-export function applyStatement(currency) {
+export function applyStatement(currency, journals = false) {
+    if (journals) {
+        return 'Apply payments to open invoices and journal entries: each payment below is applied to the invoices and journal entries listed under it. '
+            + 'Nothing else on these payments changes (amount, customer, date, deposit account and earlier applications stay as they are). A journal '
+            + 'entry\'s OPEN BEFORE is its open amount for the payment\'s customer on QuickBooks\' A/R aging detail report today. UNAPPLIED is what stays '
+            + `unapplied on the payment.${currency ? ` Amounts are in ${currency}.` : ''}`;
+    }
     return 'Apply payments to open invoices: each payment below is applied to the invoices listed under it. Nothing else on these payments changes '
         + `(amount, customer, date, deposit account and earlier applications stay as they are). UNAPPLIED is what stays unapplied on the payment.${currency ? ` Amounts are in ${currency}.` : ''}`;
 }
-const APPLY_HEAD = [`ITEM FINGERPRINT  ${'DATE'.padEnd(10)} ${'UNAPPLIED'.padStart(12)} PAYMENT | CUSTOMER`,
-    `     ${'INV DATE'.padEnd(10)} ${'OPEN BEFORE'.padStart(12)} ${'APPLIED'.padStart(12)} ${'OPEN AFTER'.padStart(12)} INVOICE`];
+const applyHead = journals => [`ITEM FINGERPRINT  ${'DATE'.padEnd(10)} ${'UNAPPLIED'.padStart(12)} PAYMENT | CUSTOMER`,
+    `     ${'INV DATE'.padEnd(10)} ${'OPEN BEFORE'.padStart(12)} ${'APPLIED'.padStart(12)} ${'OPEN AFTER'.padStart(12)} ${journals ? 'INVOICE OR JE' : 'INVOICE'}`];
+/** What one application row pays: an invoice (as before) or an A/R journal entry (true-up). */
+export const APPLIED_TYPES = new Set(['Invoice', 'JournalEntry']);
+/** The application's label, as the gateway writes it (qbo_compact.application_label). */
+export function applicationLabel(app) {
+    const kind = app.txnType === 'JournalEntry' ? 'Journal entry ' : '';
+    return app.docNumber ? `${kind}${app.docNumber} (Id ${app.invoiceId})` : `${kind}Id ${app.invoiceId}`;
+}
 /**
  * Customer payments applied to open invoices (`apply-payments`): each payment's row (its own fingerprint, date, what stays unapplied, id, reference,
  * customer) and one row per invoice it pays (date, open before, applied, open after), every value rebuilt into the gateway's text and compared line for line.
@@ -1034,7 +1071,7 @@ function parseApplyCard(raw, ledgerItems) {
     const items = ledgerItems.map((item, index) => {
         const d = isObj(item.display) ? item.display : {};
         const apps = (Array.isArray(d.applications) ? d.applications : []).filter(isObj).map(app => ({
-            invoiceId: safeText(app.invoice_id), docNumber: safeText(app.doc_number), date: safeText(app.date),
+            invoiceId: safeText(app.invoice_id), txnType: app.txn_type === undefined ? 'Invoice' : safeText(app.txn_type), docNumber: safeText(app.doc_number), date: safeText(app.date),
             openBefore: safeText(app.open_before), applied: safeText(app.applied), openAfter: safeText(app.open_after)
         }));
         const row = {
@@ -1042,7 +1079,7 @@ function parseApplyCard(raw, ledgerItems) {
             txnId: safeText(d.txn_id), ref: safeText(d.ref), date: safeText(d.date), customer: safeText(d.customer), unappliedAfter: safeText(d.unapplied_after),
             why: safeText(d.why), applications: apps, fieldsMore: 0
         };
-        const appsOk = apps.length > 0 && apps.length === (d.applications || []).length && apps.every(app => /^\d{1,18}$/.test(app.invoiceId)
+        const appsOk = apps.length > 0 && apps.length === (d.applications || []).length && apps.every(app => /^\d{1,18}$/.test(app.invoiceId) && APPLIED_TYPES.has(app.txnType)
             && [app.openBefore, app.applied, app.openAfter].every(v => MONEY_TEXT.test(v)) && textCents(app.openBefore) - textCents(app.applied) === textCents(app.openAfter)
             && textCents(app.applied) > 0 && textCents(app.openAfter) >= 0);
         if (!itemShapeOk(item, index, 'Payment', row.fingerprint) || !row.txnId || !MONEY_TEXT.test(row.unappliedAfter) || !appsOk
@@ -1050,7 +1087,7 @@ function parseApplyCard(raw, ledgerItems) {
             problems.push(`item ${index + 1} is not a row this card draws`);
         }
         for (const app of apps) {
-            open.set(app.invoiceId, textCents(app.openAfter));
+            open.set(`${app.txnType}:${app.invoiceId}`, textCents(app.openAfter)); // an invoice and a journal entry may share an Id number
             applied += textCents(app.applied);
         }
         left += textCents(row.unappliedAfter);
@@ -1065,23 +1102,28 @@ function parseApplyCard(raw, ledgerItems) {
     }
     const reason = safeText(a.reason);
     const currency = safeText(a.currency);
+    const journals = items.some(row => row.applications.some(app => app.txnType === 'JournalEntry'));
+    if ((a.journal_entries === true) !== journals) {
+        problems.push('the drawing model and its rows disagree on journal entries');
+    }
     const headline = compactHeadline(raw, count, 'Payment', problems);
     const rows = items.flatMap(row => [
         ...wrapRow([`Payment Id ${row.txnId}${row.ref ? ` (ref ${row.ref})` : ''}`, row.customer, ...(row.why ? [`why ${row.why}`] : [])].join(' | '),
             rowPrefix(row.position, row.fingerprint, row.date, row.unappliedAfter), 5),
-        ...row.applications.flatMap(app => wrapRow(app.docNumber ? `${app.docNumber} (Id ${app.invoiceId})` : `Id ${app.invoiceId}`,
+        ...row.applications.flatMap(app => wrapRow(applicationLabel(app),
             `     ${padRight(app.date || '-', 10)} ${cents12(app.openBefore)} ${cents12(app.applied)} ${cents12(app.openAfter)} `, 7))
     ]);
-    compare([lines[0], ...headLines, HEAVY, ...pyWrap(applyStatement(currency), WIDTH), ...(reason ? pyWrap(reason, WIDTH, 'Reason:  ', ' '.repeat(9)) : []),
-        RULE, ...APPLY_HEAD, ...rows, RULE, `${padLeft(`Total applied, ${count} payments`, 28)} ${cents12(total)}`,
-        ...pyWrap(`Invoices closed in full: ${a.closed} of ${a.invoices}. Unapplied left on these payments: ${unappliedLeft}.`, WIDTH), HEAVY, ...pyWrap(COMPACT_FOOTER, WIDTH)], lines, problems);
+    compare([lines[0], ...headLines, HEAVY, ...pyWrap(applyStatement(currency, journals), WIDTH), ...(reason ? pyWrap(reason, WIDTH, 'Reason:  ', ' '.repeat(9)) : []),
+        RULE, ...applyHead(journals), ...rows, RULE, `${padLeft(`Total applied, ${count} payments`, 28)} ${cents12(total)}`,
+        ...pyWrap(`${journals ? 'Invoices and journal entries' : 'Invoices'} closed in full: ${a.closed} of ${a.invoices}. Unapplied left on these payments: ${unappliedLeft}.`, WIDTH),
+        HEAVY, ...pyWrap(COMPACT_FOOTER, WIDTH)], lines, problems);
     const matches = problems.length === 0;
     for (const row of items) {
         row.matches = matches;
     }
     return {
         kind: 'apply', count, destructive: 0, fingerprint, head: readHead(headLines.join('\n')).head, headline,
-        items, problems, text, apply: { entity: 'Payment', reason, total, count, invoices: open.size, closed, unappliedLeft, currency }
+        items, problems, text, apply: { entity: 'Payment', reason, total, count, invoices: open.size, closed, unappliedLeft, currency, journals }
     };
 }
 /** The statement of a customer-link card, as the gateway writes it (qbo_compact.link_statement). */

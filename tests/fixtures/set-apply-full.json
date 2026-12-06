@@ -1,0 +1,961 @@
+{
+  "change_set": "QUICKBOOKS CHANGE SET [qbo-change-set/2] 11 changes fingerprint e33d0669f0b3\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nBooks:   QuickBooks has the books closed through 2026-08-31 and refuses\n         changes on or before it\nSet:     11 update Payment. One yes approves ALL of them, in this order.\n============================================================================\nITEM 1 of 11   fingerprint 0f1c562557a1\nChange:  UPDATE Payment Id 950\nDate:    2026-10-01\nReason:  Apply unapplied customer payment to the same customer's open AR\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nLine 1               NEW LINE                 ->\n----------------------------------------------------------------------------\nTHE ENTRY AFTER THIS CHANGE\n #  Account                                  Amount\n 1* -                                      2,400.00\n     -\n                       Sum of all lines     2,400.00\nQuickBooks' recorded total before this change: 2,400.00 (QuickBooks\nrecomputes it).\n* = a line this update changes\n----------------------------------------------------------------------------\nALSO CHANGES (exact fields, before -> after)\n Line[#0].LinkedTxn[#0].TxnId\n      (none) -> 3000\n Line[#0].LinkedTxn[#0].TxnType\n      (none) -> Invoice\n----------------------------------------------------------------------------\n============================================================================\nITEM 2 of 11   fingerprint 877b811cb684\nChange:  UPDATE Payment Id 951\nDate:    2026-10-02\nReason:  Apply unapplied customer payment to the same customer's open AR\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nLine 1               NEW LINE                 ->\nLine 2               NEW LINE                 ->\n----------------------------------------------------------------------------\nTHE ENTRY AFTER THIS CHANGE\n #  Account                                  Amount\n 1* -                                      2,537.50\n     -\n 2* -                                        195.00\n     -\n                       Sum of all lines     2,732.50\nQuickBooks' recorded total before this change: 2,732.50 (QuickBooks\nrecomputes it).\n* = a line this update changes\n----------------------------------------------------------------------------\nALSO CHANGES (exact fields, before -> after)\n Line[#0].LinkedTxn[#0].TxnId\n      (none) -> 3002\n Line[#0].LinkedTxn[#0].TxnType\n      (none) -> Invoice\n Line[#1].LinkedTxn[#0].TxnId\n      (none) -> 3003\n Line[#1].LinkedTxn[#0].TxnType\n      (none) -> Invoice\n----------------------------------------------------------------------------\n============================================================================\nITEM 3 of 11   fingerprint 8d9d47f7f573\nChange:  UPDATE Payment Id 952\nDate:    2026-10-03\nReason:  Apply unapplied customer payment to the same customer's open AR\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nLine 1               NEW LINE                 ->\nLine 2               NEW LINE                 ->\n----------------------------------------------------------------------------\nTHE ENTRY AFTER THIS CHANGE\n #  Account                                  Amount\n 1* -                                      2,675.00\n     -\n 2* -                                        350.00\n     -\n                       Sum of all lines     3,025.00\nQuickBooks' recorded total before this change: 3,025.00 (QuickBooks\nrecomputes it).\n* = a line this update changes\n----------------------------------------------------------------------------\nALSO CHANGES (exact fields, before -> after)\n Line[#0].LinkedTxn[#0].TxnId\n      (none) -> 3004\n Line[#0].LinkedTxn[#0].TxnType\n      (none) -> Invoice\n Line[#1].LinkedTxn[#0].TxnId\n      (none) -> 3502\n Line[#1].LinkedTxn[#0].TxnType\n      (none) -> JournalEntry\n----------------------------------------------------------------------------\n============================================================================\nITEM 4 of 11   fingerprint 22e2c57ea314\nChange:  UPDATE Payment Id 953\nDate:    2026-10-04\nReason:  Apply unapplied customer payment to the same customer's open AR\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nLine 1               NEW LINE                 ->\n----------------------------------------------------------------------------\nTHE ENTRY AFTER THIS CHANGE\n #  Account                                  Amount\n 1* -                                      2,812.50\n     -\n                       Sum of all lines     2,812.50\nQuickBooks' recorded total before this change: 2,812.50 (QuickBooks\nrecomputes it).\n* = a line this update changes\n----------------------------------------------------------------------------\nALSO CHANGES (exact fields, before -> after)\n Line[#0].LinkedTxn[#0].TxnId\n      (none) -> 3006\n Line[#0].LinkedTxn[#0].TxnType\n      (none) -> Invoice\n----------------------------------------------------------------------------\n============================================================================\nITEM 5 of 11   fingerprint d4e86af8a1cf\nChange:  UPDATE Payment Id 954\nDate:    2026-10-05\nReason:  Apply unapplied customer payment to the same customer's open AR\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nLine 1               NEW LINE                 ->\n----------------------------------------------------------------------------\nTHE ENTRY AFTER THIS CHANGE\n #  Account                                  Amount\n 1* -                                      2,950.00\n     -\n                       Sum of all lines     2,950.00\nQuickBooks' recorded total before this change: 2,950.00 (QuickBooks\nrecomputes it).\n* = a line this update changes\n----------------------------------------------------------------------------\nALSO CHANGES (exact fields, before -> after)\n Line[#0].LinkedTxn[#0].TxnId\n      (none) -> 3008\n Line[#0].LinkedTxn[#0].TxnType\n      (none) -> Invoice\n----------------------------------------------------------------------------\n============================================================================\nITEM 6 of 11   fingerprint ae21fd7bdac5\nChange:  UPDATE Payment Id 955\nDate:    2026-10-06\nReason:  Apply unapplied customer payment to the same customer's open AR\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nLine 1               NEW LINE                 ->\n----------------------------------------------------------------------------\nTHE ENTRY AFTER THIS CHANGE\n #  Account                                  Amount\n 1* -                                      3,087.50\n     -\n                       Sum of all lines     3,087.50\nQuickBooks' recorded total before this change: 3,087.50 (QuickBooks\nrecomputes it).\n* = a line this update changes\n----------------------------------------------------------------------------\nALSO CHANGES (exact fields, before -> after)\n Line[#0].LinkedTxn[#0].TxnId\n      (none) -> 3010\n Line[#0].LinkedTxn[#0].TxnType\n      (none) -> Invoice\n----------------------------------------------------------------------------\n============================================================================\nITEM 7 of 11   fingerprint 7bb88b0b6d9c\nChange:  UPDATE Payment Id 956\nDate:    2026-10-07\nReason:  Apply unapplied customer payment to the same customer's open AR\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nLine 1               NEW LINE                 ->\n----------------------------------------------------------------------------\nTHE ENTRY AFTER THIS CHANGE\n #  Account                                  Amount\n 1* -                                      3,225.00\n     -\n                       Sum of all lines     3,225.00\nQuickBooks' recorded total before this change: 3,225.00 (QuickBooks\nrecomputes it).\n* = a line this update changes\n----------------------------------------------------------------------------\nALSO CHANGES (exact fields, before -> after)\n Line[#0].LinkedTxn[#0].TxnId\n      (none) -> 3012\n Line[#0].LinkedTxn[#0].TxnType\n      (none) -> Invoice\n----------------------------------------------------------------------------\n============================================================================\nITEM 8 of 11   fingerprint c0f528a94cc9\nChange:  UPDATE Payment Id 957\nDate:    2026-10-08\nReason:  Apply unapplied customer payment to the same customer's open AR\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nLine 1               NEW LINE                 ->\nLine 2               NEW LINE                 ->\n----------------------------------------------------------------------------\nTHE ENTRY AFTER THIS CHANGE\n #  Account                                  Amount\n 1* -                                      3,362.50\n     -\n 2* -                                        450.00\n     -\n                       Sum of all lines     3,812.50\nQuickBooks' recorded total before this change: 3,812.50 (QuickBooks\nrecomputes it).\n* = a line this update changes\n----------------------------------------------------------------------------\nALSO CHANGES (exact fields, before -> after)\n Line[#0].LinkedTxn[#0].TxnId\n      (none) -> 3014\n Line[#0].LinkedTxn[#0].TxnType\n      (none) -> Invoice\n Line[#1].LinkedTxn[#0].TxnId\n      (none) -> 3507\n Line[#1].LinkedTxn[#0].TxnType\n      (none) -> JournalEntry\n----------------------------------------------------------------------------\n============================================================================\nITEM 9 of 11   fingerprint 9ceb7a45044d\nChange:  UPDATE Payment Id 958\nDate:    2026-10-09\nReason:  Apply unapplied customer payment to the same customer's open AR\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nLine 1               NEW LINE                 ->\nLine 2               NEW LINE                 ->\nLine 3               NEW LINE                 ->\n----------------------------------------------------------------------------\nTHE ENTRY AFTER THIS CHANGE\n #  Account                                  Amount\n 1* -                                      3,500.00\n     -\n 2* -                                        300.00\n     -\n 3* -                                        470.00\n     -\n                       Sum of all lines     4,270.00\nQuickBooks' recorded total before this change: 4,270.00 (QuickBooks\nrecomputes it).\n* = a line this update changes\n----------------------------------------------------------------------------\nALSO CHANGES (exact fields, before -> after)\n Line[#0].LinkedTxn[#0].TxnId\n      (none) -> 3016\n Line[#0].LinkedTxn[#0].TxnType\n      (none) -> Invoice\n Line[#1].LinkedTxn[#0].TxnId\n      (none) -> 3017\n Line[#1].LinkedTxn[#0].TxnType\n      (none) -> Invoice\n Line[#2].LinkedTxn[#0].TxnId\n      (none) -> 3508\n Line[#2].LinkedTxn[#0].TxnType\n      (none) -> JournalEntry\n----------------------------------------------------------------------------\n============================================================================\nITEM 10 of 11   fingerprint 2a4dc9c55000\nChange:  UPDATE Payment Id 959\nDate:    2026-10-10\nReason:  Apply unapplied customer payment to the same customer's open AR\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nLine 1               NEW LINE                 ->\n----------------------------------------------------------------------------\nTHE ENTRY AFTER THIS CHANGE\n #  Account                                  Amount\n 1* -                                      3,637.50\n     -\n                       Sum of all lines     3,637.50\nQuickBooks' recorded total before this change: 3,637.50 (QuickBooks\nrecomputes it).\n* = a line this update changes\n----------------------------------------------------------------------------\nALSO CHANGES (exact fields, before -> after)\n Line[#0].LinkedTxn[#0].TxnId\n      (none) -> 3018\n Line[#0].LinkedTxn[#0].TxnType\n      (none) -> Invoice\n----------------------------------------------------------------------------\n============================================================================\nITEM 11 of 11   fingerprint a3c478cdd08a\nChange:  UPDATE Payment Id 960\nDate:    2026-10-11\nReason:  Apply unapplied customer payment to the same customer's open AR\n----------------------------------------------------------------------------\nWHAT CHANGES         BEFORE                   ->  AFTER\nLine 1               NEW LINE                 ->\n----------------------------------------------------------------------------\nTHE ENTRY AFTER THIS CHANGE\n #  Account                                  Amount\n 1* -                                      3,775.00\n     -\n                       Sum of all lines     3,775.00\nQuickBooks' recorded total before this change: 3,775.00 (QuickBooks\nrecomputes it).\n* = a line this update changes\n----------------------------------------------------------------------------\nALSO CHANGES (exact fields, before -> after)\n Line[#0].LinkedTxn[#0].TxnId\n      (none) -> 3020\n Line[#0].LinkedTxn[#0].TxnType\n      (none) -> Invoice\n----------------------------------------------------------------------------\n============================================================================\nNothing is sent to QuickBooks until you approve. Each change is checked,\nwritten and read back on its own; one can fail while the others go through.",
+  "closing_date": "2026-08-31",
+  "count": 11,
+  "expires_in_seconds": 900,
+  "fingerprint": "e33d0669f0b3",
+  "items": [
+    {
+      "entity": "Payment",
+      "fingerprint": "0f1c562557a1",
+      "id": "950",
+      "item_id": 1,
+      "operation": "update",
+      "summary": "Apply unapplied customer payment to the same customer's open AR"
+    },
+    {
+      "entity": "Payment",
+      "fingerprint": "877b811cb684",
+      "id": "951",
+      "item_id": 2,
+      "operation": "update",
+      "summary": "Apply unapplied customer payment to the same customer's open AR"
+    },
+    {
+      "entity": "Payment",
+      "fingerprint": "8d9d47f7f573",
+      "id": "952",
+      "item_id": 3,
+      "operation": "update",
+      "summary": "Apply unapplied customer payment to the same customer's open AR"
+    },
+    {
+      "entity": "Payment",
+      "fingerprint": "22e2c57ea314",
+      "id": "953",
+      "item_id": 4,
+      "operation": "update",
+      "summary": "Apply unapplied customer payment to the same customer's open AR"
+    },
+    {
+      "entity": "Payment",
+      "fingerprint": "d4e86af8a1cf",
+      "id": "954",
+      "item_id": 5,
+      "operation": "update",
+      "summary": "Apply unapplied customer payment to the same customer's open AR"
+    },
+    {
+      "entity": "Payment",
+      "fingerprint": "ae21fd7bdac5",
+      "id": "955",
+      "item_id": 6,
+      "operation": "update",
+      "summary": "Apply unapplied customer payment to the same customer's open AR"
+    },
+    {
+      "entity": "Payment",
+      "fingerprint": "7bb88b0b6d9c",
+      "id": "956",
+      "item_id": 7,
+      "operation": "update",
+      "summary": "Apply unapplied customer payment to the same customer's open AR"
+    },
+    {
+      "entity": "Payment",
+      "fingerprint": "c0f528a94cc9",
+      "id": "957",
+      "item_id": 8,
+      "operation": "update",
+      "summary": "Apply unapplied customer payment to the same customer's open AR"
+    },
+    {
+      "entity": "Payment",
+      "fingerprint": "9ceb7a45044d",
+      "id": "958",
+      "item_id": 9,
+      "operation": "update",
+      "summary": "Apply unapplied customer payment to the same customer's open AR"
+    },
+    {
+      "entity": "Payment",
+      "fingerprint": "2a4dc9c55000",
+      "id": "959",
+      "item_id": 10,
+      "operation": "update",
+      "summary": "Apply unapplied customer payment to the same customer's open AR"
+    },
+    {
+      "entity": "Payment",
+      "fingerprint": "a3c478cdd08a",
+      "id": "960",
+      "item_id": 11,
+      "operation": "update",
+      "summary": "Apply unapplied customer payment to the same customer's open AR"
+    }
+  ],
+  "ledger_change_set": {
+    "count": 11,
+    "digest": "0c864b65cd715a4f82f9547c841e5637372716b10def90a88a67bcb423569b0d",
+    "entity": "acme-co",
+    "fingerprint": "e33d0669f0b3",
+    "headline": "11 changes: 11 update Payment",
+    "id": "a7fb976606a072169f8827889bef35e5",
+    "items": [
+      {
+        "after": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 1 for the final invoice",
+            "TxnDate": "2026-10-01"
+          }
+        },
+        "before": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 1 for the final invoice",
+            "TxnDate": "2026-10-01"
+          }
+        },
+        "display": {
+          "amount": 2400.0,
+          "balanced": null,
+          "before_date": "2026-10-01",
+          "before_lines": [],
+          "before_memo": "Receipt 1 for the final invoice",
+          "date": "2026-10-01",
+          "details": {
+            "sync_token": "2",
+            "txn_id": "950",
+            "txn_type": "Payment"
+          },
+          "doc_number": null,
+          "line_count": 1,
+          "lines": [
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 2400.0,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 1,
+              "posting_type": null
+            }
+          ],
+          "memo": "Receipt 1 for the final invoice",
+          "op": "update_txn",
+          "operation": "update_txn",
+          "totals": {
+            "amount": 2400.0,
+            "credit": 0.0,
+            "debit": 0.0
+          },
+          "txn": {
+            "doc_number": null,
+            "id": "950",
+            "lines": 1,
+            "type": "Payment"
+          },
+          "txn_id": "950",
+          "unchanged_lines": 0,
+          "why": {
+            "text": "Apply unapplied customer payment to the same customer's open AR"
+          }
+        },
+        "evidence": "Apply unapplied customer payment to the same customer's open AR",
+        "fingerprint": "0f1c562557a1",
+        "id": 1,
+        "item_id": 1,
+        "operation": "update",
+        "status": "proposed",
+        "sync_token": "2",
+        "txn_id": "950",
+        "txn_type": "Payment"
+      },
+      {
+        "after": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 2 for the final invoice",
+            "TxnDate": "2026-10-02"
+          }
+        },
+        "before": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 2 for the final invoice",
+            "TxnDate": "2026-10-02"
+          }
+        },
+        "display": {
+          "amount": 2732.5,
+          "balanced": null,
+          "before_date": "2026-10-02",
+          "before_lines": [],
+          "before_memo": "Receipt 2 for the final invoice",
+          "date": "2026-10-02",
+          "details": {
+            "sync_token": "2",
+            "txn_id": "951",
+            "txn_type": "Payment"
+          },
+          "doc_number": null,
+          "line_count": 2,
+          "lines": [
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 2537.5,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 1,
+              "posting_type": null
+            },
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 195.0,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 2,
+              "posting_type": null
+            }
+          ],
+          "memo": "Receipt 2 for the final invoice",
+          "op": "update_txn",
+          "operation": "update_txn",
+          "totals": {
+            "amount": 2732.5,
+            "credit": 0.0,
+            "debit": 0.0
+          },
+          "txn": {
+            "doc_number": null,
+            "id": "951",
+            "lines": 2,
+            "type": "Payment"
+          },
+          "txn_id": "951",
+          "unchanged_lines": 0,
+          "why": {
+            "text": "Apply unapplied customer payment to the same customer's open AR"
+          }
+        },
+        "evidence": "Apply unapplied customer payment to the same customer's open AR",
+        "fingerprint": "877b811cb684",
+        "id": 2,
+        "item_id": 2,
+        "operation": "update",
+        "status": "proposed",
+        "sync_token": "2",
+        "txn_id": "951",
+        "txn_type": "Payment"
+      },
+      {
+        "after": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 3 for the final invoice",
+            "TxnDate": "2026-10-03"
+          }
+        },
+        "before": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 3 for the final invoice",
+            "TxnDate": "2026-10-03"
+          }
+        },
+        "display": {
+          "amount": 3025.0,
+          "balanced": null,
+          "before_date": "2026-10-03",
+          "before_lines": [],
+          "before_memo": "Receipt 3 for the final invoice",
+          "date": "2026-10-03",
+          "details": {
+            "sync_token": "2",
+            "txn_id": "952",
+            "txn_type": "Payment"
+          },
+          "doc_number": null,
+          "line_count": 2,
+          "lines": [
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 2675.0,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 1,
+              "posting_type": null
+            },
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 350.0,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 2,
+              "posting_type": null
+            }
+          ],
+          "memo": "Receipt 3 for the final invoice",
+          "op": "update_txn",
+          "operation": "update_txn",
+          "totals": {
+            "amount": 3025.0,
+            "credit": 0.0,
+            "debit": 0.0
+          },
+          "txn": {
+            "doc_number": null,
+            "id": "952",
+            "lines": 2,
+            "type": "Payment"
+          },
+          "txn_id": "952",
+          "unchanged_lines": 0,
+          "why": {
+            "text": "Apply unapplied customer payment to the same customer's open AR"
+          }
+        },
+        "evidence": "Apply unapplied customer payment to the same customer's open AR",
+        "fingerprint": "8d9d47f7f573",
+        "id": 3,
+        "item_id": 3,
+        "operation": "update",
+        "status": "proposed",
+        "sync_token": "2",
+        "txn_id": "952",
+        "txn_type": "Payment"
+      },
+      {
+        "after": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 4 for the final invoice",
+            "TxnDate": "2026-10-04"
+          }
+        },
+        "before": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 4 for the final invoice",
+            "TxnDate": "2026-10-04"
+          }
+        },
+        "display": {
+          "amount": 2812.5,
+          "balanced": null,
+          "before_date": "2026-10-04",
+          "before_lines": [],
+          "before_memo": "Receipt 4 for the final invoice",
+          "date": "2026-10-04",
+          "details": {
+            "sync_token": "2",
+            "txn_id": "953",
+            "txn_type": "Payment"
+          },
+          "doc_number": null,
+          "line_count": 1,
+          "lines": [
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 2812.5,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 1,
+              "posting_type": null
+            }
+          ],
+          "memo": "Receipt 4 for the final invoice",
+          "op": "update_txn",
+          "operation": "update_txn",
+          "totals": {
+            "amount": 2812.5,
+            "credit": 0.0,
+            "debit": 0.0
+          },
+          "txn": {
+            "doc_number": null,
+            "id": "953",
+            "lines": 1,
+            "type": "Payment"
+          },
+          "txn_id": "953",
+          "unchanged_lines": 0,
+          "why": {
+            "text": "Apply unapplied customer payment to the same customer's open AR"
+          }
+        },
+        "evidence": "Apply unapplied customer payment to the same customer's open AR",
+        "fingerprint": "22e2c57ea314",
+        "id": 4,
+        "item_id": 4,
+        "operation": "update",
+        "status": "proposed",
+        "sync_token": "2",
+        "txn_id": "953",
+        "txn_type": "Payment"
+      },
+      {
+        "after": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 5 for the final invoice",
+            "TxnDate": "2026-10-05"
+          }
+        },
+        "before": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 5 for the final invoice",
+            "TxnDate": "2026-10-05"
+          }
+        },
+        "display": {
+          "amount": 2950.0,
+          "balanced": null,
+          "before_date": "2026-10-05",
+          "before_lines": [],
+          "before_memo": "Receipt 5 for the final invoice",
+          "date": "2026-10-05",
+          "details": {
+            "sync_token": "2",
+            "txn_id": "954",
+            "txn_type": "Payment"
+          },
+          "doc_number": null,
+          "line_count": 1,
+          "lines": [
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 2950.0,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 1,
+              "posting_type": null
+            }
+          ],
+          "memo": "Receipt 5 for the final invoice",
+          "op": "update_txn",
+          "operation": "update_txn",
+          "totals": {
+            "amount": 2950.0,
+            "credit": 0.0,
+            "debit": 0.0
+          },
+          "txn": {
+            "doc_number": null,
+            "id": "954",
+            "lines": 1,
+            "type": "Payment"
+          },
+          "txn_id": "954",
+          "unchanged_lines": 0,
+          "why": {
+            "text": "Apply unapplied customer payment to the same customer's open AR"
+          }
+        },
+        "evidence": "Apply unapplied customer payment to the same customer's open AR",
+        "fingerprint": "d4e86af8a1cf",
+        "id": 5,
+        "item_id": 5,
+        "operation": "update",
+        "status": "proposed",
+        "sync_token": "2",
+        "txn_id": "954",
+        "txn_type": "Payment"
+      },
+      {
+        "after": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 6 for the final invoice",
+            "TxnDate": "2026-10-06"
+          }
+        },
+        "before": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 6 for the final invoice",
+            "TxnDate": "2026-10-06"
+          }
+        },
+        "display": {
+          "amount": 3087.5,
+          "balanced": null,
+          "before_date": "2026-10-06",
+          "before_lines": [],
+          "before_memo": "Receipt 6 for the final invoice",
+          "date": "2026-10-06",
+          "details": {
+            "sync_token": "2",
+            "txn_id": "955",
+            "txn_type": "Payment"
+          },
+          "doc_number": null,
+          "line_count": 1,
+          "lines": [
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 3087.5,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 1,
+              "posting_type": null
+            }
+          ],
+          "memo": "Receipt 6 for the final invoice",
+          "op": "update_txn",
+          "operation": "update_txn",
+          "totals": {
+            "amount": 3087.5,
+            "credit": 0.0,
+            "debit": 0.0
+          },
+          "txn": {
+            "doc_number": null,
+            "id": "955",
+            "lines": 1,
+            "type": "Payment"
+          },
+          "txn_id": "955",
+          "unchanged_lines": 0,
+          "why": {
+            "text": "Apply unapplied customer payment to the same customer's open AR"
+          }
+        },
+        "evidence": "Apply unapplied customer payment to the same customer's open AR",
+        "fingerprint": "ae21fd7bdac5",
+        "id": 6,
+        "item_id": 6,
+        "operation": "update",
+        "status": "proposed",
+        "sync_token": "2",
+        "txn_id": "955",
+        "txn_type": "Payment"
+      },
+      {
+        "after": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 7 for the final invoice",
+            "TxnDate": "2026-10-07"
+          }
+        },
+        "before": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 7 for the final invoice",
+            "TxnDate": "2026-10-07"
+          }
+        },
+        "display": {
+          "amount": 3225.0,
+          "balanced": null,
+          "before_date": "2026-10-07",
+          "before_lines": [],
+          "before_memo": "Receipt 7 for the final invoice",
+          "date": "2026-10-07",
+          "details": {
+            "sync_token": "2",
+            "txn_id": "956",
+            "txn_type": "Payment"
+          },
+          "doc_number": null,
+          "line_count": 1,
+          "lines": [
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 3225.0,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 1,
+              "posting_type": null
+            }
+          ],
+          "memo": "Receipt 7 for the final invoice",
+          "op": "update_txn",
+          "operation": "update_txn",
+          "totals": {
+            "amount": 3225.0,
+            "credit": 0.0,
+            "debit": 0.0
+          },
+          "txn": {
+            "doc_number": null,
+            "id": "956",
+            "lines": 1,
+            "type": "Payment"
+          },
+          "txn_id": "956",
+          "unchanged_lines": 0,
+          "why": {
+            "text": "Apply unapplied customer payment to the same customer's open AR"
+          }
+        },
+        "evidence": "Apply unapplied customer payment to the same customer's open AR",
+        "fingerprint": "7bb88b0b6d9c",
+        "id": 7,
+        "item_id": 7,
+        "operation": "update",
+        "status": "proposed",
+        "sync_token": "2",
+        "txn_id": "956",
+        "txn_type": "Payment"
+      },
+      {
+        "after": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 8 for the final invoice",
+            "TxnDate": "2026-10-08"
+          }
+        },
+        "before": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 8 for the final invoice",
+            "TxnDate": "2026-10-08"
+          }
+        },
+        "display": {
+          "amount": 3812.5,
+          "balanced": null,
+          "before_date": "2026-10-08",
+          "before_lines": [],
+          "before_memo": "Receipt 8 for the final invoice",
+          "date": "2026-10-08",
+          "details": {
+            "sync_token": "2",
+            "txn_id": "957",
+            "txn_type": "Payment"
+          },
+          "doc_number": null,
+          "line_count": 2,
+          "lines": [
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 3362.5,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 1,
+              "posting_type": null
+            },
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 450.0,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 2,
+              "posting_type": null
+            }
+          ],
+          "memo": "Receipt 8 for the final invoice",
+          "op": "update_txn",
+          "operation": "update_txn",
+          "totals": {
+            "amount": 3812.5,
+            "credit": 0.0,
+            "debit": 0.0
+          },
+          "txn": {
+            "doc_number": null,
+            "id": "957",
+            "lines": 2,
+            "type": "Payment"
+          },
+          "txn_id": "957",
+          "unchanged_lines": 0,
+          "why": {
+            "text": "Apply unapplied customer payment to the same customer's open AR"
+          }
+        },
+        "evidence": "Apply unapplied customer payment to the same customer's open AR",
+        "fingerprint": "c0f528a94cc9",
+        "id": 8,
+        "item_id": 8,
+        "operation": "update",
+        "status": "proposed",
+        "sync_token": "2",
+        "txn_id": "957",
+        "txn_type": "Payment"
+      },
+      {
+        "after": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 9 for the final invoice",
+            "TxnDate": "2026-10-09"
+          }
+        },
+        "before": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 9 for the final invoice",
+            "TxnDate": "2026-10-09"
+          }
+        },
+        "display": {
+          "amount": 4270.0,
+          "balanced": null,
+          "before_date": "2026-10-09",
+          "before_lines": [],
+          "before_memo": "Receipt 9 for the final invoice",
+          "date": "2026-10-09",
+          "details": {
+            "sync_token": "2",
+            "txn_id": "958",
+            "txn_type": "Payment"
+          },
+          "doc_number": null,
+          "line_count": 3,
+          "lines": [
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 3500.0,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 1,
+              "posting_type": null
+            },
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 300.0,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 2,
+              "posting_type": null
+            },
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 470.0,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 3,
+              "posting_type": null
+            }
+          ],
+          "memo": "Receipt 9 for the final invoice",
+          "op": "update_txn",
+          "operation": "update_txn",
+          "totals": {
+            "amount": 4270.0,
+            "credit": 0.0,
+            "debit": 0.0
+          },
+          "txn": {
+            "doc_number": null,
+            "id": "958",
+            "lines": 3,
+            "type": "Payment"
+          },
+          "txn_id": "958",
+          "unchanged_lines": 0,
+          "why": {
+            "text": "Apply unapplied customer payment to the same customer's open AR"
+          }
+        },
+        "evidence": "Apply unapplied customer payment to the same customer's open AR",
+        "fingerprint": "9ceb7a45044d",
+        "id": 9,
+        "item_id": 9,
+        "operation": "update",
+        "status": "proposed",
+        "sync_token": "2",
+        "txn_id": "958",
+        "txn_type": "Payment"
+      },
+      {
+        "after": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 10 for the final invoice",
+            "TxnDate": "2026-10-10"
+          }
+        },
+        "before": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 10 for the final invoice",
+            "TxnDate": "2026-10-10"
+          }
+        },
+        "display": {
+          "amount": 3637.5,
+          "balanced": null,
+          "before_date": "2026-10-10",
+          "before_lines": [],
+          "before_memo": "Receipt 10 for the final invoice",
+          "date": "2026-10-10",
+          "details": {
+            "sync_token": "2",
+            "txn_id": "959",
+            "txn_type": "Payment"
+          },
+          "doc_number": null,
+          "line_count": 1,
+          "lines": [
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 3637.5,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 1,
+              "posting_type": null
+            }
+          ],
+          "memo": "Receipt 10 for the final invoice",
+          "op": "update_txn",
+          "operation": "update_txn",
+          "totals": {
+            "amount": 3637.5,
+            "credit": 0.0,
+            "debit": 0.0
+          },
+          "txn": {
+            "doc_number": null,
+            "id": "959",
+            "lines": 1,
+            "type": "Payment"
+          },
+          "txn_id": "959",
+          "unchanged_lines": 0,
+          "why": {
+            "text": "Apply unapplied customer payment to the same customer's open AR"
+          }
+        },
+        "evidence": "Apply unapplied customer payment to the same customer's open AR",
+        "fingerprint": "2a4dc9c55000",
+        "id": 10,
+        "item_id": 10,
+        "operation": "update",
+        "status": "proposed",
+        "sync_token": "2",
+        "txn_id": "959",
+        "txn_type": "Payment"
+      },
+      {
+        "after": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 11 for the final invoice",
+            "TxnDate": "2026-10-11"
+          }
+        },
+        "before": {
+          "op": "update_txn",
+          "txn": {
+            "PrivateNote": "Receipt 11 for the final invoice",
+            "TxnDate": "2026-10-11"
+          }
+        },
+        "display": {
+          "amount": 3775.0,
+          "balanced": null,
+          "before_date": "2026-10-11",
+          "before_lines": [],
+          "before_memo": "Receipt 11 for the final invoice",
+          "date": "2026-10-11",
+          "details": {
+            "sync_token": "2",
+            "txn_id": "960",
+            "txn_type": "Payment"
+          },
+          "doc_number": null,
+          "line_count": 1,
+          "lines": [
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 3775.0,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 1,
+              "posting_type": null
+            }
+          ],
+          "memo": "Receipt 11 for the final invoice",
+          "op": "update_txn",
+          "operation": "update_txn",
+          "totals": {
+            "amount": 3775.0,
+            "credit": 0.0,
+            "debit": 0.0
+          },
+          "txn": {
+            "doc_number": null,
+            "id": "960",
+            "lines": 1,
+            "type": "Payment"
+          },
+          "txn_id": "960",
+          "unchanged_lines": 0,
+          "why": {
+            "text": "Apply unapplied customer payment to the same customer's open AR"
+          }
+        },
+        "evidence": "Apply unapplied customer payment to the same customer's open AR",
+        "fingerprint": "a3c478cdd08a",
+        "id": 11,
+        "item_id": 11,
+        "operation": "update",
+        "status": "proposed",
+        "sync_token": "2",
+        "txn_id": "960",
+        "txn_type": "Payment"
+      }
+    ],
+    "layout": "full",
+    "period": "2026-10-01",
+    "schema": "qbo-change-set/3",
+    "status": "proposed",
+    "summary": "11 changes: 11 update Payment"
+  },
+  "operation": "preview",
+  "preview_id": "a7fb976606a072169f8827889bef35e5"
+}
