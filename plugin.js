@@ -950,7 +950,7 @@ function parseUniformCard(raw, ledgerItems) {
     }
     return {
         kind: 'uniform', count, destructive: 0, fingerprint, head: readHead(headLines.join('\n')).head,
-        headline: safeText(ledger.headline) || `${count} changes`, items, problems, text,
+        headline: compactHeadline(raw, count, entity, problems), items, problems, text,
         uniform: { entity, from: safeText(u.from), to: safeText(u.to), fromId: safeText(u.from_id), toId: safeText(u.to_id), reason, total, count, currency }
     };
 }
@@ -999,6 +999,18 @@ function compare(rebuilt, lines, problems) {
     }
 }
 const itemShapeOk = (item, index, entity, fingerprint) => item.item_id === index + 1 && item.operation === 'update' && safeText(item.txn_type) === entity && /^[0-9a-f]{12}$/.test(fingerprint);
+/** The separators a compact row is built from: a value holding one could be read as two fields with the same text (review round 1), so it is never drawn. */
+const SEPARATORS = [' | ', ' -> ', ', billable status stays '];
+const ambiguous = (...values) => values.some(value => SEPARATORS.some(sep => value.includes(sep)));
+const BILLABLE = new Set(['Billable', 'NotBillable']);
+/** The subtitle is the validated count and entity, never the payload's own headline (review round 1): a headline that says anything else is a problem. */
+function compactHeadline(raw, count, entity, problems) {
+    const headline = `${count} changes: ${count} update ${entity}`;
+    if (raw.ledger.headline !== headline) {
+        problems.push('the drawing model\'s headline is not the set the text shows');
+    }
+    return headline;
+}
 /** The statement of an application card, as the gateway writes it (qbo_compact.apply_statement). */
 function applyStatement(currency) {
     return 'Apply payments to open invoices: each payment below is applied to the invoices listed under it. Nothing else on these payments changes '
@@ -1038,7 +1050,8 @@ function parseApplyCard(raw, ledgerItems) {
         const appsOk = apps.length > 0 && apps.length === (d.applications || []).length && apps.every(app => /^\d{1,18}$/.test(app.invoiceId)
             && [app.openBefore, app.applied, app.openAfter].every(v => MONEY_TEXT.test(v)) && textCents(app.openBefore) - textCents(app.applied) === textCents(app.openAfter)
             && textCents(app.applied) > 0 && textCents(app.openAfter) >= 0);
-        if (!itemShapeOk(item, index, 'Payment', row.fingerprint) || !row.txnId || !MONEY_TEXT.test(row.unappliedAfter) || !appsOk) {
+        if (!itemShapeOk(item, index, 'Payment', row.fingerprint) || !row.txnId || !MONEY_TEXT.test(row.unappliedAfter) || !appsOk
+            || ambiguous(row.customer, row.ref, row.txnId, ...apps.map(app => app.docNumber))) {
             problems.push(`item ${index + 1} is not a row this card draws`);
         }
         for (const app of apps) {
@@ -1057,6 +1070,7 @@ function parseApplyCard(raw, ledgerItems) {
     }
     const reason = safeText(a.reason);
     const currency = safeText(a.currency);
+    const headline = compactHeadline(raw, count, 'Payment', problems);
     const rows = items.flatMap(row => [
         ...wrapRow([`Payment Id ${row.txnId}${row.ref ? ` (ref ${row.ref})` : ''}`, row.customer, ...(row.why ? [`why ${row.why}`] : [])].join(' | '),
             rowPrefix(row.position, row.fingerprint, row.date, row.unappliedAfter), 5),
@@ -1071,7 +1085,7 @@ function parseApplyCard(raw, ledgerItems) {
         row.matches = matches;
     }
     return {
-        kind: 'apply', count, destructive: 0, fingerprint, head: readHead(headLines.join('\n')).head, headline: safeText(raw.ledger.headline) || `${count} changes`,
+        kind: 'apply', count, destructive: 0, fingerprint, head: readHead(headLines.join('\n')).head, headline,
         items, problems, text, apply: { entity: 'Payment', reason, total, count, invoices: open.size, closed, unappliedLeft, currency }
     };
 }
@@ -1122,8 +1136,9 @@ function parseLinkCard(raw, ledgerItems) {
             txnId: safeText(d.txn_id), docNumber: safeText(d.doc_number), date: safeText(d.date), amount: safeText(d.amount), party: safeText(d.party),
             moves, why: safeText(d.why), fieldsMore: 0
         };
-        const movesOk = moves.length > 0 && moves.length === (d.moves || []).length && moves.every(m => m.lineNos.length && m.lineNos.length === m.rawLines && m.to && m.from && m.billable);
-        if (!itemShapeOk(item, index, entity, row.fingerprint) || !row.txnId || !MONEY_TEXT.test(row.amount) || !movesOk) {
+        const movesOk = moves.length > 0 && moves.length === (d.moves || []).length && moves.every(m => m.lineNos.length && m.lineNos.length === m.rawLines && m.to && m.from && BILLABLE.has(m.billable));
+        if (!itemShapeOk(item, index, entity, row.fingerprint) || !row.txnId || !MONEY_TEXT.test(row.amount) || !movesOk
+            || ambiguous(row.party, row.docNumber, row.txnId, ...moves.flatMap(m => [m.from, m.to]))) {
             problems.push(`item ${index + 1} is not a row this card draws`);
         }
         sum += textCents(row.amount);
@@ -1135,6 +1150,7 @@ function parseLinkCard(raw, ledgerItems) {
     }
     const reason = safeText(k.reason);
     const currency = safeText(k.currency);
+    const headline = compactHeadline(raw, count, entity, problems);
     compare([lines[0], ...headLines, HEAVY, ...pyWrap(linkStatement(currency), WIDTH), ...(reason ? pyWrap(reason, WIDTH, 'Reason:  ', ' '.repeat(9)) : []),
         RULE, LINK_HEAD, ...items.flatMap(row => wrapRow(linkDescription(entity, row), rowPrefix(row.position, row.fingerprint, row.date, row.amount), 5)), RULE,
         `${padLeft(`Total linked, ${count} entries`, 28)} ${cents12(total)}`, HEAVY, ...pyWrap(COMPACT_FOOTER, WIDTH)], lines, problems);
@@ -1143,7 +1159,7 @@ function parseLinkCard(raw, ledgerItems) {
         row.matches = matches;
     }
     return {
-        kind: 'link', count, destructive: 0, fingerprint, head: readHead(headLines.join('\n')).head, headline: safeText(raw.ledger.headline) || `${count} changes`,
+        kind: 'link', count, destructive: 0, fingerprint, head: readHead(headLines.join('\n')).head, headline,
         items, problems, text, link: { entity, reason, total, count, currency }
     };
 }

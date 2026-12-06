@@ -178,6 +178,29 @@ describe('lines linked to a customer/job (qbo-change-set/4, link-customer)', () 
     entity.link.txn_type = 'JournalEntry'
     assert.equal(parseChangeSetCard(wireOf(fx, { ledger: entity })), null, 'only bills and expenses')
   })
+
+  it('review round 1: the same text split into other fields, an unknown billable status, or another headline is never drawn', () => {
+    const fx = fixture('set-link-25')
+    // bill 4 links two lines: put its first move inside the vendor and keep only the second as a move. The rebuilt text is identical.
+    const split = copy(fx.ledger_change_set)
+    const row = split.items[3].display
+    const first = row.moves.shift()
+    row.party = `${row.party} | line ${first.line_nos.join(', ')}: ${first.from} -> ${first.to}, billable status stays ${first.billable}`
+    const set = parseChangeSetCard(wireOf(fx, { ledger: split }))
+    assert.deepEqual(set.problems.filter(p => p.startsWith('the text is not')), [], 'the rebuilt text is the same text')
+    refused('a move hidden in the vendor', wireOf(fx, { ledger: split }))
+    const odd = copy(fixture('set-link-two'))
+    odd.change_set = odd.change_set.replaceAll('stays NotBillable', 'stays Odd')
+    odd.ledger_change_set.items.forEach(i => i.display.moves.forEach(m => { m.billable = 'Odd' }))
+    refused('a billable status outside QuickBooks\' own set', wireOf(odd))
+    for (const name of ['set-link-two', 'set-apply-two', 'set-uniform-two']) {
+      const f = fixture(name)
+      const headline = copy(f.ledger_change_set)
+      headline.headline = '2 changes: 2 delete Bill'
+      refused(`${name}: a headline that is not the set`, wireOf(f, { ledger: headline }))
+      assert.equal(parseChangeSetCard(wireOf(f)).headline, f.ledger_change_set.headline, `${name}: the subtitle is the validated set`)
+    }
+  })
 })
 
 describe('both: what the member runtime really sends, and a mixed set', () => {
