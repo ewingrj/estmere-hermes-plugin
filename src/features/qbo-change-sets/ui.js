@@ -125,7 +125,7 @@ function Lines({ card, lines, name, title, totals, c }) {
                     'td',
                     { style: cell },
                     line.no ? h('span', { 'data-change-set-line-no': line.no, style: { ...muted, marginRight: 6 } }, `#${line.no}`) : null,
-                    card.strict ? line.rawAccount || '-' : line.account,
+                    card.strict ? line.rawAccount || line.linked || '-' : line.account,
                     line.entity ? h('span', { style: { ...muted, marginLeft: 6 } }, `· ${line.entity}`) : null,
                     line.klass ? h('span', { style: { ...muted, marginLeft: 6 } }, `· class ${line.klass}`) : null
                   ),
@@ -372,9 +372,11 @@ function ApplyBody({ set, c }) {
       'div',
       { style: { alignItems: 'baseline', display: 'flex', flexWrap: 'wrap', fontSize: '0.875rem', gap: 8 } },
       h(Pill, { c, tone: 'warn' }, `Apply ${set.count} payments`),
-      h('span', { style: { fontWeight: 600 } }, 'Apply payments to open invoices')
+      h('span', { style: { fontWeight: 600 } }, a.journals ? 'Apply payments to open invoices and journal entries' : 'Apply payments to open invoices')
     ),
-    h('div', { style: { ...muted, fontSize: '0.75rem' } }, `Each payment is applied to the invoices under it. Nothing else on these payments changes (amount, customer, date, deposit account and earlier applications stay as they are).${a.currency ? ` Amounts are in ${a.currency}.` : ''}`),
+    h('div', { style: { ...muted, fontSize: '0.75rem' } }, a.journals
+      ? `Each payment is applied to the invoices and journal entries under it. Nothing else on these payments changes (amount, customer, date, deposit account and earlier applications stay as they are). A journal entry's open amount is its open balance for the payment's customer on QuickBooks' A/R aging detail report today.${a.currency ? ` Amounts are in ${a.currency}.` : ''}`
+      : `Each payment is applied to the invoices under it. Nothing else on these payments changes (amount, customer, date, deposit account and earlier applications stay as they are).${a.currency ? ` Amounts are in ${a.currency}.` : ''}`),
     dateRow ? h(Field, { label: dateRow[0] }, dateRow[1]) : null,
     h(Field, { label: 'Why' }, a.reason || h('span', { style: muted }, 'each payment has its own reason (below)')),
     h(
@@ -386,7 +388,7 @@ function ApplyBody({ set, c }) {
         h(
           'thead',
           null,
-          h('tr', null, ...['#', 'Date', 'Payment / invoice'].map(label => h('th', { key: label, style: head }, label)),
+          h('tr', null, ...['#', 'Date', a.journals ? 'Payment / invoice or journal entry' : 'Payment / invoice'].map(label => h('th', { key: label, style: head }, label)),
             ...['Open before', 'Applied', 'Open after'].map(label => h('th', { key: label, style: { ...head, textAlign: 'right' } }, label)))
         ),
         h(
@@ -405,10 +407,11 @@ function ApplyBody({ set, c }) {
             ...row.applications.map(app =>
               h(
                 'tr',
-                { 'data-change-set-application': `${row.position}:${app.invoiceId}`, key: `p${row.position}i${app.invoiceId}` },
+                { 'data-change-set-application': `${row.position}:${app.txnType === 'JournalEntry' ? 'je' : ''}${app.invoiceId}`, key: `p${row.position}${app.txnType}${app.invoiceId}` },
                 h('td', { style: cell }),
                 h('td', { style: { ...cell, ...muted, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } }, app.date || '-'),
-                h('td', { style: cell }, app.docNumber ? `${app.docNumber} ` : '', h('span', { style: muted }, `Id ${app.invoiceId}`),
+                h('td', { style: cell }, app.txnType === 'JournalEntry' ? h('span', { 'data-change-set-journal': '', style: muted }, 'Journal entry ') : null,
+                  app.docNumber ? `${app.docNumber} ` : '', h('span', { style: muted }, `Id ${app.invoiceId}`),
                   app.openAfter === '0.00' ? h('span', { 'data-change-set-closed': '', style: { color: c.green, fontWeight: 600, marginLeft: 6 } }, 'paid in full') : null),
                 h('td', { style: num }, app.openBefore),
                 h('td', { style: { ...num, fontWeight: 600 } }, app.applied),
@@ -426,7 +429,7 @@ function ApplyBody({ set, c }) {
         )
       )
     ),
-    h('div', { 'data-change-set-summary': '', style: { fontSize: '0.75rem' } }, `Invoices closed in full: ${a.closed} of ${a.invoices}. Unapplied left on these payments: ${a.unappliedLeft}.`),
+    h('div', { 'data-change-set-summary': '', style: { fontSize: '0.75rem' } }, `${a.journals ? 'Invoices and journal entries' : 'Invoices'} closed in full: ${a.closed} of ${a.invoices}. Unapplied left on these payments: ${a.unappliedLeft}.`),
     h(
       'div',
       { 'data-change-set-fingerprint': set.fingerprint, style: { alignItems: 'baseline', borderTop: '1px solid var(--ui-stroke-tertiary)', display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 6 } },
@@ -509,7 +512,7 @@ function LinkBody({ set, c }) {
 
 const COMPACT_BODY = { apply: ApplyBody, link: LinkBody, uniform: UniformBody }
 const compactTitle = set =>
-  set.kind === 'apply' ? `${set.count} payments applied to open invoices` : set.kind === 'link' ? `${set.count} ${set.link.entity}s linked to a customer/job` : `${set.count} ${set.uniform.entity} changes, the same on each`
+  set.kind === 'apply' ? `${set.count} payments applied to open ${set.apply.journals ? 'invoices and journal entries' : 'invoices'}` : set.kind === 'link' ? `${set.count} ${set.link.entity}s linked to a customer/job` : `${set.count} ${set.uniform.entity} changes, the same on each`
 
 // -- status and buttons ------------------------------------------------------------------------------------------------------
 function statusLine(status, set, c) {
