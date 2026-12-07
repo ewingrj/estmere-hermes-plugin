@@ -163,10 +163,10 @@ function Lines({ card, lines, name, title, totals, c }) {
                 ? h(
                     'tr',
                     { 'data-change-set-total': 'sum', style: { fontWeight: 600 } },
-                    h('td', { style: cell }, card.totalsLabel === 'Sum of the amounts applied' ? 'Sum of the amounts applied (not the payment amount)'
+                    h('td', { style: cell }, card.totalsLabel === 'Net (the payment amount)' ? 'Net (the payment amount)' : card.totalsLabel === 'Sum of the amounts applied' ? 'Sum of the amounts applied (not the payment amount)'
                       : card.unchanged > 0 ? `Sum of all ${card.lineCount} lines` : 'Sum of the lines'),
                     h('td', { style: num }, totalMoney(card, card.wholeTotals.amount)),
-                    h('td', { style: { ...cell, ...muted } }, card.totalsLabel === 'Sum of the amounts applied' ? 'charges paid and credits used: not cash' : 'QuickBooks works out the transaction total')
+                    h('td', { style: { ...cell, ...muted } }, card.totalsLabel === 'Net (the payment amount)' ? 'the charges and credits applied net to it' : card.totalsLabel === 'Sum of the amounts applied' ? 'charges paid and credits used: not cash' : 'QuickBooks works out the transaction total')
                   )
                 : null
             )
@@ -591,9 +591,85 @@ function ZeroBody({ set, c }) {
   )
 }
 
-const COMPACT_BODY = { apply: ApplyBody, link: LinkBody, uniform: UniformBody, zero: ZeroBody }
+// ONE AR card (apply-ar, 0.1.10, RJ Dec 7): existing payments and new $0 payments mixed; ONE signed column (charges +, credits -); every item and total nets
+function ArBody({ set, c }) {
+  const a = set.ar
+  const dateRow = set.head.find(([k]) => k === 'Books')
+  const signed = value => (value.startsWith('-') ? { color: c.green } : null)
+
+  return h(
+    'div',
+    { 'data-change-set-body': '', 'data-change-set-layout': 'ar', style: { display: 'grid', gap: 6, padding: '10px' } },
+    h(
+      'div',
+      { style: { alignItems: 'baseline', display: 'flex', flexWrap: 'wrap', fontSize: '0.875rem', gap: 8 } },
+      h(Pill, { c, tone: 'warn' }, `Apply ${set.count} payments and credits`),
+      h('span', { style: { fontWeight: 600 } }, `Net ${a.currency ? `${a.net} ${a.currency}` : a.net}: no money moves`)
+    ),
+    h('div', { style: { ...muted, fontSize: '0.75rem' } }, `Each item is an existing payment (its unapplied amount is used) or a new $0 payment (a credit memo or credit journal entry is used), applied to the charges under it. One signed column: charges +, credits -; every item and every total is a net. A journal entry's open amount is the customer's on QuickBooks' A/R aging detail report today.${a.currency ? ` Amounts are in ${a.currency}.` : ''}`),
+    dateRow ? h(Field, { label: dateRow[0] }, dateRow[1]) : null,
+    h(Field, { label: 'Why' }, a.reason || h('span', { style: muted }, 'each item has its own reason (below)')),
+    h(
+      'div',
+      { style: { margin: 0, overflowX: 'auto' } },
+      h(
+        'table',
+        { 'data-change-set-rows': set.count, style: { borderCollapse: 'collapse', fontSize: '0.75rem', margin: 0, width: '100%' } },
+        h(
+          'thead',
+          null,
+          h('tr', null, ...['#', 'Date', 'Payment / charge or credit'].map(label => h('th', { key: label, style: head }, label)),
+            ...['Before', 'Applied', 'After'].map(label => h('th', { key: label, style: { ...head, textAlign: 'right' } }, label)))
+        ),
+        h(
+          'tbody',
+          null,
+          set.items.flatMap(row => [
+            h(
+              'tr',
+              { 'data-change-set-row': row.position, key: `p${row.position}`, style: { borderTop: '1px solid var(--ui-stroke-tertiary)' } },
+              h('td', { style: { ...cell, ...muted } }, String(row.position), h('div', { 'data-change-set-row-fingerprint': row.fingerprint, style: { fontFamily: mono, fontSize: '0.625rem' } }, row.fingerprint)),
+              h('td', { style: { ...cell, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } }, row.date || '-'),
+              h('td', { style: { ...cell, fontWeight: 600 } }, row.title),
+              h('td', { colSpan: 3, 'data-change-set-ar-net': row.net, style: { ...num, ...muted } }, `net ${row.net}`)
+            ),
+            ...row.lines.map(line =>
+              h(
+                'tr',
+                { 'data-change-set-ar-line': `${row.position}:${line.side}:${line.txnType}:${line.txnId}`, key: `p${row.position}${line.txnType}${line.txnId}` },
+                h('td', { style: cell }),
+                h('td', { style: { ...cell, ...muted, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } }, line.date || '-'),
+                h('td', { style: cell }, h(Pill, { c, tone: line.side === 'charge' ? 'warn' : 'success' }, line.side === 'charge' ? 'Charge' : 'Credit'), ` ${line.label}`,
+                  line.openAfter === '0.00' ? h('span', { 'data-change-set-closed': '', style: { color: c.green, fontWeight: 600, marginLeft: 6 } }, line.side === 'charge' ? 'paid in full' : 'used up') : null),
+                h('td', { style: { ...num, ...signed(line.openBefore) } }, line.openBefore),
+                h('td', { style: { ...num, ...signed(line.applied), fontWeight: 600 } }, line.applied),
+                h('td', { style: { ...num, ...signed(line.openAfter) } }, line.openAfter)
+              )
+            )
+          ]),
+          h(
+            'tr',
+            { 'data-change-set-total': 'net', style: { borderTop: '1px solid var(--ui-stroke-secondary)', fontWeight: 600 } },
+            h('td', { colSpan: 4, style: cell }, `Net, ${set.count} items (no money moves)`),
+            h('td', { style: num }, a.currency ? `${a.net} ${a.currency}` : a.net),
+            h('td', { style: cell })
+          )
+        )
+      )
+    ),
+    h('div', { 'data-change-set-summary': '', style: { fontSize: '0.75rem' } }, `Charges paid: ${a.charges}. Credits used: ${a.credits}. Net: ${a.net}. Used up in full: ${a.closed} of ${a.items} charges and credits (a journal entry counts once per customer).${a.payments ? ` Unapplied left on the ${a.payments} existing payments: ${a.unappliedLeft}.` : ''}`),
+    h(
+      'div',
+      { 'data-change-set-fingerprint': set.fingerprint, style: { alignItems: 'baseline', borderTop: '1px solid var(--ui-stroke-tertiary)', display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 6 } },
+      h('span', { style: { ...muted, fontSize: '0.6875rem' } }, 'Set fingerprint'),
+      h('span', { style: { fontFamily: mono, fontWeight: 600 } }, set.fingerprint)
+    )
+  )
+}
+
+const COMPACT_BODY = { apply: ApplyBody, ar: ArBody, link: LinkBody, uniform: UniformBody, zero: ZeroBody }
 const compactTitle = set =>
-  set.kind === 'zero' ? `${set.count} new $0 payments: credits applied to charges` : set.kind === 'apply' ? `${set.count} payments applied to open ${set.apply.journals ? 'invoices and journal entries' : 'invoices'}` : set.kind === 'link' ? `${set.count} ${set.link.entity}s linked to a customer/job` : `${set.count} ${set.uniform.entity} changes, the same on each`
+  set.kind === 'ar' ? `${set.count} payments and credits applied to open charges (net ${set.ar.net})` : set.kind === 'zero' ? `${set.count} new $0 payments: credits applied to charges` : set.kind === 'apply' ? `${set.count} payments applied to open ${set.apply.journals ? 'invoices and journal entries' : 'invoices'}` : set.kind === 'link' ? `${set.count} ${set.link.entity}s linked to a customer/job` : `${set.count} ${set.uniform.entity} changes, the same on each`
 
 // -- status and buttons ------------------------------------------------------------------------------------------------------
 function statusLine(status, set, c) {
