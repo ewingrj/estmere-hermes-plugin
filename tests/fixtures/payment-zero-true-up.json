@@ -1,0 +1,113 @@
+{
+  "change_set": "QUICKBOOKS CHANGE SET  [qbo-change-set/2]  fingerprint cb90755ffca8\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nChange:  CREATE Payment\nDate:    2026-10-31 (QuickBooks has the books closed through 2026-08-31 and\n         refuses changes on or before it)\nReason:  Apply each true-up credit to the same job's open charge\n----------------------------------------------------------------------------\nWHAT THIS SETS\nCustomerRef           Harbor View Remodel\nPrivateNote           $0 payment: true-up credit 2026.10.31 (Id 3900)\nTotalAmt              0\nTxnDate               2026-10-31\n----------------------------------------------------------------------------\nTHE ENTRY TO BE POSTED\n #  Account                                  Amount\n 1  -                                      4,000.00\n     -\n 2  -                                      4,000.00\n     -\n                         Payment amount         0.00\nPayment amount: 0.00. The lines above are applications (charges paid and\ncredits used), each printed without a sign, not money received; they are not\nadded up.\n----------------------------------------------------------------------------\nALSO SETS (exact fields)\n Line[#0].LinkedTxn[#0].TxnId\n      3910\n Line[#0].LinkedTxn[#0].TxnType\n      JournalEntry\n Line[#1].LinkedTxn[#0].TxnId\n      3900\n Line[#1].LinkedTxn[#0].TxnType\n      JournalEntry\n----------------------------------------------------------------------------\nNothing is sent to QuickBooks until you approve.",
+  "closing_date": "2026-08-31",
+  "count": 1,
+  "expires_in_seconds": 900,
+  "fingerprint": "cb90755ffca8",
+  "items": [
+    {
+      "entity": "Payment",
+      "fingerprint": "cb90755ffca8",
+      "id": null,
+      "item_id": 1,
+      "operation": "create",
+      "summary": "Apply each true-up credit to the same job's open charge"
+    }
+  ],
+  "ledger_change_set": {
+    "count": 1,
+    "digest": "4208cdba64c280990fc0962789f4557daedfabbf573548522d1b1b2ebb00eca8",
+    "entity": "acme-co",
+    "fingerprint": "cb90755ffca8",
+    "headline": "1 Payment to create",
+    "id": "7e2e03f84d6a8e9e0e57ad2a4aaeb20f",
+    "items": [
+      {
+        "after": {
+          "op": "create_txn",
+          "txn": {
+            "PrivateNote": "$0 payment: true-up credit 2026.10.31 (Id 3900)",
+            "TxnDate": "2026-10-31"
+          }
+        },
+        "before": {
+          "op": "create_txn"
+        },
+        "display": {
+          "amount": 0.0,
+          "balanced": null,
+          "before_date": null,
+          "before_lines": [],
+          "before_memo": null,
+          "date": "2026-10-31",
+          "details": {
+            "sync_token": null,
+            "txn_id": null,
+            "txn_type": "Payment"
+          },
+          "doc_number": null,
+          "line_count": 2,
+          "lines": [
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 4000.0,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 1,
+              "posting_type": null
+            },
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 4000.0,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 2,
+              "posting_type": null
+            }
+          ],
+          "memo": "$0 payment: true-up credit 2026.10.31 (Id 3900)",
+          "op": "create_txn",
+          "operation": "create_txn",
+          "totals": {
+            "amount": 0.0,
+            "credit": 0.0,
+            "debit": 0.0
+          },
+          "txn": {
+            "doc_number": null,
+            "id": null,
+            "lines": 2,
+            "type": "Payment"
+          },
+          "txn_id": null,
+          "unchanged_lines": 0,
+          "why": {
+            "text": "Apply each true-up credit to the same job's open charge"
+          }
+        },
+        "evidence": "Apply each true-up credit to the same job's open charge",
+        "fingerprint": "cb90755ffca8",
+        "id": 1,
+        "item_id": 1,
+        "operation": "create",
+        "status": "proposed",
+        "sync_token": null,
+        "txn_id": "new:7e2e03f84d6a8e9e0e57ad2a4aaeb20f:1",
+        "txn_type": "Payment"
+      }
+    ],
+    "layout": "full",
+    "period": "2026-10-31",
+    "schema": "qbo-change-set/3",
+    "status": "proposed",
+    "summary": "Apply each true-up credit to the same job's open charge"
+  },
+  "operation": "preview",
+  "preview_id": "7e2e03f84d6a8e9e0e57ad2a4aaeb20f"
+}
