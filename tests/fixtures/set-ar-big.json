@@ -1,5 +1,5 @@
 {
-  "change_set": "QUICKBOOKS CHANGE SET [qbo-change-set/2] 36 changes fingerprint 1d7b6c524fb2\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nBooks:   QuickBooks has the books closed through 2026-08-31 and refuses\n         changes on or before it\nSet:     36 update Payment. One yes approves ALL of them, in this order.\n============================================================================\nApply payments and credits to open charges. Each item is an existing payment\n(its unapplied amount is used) or a new $0 payment (a credit memo or credit\nJE is used). ONE signed column: charges +, credits -; every item and total\nis a net, so no money moves. Nothing else on an existing payment changes. A\nJE's (journal entry's) open amount is the customer's on the A/R aging detail\nreport today.\nReason:  Apply October receipts to open invoices\n----------------------------------------------------------------------------\nITEM FINGERPRINT  DATE               NET PAYMENT | CUSTOMER\n     DATE            BEFORE     APPLIED       AFTER CHARGE OR CREDIT\n   1 3d4236f53447 2026-10-01        0.00 Payment Id 900 (ref 4400) | Harbor\n     View Remodel\n     2026-09-01    1,180.00    1,180.00        0.00 Invoice INV-5000 (Id\n       2000)\n     2026-09-04      260.00      160.00      100.00 Invoice INV-5001 (Id\n       2001)\n     2026-10-01   -1,440.00   -1,340.00     -100.00 Unapplied on payment\n   2 8d207e618156 2026-10-02        0.00 Payment Id 901 (ref 4401) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-02    1,271.50    1,271.50        0.00 Invoice INV-5002 (Id\n       2002)\n     2026-09-05      270.00      170.00      100.00 Invoice INV-5003 (Id\n       2003)\n     2026-10-02   -1,541.50   -1,441.50     -100.00 Unapplied on payment\n   3 eec7b02fe7ad 2026-10-03        0.00 Payment Id 902 (ref 4402) | Mill\n     Pond ADU\n     2026-09-03    1,363.00    1,363.00        0.00 Invoice INV-5004 (Id\n       2004)\n     2026-09-06      280.00      180.00      100.00 Invoice INV-5005 (Id\n       2005)\n     2026-10-03   -1,643.00   -1,543.00     -100.00 Unapplied on payment\n   4 d2f8d71c18b2 2026-10-04        0.00 Payment Id 903 (ref 4403) | Harbor\n     View Remodel\n     2026-09-04    1,454.50    1,454.50        0.00 Invoice INV-5006 (Id\n       2006)\n     2026-09-07      290.00      190.00      100.00 Invoice INV-5007 (Id\n       2007)\n     2026-10-04   -1,744.50   -1,644.50     -100.00 Unapplied on payment\n   5 80260d657b41 2026-10-05        0.00 Payment Id 904 (ref 4404) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-05    1,546.00    1,546.00        0.00 Invoice INV-5008 (Id\n       2008)\n     2026-09-08      300.00      200.00      100.00 Invoice INV-5009 (Id\n       2009)\n     2026-10-05   -1,846.00   -1,746.00     -100.00 Unapplied on payment\n   6 65b94ac26e3a 2026-10-06        0.00 Payment Id 905 (ref 4405) | Mill\n     Pond ADU\n     2026-09-06    1,637.50    1,637.50        0.00 Invoice INV-5010 (Id\n       2010)\n     2026-09-09      310.00      210.00      100.00 Invoice INV-5011 (Id\n       2011)\n     2026-10-06   -1,947.50   -1,847.50     -100.00 Unapplied on payment\n   7 cc4d0acb9de0 2026-10-07        0.00 Payment Id 906 (ref 4406) | Harbor\n     View Remodel\n     2026-09-07    1,729.00    1,729.00        0.00 Invoice INV-5012 (Id\n       2012)\n     2026-09-10      320.00      220.00      100.00 Invoice INV-5013 (Id\n       2013)\n     2026-10-07   -2,049.00   -1,949.00     -100.00 Unapplied on payment\n   8 2746ca42c2a4 2026-10-08        0.00 Payment Id 907 (ref 4407) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-08    1,820.50    1,820.50        0.00 Invoice INV-5014 (Id\n       2014)\n     2026-09-11      330.00      230.00      100.00 Invoice INV-5015 (Id\n       2015)\n     2026-10-08   -2,150.50   -2,050.50     -100.00 Unapplied on payment\n   9 cd1f331aa719 2026-10-09        0.00 Payment Id 908 (ref 4408) | Mill\n     Pond ADU\n     2026-09-09    1,912.00    1,912.00        0.00 Invoice INV-5016 (Id\n       2016)\n     2026-09-12      340.00      240.00      100.00 Invoice INV-5017 (Id\n       2017)\n     2026-10-09   -2,252.00   -2,152.00     -100.00 Unapplied on payment\n  10 dae9d02d4a86 2026-10-10        0.00 Payment Id 909 (ref 4409) | Harbor\n     View Remodel\n     2026-09-10    2,003.50    2,003.50        0.00 Invoice INV-5018 (Id\n       2018)\n     2026-09-13      350.00      250.00      100.00 Invoice INV-5019 (Id\n       2019)\n     2026-10-10   -2,353.50   -2,253.50     -100.00 Unapplied on payment\n  11 63c08dd1ae5a 2026-10-11        0.00 Payment Id 910 (ref 4410) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-11    2,095.00    2,095.00        0.00 Invoice INV-5020 (Id\n       2020)\n     2026-09-14      360.00      260.00      100.00 Invoice INV-5021 (Id\n       2021)\n     2026-10-11   -2,455.00   -2,355.00     -100.00 Unapplied on payment\n  12 401daf8bd1c3 2026-10-12        0.00 Payment Id 911 (ref 4411) | Mill\n     Pond ADU\n     2026-09-12    2,186.50    2,186.50        0.00 Invoice INV-5022 (Id\n       2022)\n     2026-09-15      370.00      270.00      100.00 Invoice INV-5023 (Id\n       2023)\n     2026-10-12   -2,556.50   -2,456.50     -100.00 Unapplied on payment\n  13 997b5015b0b7 2026-10-13        0.00 Payment Id 912 (ref 4412) | Harbor\n     View Remodel\n     2026-09-13    2,278.00    2,278.00        0.00 Invoice INV-5024 (Id\n       2024)\n     2026-09-16      380.00      280.00      100.00 Invoice INV-5025 (Id\n       2025)\n     2026-10-13   -2,658.00   -2,558.00     -100.00 Unapplied on payment\n  14 317f0ebe067d 2026-10-14        0.00 Payment Id 913 (ref 4413) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-14    2,369.50    2,369.50        0.00 Invoice INV-5026 (Id\n       2026)\n     2026-09-17      390.00      290.00      100.00 Invoice INV-5027 (Id\n       2027)\n     2026-10-14   -2,759.50   -2,659.50     -100.00 Unapplied on payment\n  15 8f4af307fb3b 2026-10-15        0.00 Payment Id 914 (ref 4414) | Mill\n     Pond ADU\n     2026-09-15    2,461.00    2,461.00        0.00 Invoice INV-5028 (Id\n       2028)\n     2026-09-18      400.00      300.00      100.00 Invoice INV-5029 (Id\n       2029)\n     2026-10-15   -2,861.00   -2,761.00     -100.00 Unapplied on payment\n  16 9ac7569184e7 2026-10-16        0.00 Payment Id 915 (ref 4415) | Harbor\n     View Remodel\n     2026-09-16    2,552.50    2,552.50        0.00 Invoice INV-5030 (Id\n       2030)\n     2026-09-19      410.00      310.00      100.00 Invoice INV-5031 (Id\n       2031)\n     2026-10-16   -2,962.50   -2,862.50     -100.00 Unapplied on payment\n  17 006d79c6db18 2026-10-17        0.00 Payment Id 916 (ref 4416) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-17    2,644.00    2,644.00        0.00 Invoice INV-5032 (Id\n       2032)\n     2026-09-20      420.00      320.00      100.00 Invoice INV-5033 (Id\n       2033)\n     2026-10-17   -3,064.00   -2,964.00     -100.00 Unapplied on payment\n  18 d39f198aa9a7 2026-10-18        0.00 Payment Id 917 (ref 4417) | Mill\n     Pond ADU\n     2026-09-18    2,735.50    2,735.50        0.00 Invoice INV-5034 (Id\n       2034)\n     2026-09-21      430.00      330.00      100.00 Invoice INV-5035 (Id\n       2035)\n     2026-10-18   -3,165.50   -3,065.50     -100.00 Unapplied on payment\n  19 337ab6ff0e80 2026-10-19        0.00 Payment Id 918 (ref 4418) | Harbor\n     View Remodel\n     2026-09-19    2,827.00    2,827.00        0.00 Invoice INV-5036 (Id\n       2036)\n     2026-09-22      440.00      340.00      100.00 Invoice INV-5037 (Id\n       2037)\n     2026-10-19   -3,267.00   -3,167.00     -100.00 Unapplied on payment\n  20 fc1c1c1ad9e3 2026-10-20        0.00 Payment Id 919 (ref 4419) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-20    2,918.50    2,918.50        0.00 Invoice INV-5038 (Id\n       2038)\n     2026-09-23      450.00      350.00      100.00 Invoice INV-5039 (Id\n       2039)\n     2026-10-20   -3,368.50   -3,268.50     -100.00 Unapplied on payment\n  21 b17da3a44885 2026-10-21        0.00 Payment Id 920 (ref 4420) | Mill\n     Pond ADU\n     2026-09-21    3,010.00    3,010.00        0.00 Invoice INV-5040 (Id\n       2040)\n     2026-09-24      460.00      360.00      100.00 Invoice INV-5041 (Id\n       2041)\n     2026-10-21   -3,470.00   -3,370.00     -100.00 Unapplied on payment\n  22 a63c9191ade2 2026-10-22        0.00 Payment Id 921 (ref 4421) | Harbor\n     View Remodel\n     2026-09-22    3,101.50    3,101.50        0.00 Invoice INV-5042 (Id\n       2042)\n     2026-09-25      470.00      370.00      100.00 Invoice INV-5043 (Id\n       2043)\n     2026-10-22   -3,571.50   -3,471.50     -100.00 Unapplied on payment\n  23 825721951b19 2026-10-23        0.00 Payment Id 922 (ref 4422) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-23    3,193.00    3,193.00        0.00 Invoice INV-5044 (Id\n       2044)\n     2026-09-26      480.00      380.00      100.00 Invoice INV-5045 (Id\n       2045)\n     2026-10-23   -3,673.00   -3,573.00     -100.00 Unapplied on payment\n  24 9d257028e1ca 2026-10-24        0.00 Payment Id 923 (ref 4423) | Mill\n     Pond ADU\n     2026-09-24    3,284.50    3,284.50        0.00 Invoice INV-5046 (Id\n       2046)\n     2026-09-27      490.00      390.00      100.00 Invoice INV-5047 (Id\n       2047)\n     2026-10-24   -3,774.50   -3,674.50     -100.00 Unapplied on payment\n  25 d26b2dab911b 2026-10-25        0.00 Payment Id 924 (ref 4424) | Harbor\n     View Remodel\n     2026-09-25    3,376.00    3,376.00        0.00 Invoice INV-5048 (Id\n       2048)\n     2026-09-28      500.00      400.00      100.00 Invoice INV-5049 (Id\n       2049)\n     2026-10-25   -3,876.00   -3,776.00     -100.00 Unapplied on payment\n  26 d3d69f9ed05a 2026-10-26        0.00 Payment Id 925 (ref 4425) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-26    3,467.50    3,467.50        0.00 Invoice INV-5050 (Id\n       2050)\n     2026-09-01      510.00      410.00      100.00 Invoice INV-5051 (Id\n       2051)\n     2026-10-26   -3,977.50   -3,877.50     -100.00 Unapplied on payment\n  27 fe60086b1a8b 2026-10-27        0.00 Payment Id 926 (ref 4426) | Mill\n     Pond ADU\n     2026-09-27    3,559.00    3,559.00        0.00 Invoice INV-5052 (Id\n       2052)\n     2026-09-02      520.00      420.00      100.00 Invoice INV-5053 (Id\n       2053)\n     2026-10-27   -4,079.00   -3,979.00     -100.00 Unapplied on payment\n  28 e44b5ba2e98c 2026-10-28        0.00 Payment Id 927 (ref 4427) | Harbor\n     View Remodel\n     2026-09-28    3,650.50    3,650.50        0.00 Invoice INV-5054 (Id\n       2054)\n     2026-09-03      530.00      430.00      100.00 Invoice INV-5055 (Id\n       2055)\n     2026-10-28   -4,180.50   -4,080.50     -100.00 Unapplied on payment\n  29 467a266c81d7 2026-10-01        0.00 Payment Id 928 (ref 4428) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-01    3,742.00    3,742.00        0.00 Invoice INV-5056 (Id\n       2056)\n     2026-09-04      540.00      440.00      100.00 Invoice INV-5057 (Id\n       2057)\n     2026-10-01   -4,282.00   -4,182.00     -100.00 Unapplied on payment\n  30 a356eeacdc83 2026-10-02        0.00 Payment Id 929 (ref 4429) | Mill\n     Pond ADU\n     2026-09-02    3,833.50    3,833.50        0.00 Invoice INV-5058 (Id\n       2058)\n     2026-09-05      550.00      450.00      100.00 Invoice INV-5059 (Id\n       2059)\n     2026-10-02   -4,383.50   -4,283.50     -100.00 Unapplied on payment\n  31 c782e8191359 2026-10-03        0.00 Payment Id 930 (ref 4430) | Harbor\n     View Remodel\n     2026-09-03    3,925.00    3,925.00        0.00 Invoice INV-5060 (Id\n       2060)\n     2026-09-06      560.00      460.00      100.00 Invoice INV-5061 (Id\n       2061)\n     2026-10-03   -4,485.00   -4,385.00     -100.00 Unapplied on payment\n  32 fb76634c1621 2026-10-04        0.00 Payment Id 931 (ref 4431) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-04    4,016.50    4,016.50        0.00 Invoice INV-5062 (Id\n       2062)\n     2026-09-07      570.00      470.00      100.00 Invoice INV-5063 (Id\n       2063)\n     2026-10-04   -4,586.50   -4,486.50     -100.00 Unapplied on payment\n  33 f06d5cae2ac1 2026-10-05        0.00 Payment Id 932 (ref 4432) | Mill\n     Pond ADU\n     2026-09-05    4,108.00    4,108.00        0.00 Invoice INV-5064 (Id\n       2064)\n     2026-09-08      580.00      480.00      100.00 Invoice INV-5065 (Id\n       2065)\n     2026-10-05   -4,688.00   -4,588.00     -100.00 Unapplied on payment\n  34 bbab3d8dbec9 2026-10-06        0.00 Payment Id 933 (ref 4433) | Harbor\n     View Remodel\n     2026-09-06    4,199.50    4,199.50        0.00 Invoice INV-5066 (Id\n       2066)\n     2026-09-09      590.00      490.00      100.00 Invoice INV-5067 (Id\n       2067)\n     2026-10-06   -4,789.50   -4,689.50     -100.00 Unapplied on payment\n  35 0f3103fe8922 2026-10-07        0.00 Payment Id 934 (ref 4434) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-07    4,291.00    4,291.00        0.00 Invoice INV-5068 (Id\n       2068)\n     2026-09-10      600.00      500.00      100.00 Invoice INV-5069 (Id\n       2069)\n     2026-10-07   -4,891.00   -4,791.00     -100.00 Unapplied on payment\n  36 099760e98f8c 2026-10-08        0.00 Payment Id 935 (ref 4435) | Mill\n     Pond ADU\n     2026-09-08    4,382.50    4,382.50        0.00 Invoice INV-5070 (Id\n       2070)\n     2026-09-11      610.00      510.00      100.00 Invoice INV-5071 (Id\n       2071)\n     2026-10-08   -4,992.50   -4,892.50     -100.00 Unapplied on payment\n----------------------------------------------------------------------------\n               Net, 36 items        0.00\nCharges paid: 112,185.00. Credits used: -112,185.00. Net: 0.00. Used up in\nfull: 36 of 72 charges and credits (a JE counts once per customer).\nUnapplied left on the 36 existing payments: 3,600.00.\n============================================================================\nNothing is sent to QuickBooks until you approve. Each change is checked,\nwritten and read back on its own; one can fail while the others go through.",
+  "change_set": "QUICKBOOKS CHANGE SET [qbo-change-set/2] 36 changes fingerprint 1d7b6c524fb2\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nBooks:   QuickBooks has the books closed through 2026-08-31 and refuses\n         changes on or before it\nSet:     36 update Payment. One yes approves ALL of them, in this order.\n============================================================================\nApply payments and credits to open charges: an existing payment's unapplied\namount (Pmt), or a new $0 payment's credit memo or credit JE, to the charges\nunder it. ONE signed column: charges +, credits -; each item nets to 0.00\nand every total is a net, so no money moves. Nothing else on an existing\npayment changes. A JE's open amount is the customer's on today's A/R aging\ndetail report.\nReason:  Apply October receipts to open invoices\n----------------------------------------------------------------------------\nITEM DATE       PAYMENT | CUSTOMER\n          BEFORE     APPLIED       AFTER ENTRY        FINGERPRINT\n   1 2026-10-01 Pmt 900 ref 4400 | Harbor View Remodel\n        1,180.00    1,180.00        0.00 Inv 2000     3d4236f53447\n          260.00      160.00      100.00 Inv 2001\n       -1,440.00   -1,340.00     -100.00 Unapplied\n   2 2026-10-02 Pmt 901 ref 4401 | Juniper Street Duplex, Phase Two Interior\n     Build-Out\n        1,271.50    1,271.50        0.00 Inv 2002     8d207e618156\n          270.00      170.00      100.00 Inv 2003\n       -1,541.50   -1,441.50     -100.00 Unapplied\n   3 2026-10-03 Pmt 902 ref 4402 | Mill Pond ADU\n        1,363.00    1,363.00        0.00 Inv 2004     eec7b02fe7ad\n          280.00      180.00      100.00 Inv 2005\n       -1,643.00   -1,543.00     -100.00 Unapplied\n   4 2026-10-04 Pmt 903 ref 4403 | Harbor View Remodel\n        1,454.50    1,454.50        0.00 Inv 2006     d2f8d71c18b2\n          290.00      190.00      100.00 Inv 2007\n       -1,744.50   -1,644.50     -100.00 Unapplied\n   5 2026-10-05 Pmt 904 ref 4404 | Juniper Street Duplex, Phase Two Interior\n     Build-Out\n        1,546.00    1,546.00        0.00 Inv 2008     80260d657b41\n          300.00      200.00      100.00 Inv 2009\n       -1,846.00   -1,746.00     -100.00 Unapplied\n   6 2026-10-06 Pmt 905 ref 4405 | Mill Pond ADU\n        1,637.50    1,637.50        0.00 Inv 2010     65b94ac26e3a\n          310.00      210.00      100.00 Inv 2011\n       -1,947.50   -1,847.50     -100.00 Unapplied\n   7 2026-10-07 Pmt 906 ref 4406 | Harbor View Remodel\n        1,729.00    1,729.00        0.00 Inv 2012     cc4d0acb9de0\n          320.00      220.00      100.00 Inv 2013\n       -2,049.00   -1,949.00     -100.00 Unapplied\n   8 2026-10-08 Pmt 907 ref 4407 | Juniper Street Duplex, Phase Two Interior\n     Build-Out\n        1,820.50    1,820.50        0.00 Inv 2014     2746ca42c2a4\n          330.00      230.00      100.00 Inv 2015\n       -2,150.50   -2,050.50     -100.00 Unapplied\n   9 2026-10-09 Pmt 908 ref 4408 | Mill Pond ADU\n        1,912.00    1,912.00        0.00 Inv 2016     cd1f331aa719\n          340.00      240.00      100.00 Inv 2017\n       -2,252.00   -2,152.00     -100.00 Unapplied\n  10 2026-10-10 Pmt 909 ref 4409 | Harbor View Remodel\n        2,003.50    2,003.50        0.00 Inv 2018     dae9d02d4a86\n          350.00      250.00      100.00 Inv 2019\n       -2,353.50   -2,253.50     -100.00 Unapplied\n  11 2026-10-11 Pmt 910 ref 4410 | Juniper Street Duplex, Phase Two Interior\n     Build-Out\n        2,095.00    2,095.00        0.00 Inv 2020     63c08dd1ae5a\n          360.00      260.00      100.00 Inv 2021\n       -2,455.00   -2,355.00     -100.00 Unapplied\n  12 2026-10-12 Pmt 911 ref 4411 | Mill Pond ADU\n        2,186.50    2,186.50        0.00 Inv 2022     401daf8bd1c3\n          370.00      270.00      100.00 Inv 2023\n       -2,556.50   -2,456.50     -100.00 Unapplied\n  13 2026-10-13 Pmt 912 ref 4412 | Harbor View Remodel\n        2,278.00    2,278.00        0.00 Inv 2024     997b5015b0b7\n          380.00      280.00      100.00 Inv 2025\n       -2,658.00   -2,558.00     -100.00 Unapplied\n  14 2026-10-14 Pmt 913 ref 4413 | Juniper Street Duplex, Phase Two Interior\n     Build-Out\n        2,369.50    2,369.50        0.00 Inv 2026     317f0ebe067d\n          390.00      290.00      100.00 Inv 2027\n       -2,759.50   -2,659.50     -100.00 Unapplied\n  15 2026-10-15 Pmt 914 ref 4414 | Mill Pond ADU\n        2,461.00    2,461.00        0.00 Inv 2028     8f4af307fb3b\n          400.00      300.00      100.00 Inv 2029\n       -2,861.00   -2,761.00     -100.00 Unapplied\n  16 2026-10-16 Pmt 915 ref 4415 | Harbor View Remodel\n        2,552.50    2,552.50        0.00 Inv 2030     9ac7569184e7\n          410.00      310.00      100.00 Inv 2031\n       -2,962.50   -2,862.50     -100.00 Unapplied\n  17 2026-10-17 Pmt 916 ref 4416 | Juniper Street Duplex, Phase Two Interior\n     Build-Out\n        2,644.00    2,644.00        0.00 Inv 2032     006d79c6db18\n          420.00      320.00      100.00 Inv 2033\n       -3,064.00   -2,964.00     -100.00 Unapplied\n  18 2026-10-18 Pmt 917 ref 4417 | Mill Pond ADU\n        2,735.50    2,735.50        0.00 Inv 2034     d39f198aa9a7\n          430.00      330.00      100.00 Inv 2035\n       -3,165.50   -3,065.50     -100.00 Unapplied\n  19 2026-10-19 Pmt 918 ref 4418 | Harbor View Remodel\n        2,827.00    2,827.00        0.00 Inv 2036     337ab6ff0e80\n          440.00      340.00      100.00 Inv 2037\n       -3,267.00   -3,167.00     -100.00 Unapplied\n  20 2026-10-20 Pmt 919 ref 4419 | Juniper Street Duplex, Phase Two Interior\n     Build-Out\n        2,918.50    2,918.50        0.00 Inv 2038     fc1c1c1ad9e3\n          450.00      350.00      100.00 Inv 2039\n       -3,368.50   -3,268.50     -100.00 Unapplied\n  21 2026-10-21 Pmt 920 ref 4420 | Mill Pond ADU\n        3,010.00    3,010.00        0.00 Inv 2040     b17da3a44885\n          460.00      360.00      100.00 Inv 2041\n       -3,470.00   -3,370.00     -100.00 Unapplied\n  22 2026-10-22 Pmt 921 ref 4421 | Harbor View Remodel\n        3,101.50    3,101.50        0.00 Inv 2042     a63c9191ade2\n          470.00      370.00      100.00 Inv 2043\n       -3,571.50   -3,471.50     -100.00 Unapplied\n  23 2026-10-23 Pmt 922 ref 4422 | Juniper Street Duplex, Phase Two Interior\n     Build-Out\n        3,193.00    3,193.00        0.00 Inv 2044     825721951b19\n          480.00      380.00      100.00 Inv 2045\n       -3,673.00   -3,573.00     -100.00 Unapplied\n  24 2026-10-24 Pmt 923 ref 4423 | Mill Pond ADU\n        3,284.50    3,284.50        0.00 Inv 2046     9d257028e1ca\n          490.00      390.00      100.00 Inv 2047\n       -3,774.50   -3,674.50     -100.00 Unapplied\n  25 2026-10-25 Pmt 924 ref 4424 | Harbor View Remodel\n        3,376.00    3,376.00        0.00 Inv 2048     d26b2dab911b\n          500.00      400.00      100.00 Inv 2049\n       -3,876.00   -3,776.00     -100.00 Unapplied\n  26 2026-10-26 Pmt 925 ref 4425 | Juniper Street Duplex, Phase Two Interior\n     Build-Out\n        3,467.50    3,467.50        0.00 Inv 2050     d3d69f9ed05a\n          510.00      410.00      100.00 Inv 2051\n       -3,977.50   -3,877.50     -100.00 Unapplied\n  27 2026-10-27 Pmt 926 ref 4426 | Mill Pond ADU\n        3,559.00    3,559.00        0.00 Inv 2052     fe60086b1a8b\n          520.00      420.00      100.00 Inv 2053\n       -4,079.00   -3,979.00     -100.00 Unapplied\n  28 2026-10-28 Pmt 927 ref 4427 | Harbor View Remodel\n        3,650.50    3,650.50        0.00 Inv 2054     e44b5ba2e98c\n          530.00      430.00      100.00 Inv 2055\n       -4,180.50   -4,080.50     -100.00 Unapplied\n  29 2026-10-01 Pmt 928 ref 4428 | Juniper Street Duplex, Phase Two Interior\n     Build-Out\n        3,742.00    3,742.00        0.00 Inv 2056     467a266c81d7\n          540.00      440.00      100.00 Inv 2057\n       -4,282.00   -4,182.00     -100.00 Unapplied\n  30 2026-10-02 Pmt 929 ref 4429 | Mill Pond ADU\n        3,833.50    3,833.50        0.00 Inv 2058     a356eeacdc83\n          550.00      450.00      100.00 Inv 2059\n       -4,383.50   -4,283.50     -100.00 Unapplied\n  31 2026-10-03 Pmt 930 ref 4430 | Harbor View Remodel\n        3,925.00    3,925.00        0.00 Inv 2060     c782e8191359\n          560.00      460.00      100.00 Inv 2061\n       -4,485.00   -4,385.00     -100.00 Unapplied\n  32 2026-10-04 Pmt 931 ref 4431 | Juniper Street Duplex, Phase Two Interior\n     Build-Out\n        4,016.50    4,016.50        0.00 Inv 2062     fb76634c1621\n          570.00      470.00      100.00 Inv 2063\n       -4,586.50   -4,486.50     -100.00 Unapplied\n  33 2026-10-05 Pmt 932 ref 4432 | Mill Pond ADU\n        4,108.00    4,108.00        0.00 Inv 2064     f06d5cae2ac1\n          580.00      480.00      100.00 Inv 2065\n       -4,688.00   -4,588.00     -100.00 Unapplied\n  34 2026-10-06 Pmt 933 ref 4433 | Harbor View Remodel\n        4,199.50    4,199.50        0.00 Inv 2066     bbab3d8dbec9\n          590.00      490.00      100.00 Inv 2067\n       -4,789.50   -4,689.50     -100.00 Unapplied\n  35 2026-10-07 Pmt 934 ref 4434 | Juniper Street Duplex, Phase Two Interior\n     Build-Out\n        4,291.00    4,291.00        0.00 Inv 2068     0f3103fe8922\n          600.00      500.00      100.00 Inv 2069\n       -4,891.00   -4,791.00     -100.00 Unapplied\n  36 2026-10-08 Pmt 935 ref 4435 | Mill Pond ADU\n        4,382.50    4,382.50        0.00 Inv 2070     099760e98f8c\n          610.00      510.00      100.00 Inv 2071\n       -4,992.50   -4,892.50     -100.00 Unapplied\n----------------------------------------------------------------------------\nEntries (Id: number, date): Inv 2000: INV-5000, 2026-09-01; Inv 2001:\nINV-5001, 2026-09-04; Inv 2002: INV-5002, 2026-09-02; Inv 2003: INV-5003,\n2026-09-05; Inv 2004: INV-5004, 2026-09-03; Inv 2005: INV-5005, 2026-09-06;\nInv 2006: INV-5006, 2026-09-04; Inv 2007: INV-5007, 2026-09-07; Inv 2008:\nINV-5008, 2026-09-05; Inv 2009: INV-5009, 2026-09-08; Inv 2010: INV-5010,\n2026-09-06; Inv 2011: INV-5011, 2026-09-09; Inv 2012: INV-5012, 2026-09-07;\nInv 2013: INV-5013, 2026-09-10; Inv 2014: INV-5014, 2026-09-08; Inv 2015:\nINV-5015, 2026-09-11; Inv 2016: INV-5016, 2026-09-09; Inv 2017: INV-5017,\n2026-09-12; Inv 2018: INV-5018, 2026-09-10; Inv 2019: INV-5019, 2026-09-13;\nInv 2020: INV-5020, 2026-09-11; Inv 2021: INV-5021, 2026-09-14; Inv 2022:\nINV-5022, 2026-09-12; Inv 2023: INV-5023, 2026-09-15; Inv 2024: INV-5024,\n2026-09-13; Inv 2025: INV-5025, 2026-09-16; Inv 2026: INV-5026, 2026-09-14;\nInv 2027: INV-5027, 2026-09-17; Inv 2028: INV-5028, 2026-09-15; Inv 2029:\nINV-5029, 2026-09-18; Inv 2030: INV-5030, 2026-09-16; Inv 2031: INV-5031,\n2026-09-19; Inv 2032: INV-5032, 2026-09-17; Inv 2033: INV-5033, 2026-09-20;\nInv 2034: INV-5034, 2026-09-18; Inv 2035: INV-5035, 2026-09-21; Inv 2036:\nINV-5036, 2026-09-19; Inv 2037: INV-5037, 2026-09-22; Inv 2038: INV-5038,\n2026-09-20; Inv 2039: INV-5039, 2026-09-23; Inv 2040: INV-5040, 2026-09-21;\nInv 2041: INV-5041, 2026-09-24; Inv 2042: INV-5042, 2026-09-22; Inv 2043:\nINV-5043, 2026-09-25; Inv 2044: INV-5044, 2026-09-23; Inv 2045: INV-5045,\n2026-09-26; Inv 2046: INV-5046, 2026-09-24; Inv 2047: INV-5047, 2026-09-27;\nInv 2048: INV-5048, 2026-09-25; Inv 2049: INV-5049, 2026-09-28; Inv 2050:\nINV-5050, 2026-09-26; Inv 2051: INV-5051, 2026-09-01; Inv 2052: INV-5052,\n2026-09-27; Inv 2053: INV-5053, 2026-09-02; Inv 2054: INV-5054, 2026-09-28;\nInv 2055: INV-5055, 2026-09-03; Inv 2056: INV-5056, 2026-09-01; Inv 2057:\nINV-5057, 2026-09-04; Inv 2058: INV-5058, 2026-09-02; Inv 2059: INV-5059,\n2026-09-05; Inv 2060: INV-5060, 2026-09-03; Inv 2061: INV-5061, 2026-09-06;\nInv 2062: INV-5062, 2026-09-04; Inv 2063: INV-5063, 2026-09-07; Inv 2064:\nINV-5064, 2026-09-05; Inv 2065: INV-5065, 2026-09-08; Inv 2066: INV-5066,\n2026-09-06; Inv 2067: INV-5067, 2026-09-09; Inv 2068: INV-5068, 2026-09-07;\nInv 2069: INV-5069, 2026-09-10; Inv 2070: INV-5070, 2026-09-08; Inv 2071:\nINV-5071, 2026-09-11.\n----------------------------------------------------------------------------\n   Net, 36 items        0.00\nCharges paid: 112,185.00. Credits used: -112,185.00. Net: 0.00. Used up in\nfull: 36 of 72 charges and credits (a JE counts once per customer).\nUnapplied left on the 36 existing payments: 3,600.00.\n============================================================================\nNothing is sent to QuickBooks until you approve. Each change is checked,\nwritten and read back on its own; one can fail while the others go through.",
   "closing_date": "2026-08-31",
   "count": 36,
   "expires_in_seconds": 900,
@@ -301,6 +301,80 @@
       "count": 36,
       "credits": "-112,185.00",
       "currency": null,
+      "entries": [
+        "Inv 2000: INV-5000, 2026-09-01",
+        "Inv 2001: INV-5001, 2026-09-04",
+        "Inv 2002: INV-5002, 2026-09-02",
+        "Inv 2003: INV-5003, 2026-09-05",
+        "Inv 2004: INV-5004, 2026-09-03",
+        "Inv 2005: INV-5005, 2026-09-06",
+        "Inv 2006: INV-5006, 2026-09-04",
+        "Inv 2007: INV-5007, 2026-09-07",
+        "Inv 2008: INV-5008, 2026-09-05",
+        "Inv 2009: INV-5009, 2026-09-08",
+        "Inv 2010: INV-5010, 2026-09-06",
+        "Inv 2011: INV-5011, 2026-09-09",
+        "Inv 2012: INV-5012, 2026-09-07",
+        "Inv 2013: INV-5013, 2026-09-10",
+        "Inv 2014: INV-5014, 2026-09-08",
+        "Inv 2015: INV-5015, 2026-09-11",
+        "Inv 2016: INV-5016, 2026-09-09",
+        "Inv 2017: INV-5017, 2026-09-12",
+        "Inv 2018: INV-5018, 2026-09-10",
+        "Inv 2019: INV-5019, 2026-09-13",
+        "Inv 2020: INV-5020, 2026-09-11",
+        "Inv 2021: INV-5021, 2026-09-14",
+        "Inv 2022: INV-5022, 2026-09-12",
+        "Inv 2023: INV-5023, 2026-09-15",
+        "Inv 2024: INV-5024, 2026-09-13",
+        "Inv 2025: INV-5025, 2026-09-16",
+        "Inv 2026: INV-5026, 2026-09-14",
+        "Inv 2027: INV-5027, 2026-09-17",
+        "Inv 2028: INV-5028, 2026-09-15",
+        "Inv 2029: INV-5029, 2026-09-18",
+        "Inv 2030: INV-5030, 2026-09-16",
+        "Inv 2031: INV-5031, 2026-09-19",
+        "Inv 2032: INV-5032, 2026-09-17",
+        "Inv 2033: INV-5033, 2026-09-20",
+        "Inv 2034: INV-5034, 2026-09-18",
+        "Inv 2035: INV-5035, 2026-09-21",
+        "Inv 2036: INV-5036, 2026-09-19",
+        "Inv 2037: INV-5037, 2026-09-22",
+        "Inv 2038: INV-5038, 2026-09-20",
+        "Inv 2039: INV-5039, 2026-09-23",
+        "Inv 2040: INV-5040, 2026-09-21",
+        "Inv 2041: INV-5041, 2026-09-24",
+        "Inv 2042: INV-5042, 2026-09-22",
+        "Inv 2043: INV-5043, 2026-09-25",
+        "Inv 2044: INV-5044, 2026-09-23",
+        "Inv 2045: INV-5045, 2026-09-26",
+        "Inv 2046: INV-5046, 2026-09-24",
+        "Inv 2047: INV-5047, 2026-09-27",
+        "Inv 2048: INV-5048, 2026-09-25",
+        "Inv 2049: INV-5049, 2026-09-28",
+        "Inv 2050: INV-5050, 2026-09-26",
+        "Inv 2051: INV-5051, 2026-09-01",
+        "Inv 2052: INV-5052, 2026-09-27",
+        "Inv 2053: INV-5053, 2026-09-02",
+        "Inv 2054: INV-5054, 2026-09-28",
+        "Inv 2055: INV-5055, 2026-09-03",
+        "Inv 2056: INV-5056, 2026-09-01",
+        "Inv 2057: INV-5057, 2026-09-04",
+        "Inv 2058: INV-5058, 2026-09-02",
+        "Inv 2059: INV-5059, 2026-09-05",
+        "Inv 2060: INV-5060, 2026-09-03",
+        "Inv 2061: INV-5061, 2026-09-06",
+        "Inv 2062: INV-5062, 2026-09-04",
+        "Inv 2063: INV-5063, 2026-09-07",
+        "Inv 2064: INV-5064, 2026-09-05",
+        "Inv 2065: INV-5065, 2026-09-08",
+        "Inv 2066: INV-5066, 2026-09-06",
+        "Inv 2067: INV-5067, 2026-09-09",
+        "Inv 2068: INV-5068, 2026-09-07",
+        "Inv 2069: INV-5069, 2026-09-10",
+        "Inv 2070: INV-5070, 2026-09-08",
+        "Inv 2071: INV-5071, 2026-09-11"
+      ],
       "items": 72,
       "money_width": 11,
       "net": "0.00",
@@ -310,7 +384,7 @@
       "unapplied_left": "3,600.00"
     },
     "count": 36,
-    "digest": "20014824b40ac1d84fc44a9e6b73a68a9418a750c30fe3f04b4a7d56d242af57",
+    "digest": "0ac349288f8ef9bc998931c5f1abf162301b24bdc4a2379a7df539d5ff071304",
     "entity": "acme-co",
     "fingerprint": "1d7b6c524fb2",
     "headline": "36 changes: 36 update Payment",
@@ -326,7 +400,8 @@
             {
               "applied": "1,180.00",
               "date": "2026-09-01",
-              "label": "Invoice INV-5000 (Id 2000)",
+              "doc_number": "INV-5000",
+              "label": "Inv 2000",
               "open_after": "0.00",
               "open_before": "1,180.00",
               "side": "charge",
@@ -336,7 +411,8 @@
             {
               "applied": "160.00",
               "date": "2026-09-04",
-              "label": "Invoice INV-5001 (Id 2001)",
+              "doc_number": "INV-5001",
+              "label": "Inv 2001",
               "open_after": "100.00",
               "open_before": "260.00",
               "side": "charge",
@@ -346,7 +422,8 @@
             {
               "applied": "-1,340.00",
               "date": "2026-10-01",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-1,440.00",
               "side": "credit",
@@ -355,7 +432,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 900 (ref 4400) | Harbor View Remodel"
+          "title": "Pmt 900 ref 4400 | Harbor View Remodel"
         },
         "fingerprint": "3d4236f53447",
         "id": 1,
@@ -374,7 +451,8 @@
             {
               "applied": "1,271.50",
               "date": "2026-09-02",
-              "label": "Invoice INV-5002 (Id 2002)",
+              "doc_number": "INV-5002",
+              "label": "Inv 2002",
               "open_after": "0.00",
               "open_before": "1,271.50",
               "side": "charge",
@@ -384,7 +462,8 @@
             {
               "applied": "170.00",
               "date": "2026-09-05",
-              "label": "Invoice INV-5003 (Id 2003)",
+              "doc_number": "INV-5003",
+              "label": "Inv 2003",
               "open_after": "100.00",
               "open_before": "270.00",
               "side": "charge",
@@ -394,7 +473,8 @@
             {
               "applied": "-1,441.50",
               "date": "2026-10-02",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-1,541.50",
               "side": "credit",
@@ -403,7 +483,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 901 (ref 4401) | Juniper Street Duplex, Phase Two Interior Build-Out"
+          "title": "Pmt 901 ref 4401 | Juniper Street Duplex, Phase Two Interior Build-Out"
         },
         "fingerprint": "8d207e618156",
         "id": 2,
@@ -422,7 +502,8 @@
             {
               "applied": "1,363.00",
               "date": "2026-09-03",
-              "label": "Invoice INV-5004 (Id 2004)",
+              "doc_number": "INV-5004",
+              "label": "Inv 2004",
               "open_after": "0.00",
               "open_before": "1,363.00",
               "side": "charge",
@@ -432,7 +513,8 @@
             {
               "applied": "180.00",
               "date": "2026-09-06",
-              "label": "Invoice INV-5005 (Id 2005)",
+              "doc_number": "INV-5005",
+              "label": "Inv 2005",
               "open_after": "100.00",
               "open_before": "280.00",
               "side": "charge",
@@ -442,7 +524,8 @@
             {
               "applied": "-1,543.00",
               "date": "2026-10-03",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-1,643.00",
               "side": "credit",
@@ -451,7 +534,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 902 (ref 4402) | Mill Pond ADU"
+          "title": "Pmt 902 ref 4402 | Mill Pond ADU"
         },
         "fingerprint": "eec7b02fe7ad",
         "id": 3,
@@ -470,7 +553,8 @@
             {
               "applied": "1,454.50",
               "date": "2026-09-04",
-              "label": "Invoice INV-5006 (Id 2006)",
+              "doc_number": "INV-5006",
+              "label": "Inv 2006",
               "open_after": "0.00",
               "open_before": "1,454.50",
               "side": "charge",
@@ -480,7 +564,8 @@
             {
               "applied": "190.00",
               "date": "2026-09-07",
-              "label": "Invoice INV-5007 (Id 2007)",
+              "doc_number": "INV-5007",
+              "label": "Inv 2007",
               "open_after": "100.00",
               "open_before": "290.00",
               "side": "charge",
@@ -490,7 +575,8 @@
             {
               "applied": "-1,644.50",
               "date": "2026-10-04",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-1,744.50",
               "side": "credit",
@@ -499,7 +585,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 903 (ref 4403) | Harbor View Remodel"
+          "title": "Pmt 903 ref 4403 | Harbor View Remodel"
         },
         "fingerprint": "d2f8d71c18b2",
         "id": 4,
@@ -518,7 +604,8 @@
             {
               "applied": "1,546.00",
               "date": "2026-09-05",
-              "label": "Invoice INV-5008 (Id 2008)",
+              "doc_number": "INV-5008",
+              "label": "Inv 2008",
               "open_after": "0.00",
               "open_before": "1,546.00",
               "side": "charge",
@@ -528,7 +615,8 @@
             {
               "applied": "200.00",
               "date": "2026-09-08",
-              "label": "Invoice INV-5009 (Id 2009)",
+              "doc_number": "INV-5009",
+              "label": "Inv 2009",
               "open_after": "100.00",
               "open_before": "300.00",
               "side": "charge",
@@ -538,7 +626,8 @@
             {
               "applied": "-1,746.00",
               "date": "2026-10-05",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-1,846.00",
               "side": "credit",
@@ -547,7 +636,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 904 (ref 4404) | Juniper Street Duplex, Phase Two Interior Build-Out"
+          "title": "Pmt 904 ref 4404 | Juniper Street Duplex, Phase Two Interior Build-Out"
         },
         "fingerprint": "80260d657b41",
         "id": 5,
@@ -566,7 +655,8 @@
             {
               "applied": "1,637.50",
               "date": "2026-09-06",
-              "label": "Invoice INV-5010 (Id 2010)",
+              "doc_number": "INV-5010",
+              "label": "Inv 2010",
               "open_after": "0.00",
               "open_before": "1,637.50",
               "side": "charge",
@@ -576,7 +666,8 @@
             {
               "applied": "210.00",
               "date": "2026-09-09",
-              "label": "Invoice INV-5011 (Id 2011)",
+              "doc_number": "INV-5011",
+              "label": "Inv 2011",
               "open_after": "100.00",
               "open_before": "310.00",
               "side": "charge",
@@ -586,7 +677,8 @@
             {
               "applied": "-1,847.50",
               "date": "2026-10-06",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-1,947.50",
               "side": "credit",
@@ -595,7 +687,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 905 (ref 4405) | Mill Pond ADU"
+          "title": "Pmt 905 ref 4405 | Mill Pond ADU"
         },
         "fingerprint": "65b94ac26e3a",
         "id": 6,
@@ -614,7 +706,8 @@
             {
               "applied": "1,729.00",
               "date": "2026-09-07",
-              "label": "Invoice INV-5012 (Id 2012)",
+              "doc_number": "INV-5012",
+              "label": "Inv 2012",
               "open_after": "0.00",
               "open_before": "1,729.00",
               "side": "charge",
@@ -624,7 +717,8 @@
             {
               "applied": "220.00",
               "date": "2026-09-10",
-              "label": "Invoice INV-5013 (Id 2013)",
+              "doc_number": "INV-5013",
+              "label": "Inv 2013",
               "open_after": "100.00",
               "open_before": "320.00",
               "side": "charge",
@@ -634,7 +728,8 @@
             {
               "applied": "-1,949.00",
               "date": "2026-10-07",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-2,049.00",
               "side": "credit",
@@ -643,7 +738,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 906 (ref 4406) | Harbor View Remodel"
+          "title": "Pmt 906 ref 4406 | Harbor View Remodel"
         },
         "fingerprint": "cc4d0acb9de0",
         "id": 7,
@@ -662,7 +757,8 @@
             {
               "applied": "1,820.50",
               "date": "2026-09-08",
-              "label": "Invoice INV-5014 (Id 2014)",
+              "doc_number": "INV-5014",
+              "label": "Inv 2014",
               "open_after": "0.00",
               "open_before": "1,820.50",
               "side": "charge",
@@ -672,7 +768,8 @@
             {
               "applied": "230.00",
               "date": "2026-09-11",
-              "label": "Invoice INV-5015 (Id 2015)",
+              "doc_number": "INV-5015",
+              "label": "Inv 2015",
               "open_after": "100.00",
               "open_before": "330.00",
               "side": "charge",
@@ -682,7 +779,8 @@
             {
               "applied": "-2,050.50",
               "date": "2026-10-08",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-2,150.50",
               "side": "credit",
@@ -691,7 +789,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 907 (ref 4407) | Juniper Street Duplex, Phase Two Interior Build-Out"
+          "title": "Pmt 907 ref 4407 | Juniper Street Duplex, Phase Two Interior Build-Out"
         },
         "fingerprint": "2746ca42c2a4",
         "id": 8,
@@ -710,7 +808,8 @@
             {
               "applied": "1,912.00",
               "date": "2026-09-09",
-              "label": "Invoice INV-5016 (Id 2016)",
+              "doc_number": "INV-5016",
+              "label": "Inv 2016",
               "open_after": "0.00",
               "open_before": "1,912.00",
               "side": "charge",
@@ -720,7 +819,8 @@
             {
               "applied": "240.00",
               "date": "2026-09-12",
-              "label": "Invoice INV-5017 (Id 2017)",
+              "doc_number": "INV-5017",
+              "label": "Inv 2017",
               "open_after": "100.00",
               "open_before": "340.00",
               "side": "charge",
@@ -730,7 +830,8 @@
             {
               "applied": "-2,152.00",
               "date": "2026-10-09",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-2,252.00",
               "side": "credit",
@@ -739,7 +840,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 908 (ref 4408) | Mill Pond ADU"
+          "title": "Pmt 908 ref 4408 | Mill Pond ADU"
         },
         "fingerprint": "cd1f331aa719",
         "id": 9,
@@ -758,7 +859,8 @@
             {
               "applied": "2,003.50",
               "date": "2026-09-10",
-              "label": "Invoice INV-5018 (Id 2018)",
+              "doc_number": "INV-5018",
+              "label": "Inv 2018",
               "open_after": "0.00",
               "open_before": "2,003.50",
               "side": "charge",
@@ -768,7 +870,8 @@
             {
               "applied": "250.00",
               "date": "2026-09-13",
-              "label": "Invoice INV-5019 (Id 2019)",
+              "doc_number": "INV-5019",
+              "label": "Inv 2019",
               "open_after": "100.00",
               "open_before": "350.00",
               "side": "charge",
@@ -778,7 +881,8 @@
             {
               "applied": "-2,253.50",
               "date": "2026-10-10",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-2,353.50",
               "side": "credit",
@@ -787,7 +891,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 909 (ref 4409) | Harbor View Remodel"
+          "title": "Pmt 909 ref 4409 | Harbor View Remodel"
         },
         "fingerprint": "dae9d02d4a86",
         "id": 10,
@@ -806,7 +910,8 @@
             {
               "applied": "2,095.00",
               "date": "2026-09-11",
-              "label": "Invoice INV-5020 (Id 2020)",
+              "doc_number": "INV-5020",
+              "label": "Inv 2020",
               "open_after": "0.00",
               "open_before": "2,095.00",
               "side": "charge",
@@ -816,7 +921,8 @@
             {
               "applied": "260.00",
               "date": "2026-09-14",
-              "label": "Invoice INV-5021 (Id 2021)",
+              "doc_number": "INV-5021",
+              "label": "Inv 2021",
               "open_after": "100.00",
               "open_before": "360.00",
               "side": "charge",
@@ -826,7 +932,8 @@
             {
               "applied": "-2,355.00",
               "date": "2026-10-11",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-2,455.00",
               "side": "credit",
@@ -835,7 +942,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 910 (ref 4410) | Juniper Street Duplex, Phase Two Interior Build-Out"
+          "title": "Pmt 910 ref 4410 | Juniper Street Duplex, Phase Two Interior Build-Out"
         },
         "fingerprint": "63c08dd1ae5a",
         "id": 11,
@@ -854,7 +961,8 @@
             {
               "applied": "2,186.50",
               "date": "2026-09-12",
-              "label": "Invoice INV-5022 (Id 2022)",
+              "doc_number": "INV-5022",
+              "label": "Inv 2022",
               "open_after": "0.00",
               "open_before": "2,186.50",
               "side": "charge",
@@ -864,7 +972,8 @@
             {
               "applied": "270.00",
               "date": "2026-09-15",
-              "label": "Invoice INV-5023 (Id 2023)",
+              "doc_number": "INV-5023",
+              "label": "Inv 2023",
               "open_after": "100.00",
               "open_before": "370.00",
               "side": "charge",
@@ -874,7 +983,8 @@
             {
               "applied": "-2,456.50",
               "date": "2026-10-12",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-2,556.50",
               "side": "credit",
@@ -883,7 +993,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 911 (ref 4411) | Mill Pond ADU"
+          "title": "Pmt 911 ref 4411 | Mill Pond ADU"
         },
         "fingerprint": "401daf8bd1c3",
         "id": 12,
@@ -902,7 +1012,8 @@
             {
               "applied": "2,278.00",
               "date": "2026-09-13",
-              "label": "Invoice INV-5024 (Id 2024)",
+              "doc_number": "INV-5024",
+              "label": "Inv 2024",
               "open_after": "0.00",
               "open_before": "2,278.00",
               "side": "charge",
@@ -912,7 +1023,8 @@
             {
               "applied": "280.00",
               "date": "2026-09-16",
-              "label": "Invoice INV-5025 (Id 2025)",
+              "doc_number": "INV-5025",
+              "label": "Inv 2025",
               "open_after": "100.00",
               "open_before": "380.00",
               "side": "charge",
@@ -922,7 +1034,8 @@
             {
               "applied": "-2,558.00",
               "date": "2026-10-13",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-2,658.00",
               "side": "credit",
@@ -931,7 +1044,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 912 (ref 4412) | Harbor View Remodel"
+          "title": "Pmt 912 ref 4412 | Harbor View Remodel"
         },
         "fingerprint": "997b5015b0b7",
         "id": 13,
@@ -950,7 +1063,8 @@
             {
               "applied": "2,369.50",
               "date": "2026-09-14",
-              "label": "Invoice INV-5026 (Id 2026)",
+              "doc_number": "INV-5026",
+              "label": "Inv 2026",
               "open_after": "0.00",
               "open_before": "2,369.50",
               "side": "charge",
@@ -960,7 +1074,8 @@
             {
               "applied": "290.00",
               "date": "2026-09-17",
-              "label": "Invoice INV-5027 (Id 2027)",
+              "doc_number": "INV-5027",
+              "label": "Inv 2027",
               "open_after": "100.00",
               "open_before": "390.00",
               "side": "charge",
@@ -970,7 +1085,8 @@
             {
               "applied": "-2,659.50",
               "date": "2026-10-14",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-2,759.50",
               "side": "credit",
@@ -979,7 +1095,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 913 (ref 4413) | Juniper Street Duplex, Phase Two Interior Build-Out"
+          "title": "Pmt 913 ref 4413 | Juniper Street Duplex, Phase Two Interior Build-Out"
         },
         "fingerprint": "317f0ebe067d",
         "id": 14,
@@ -998,7 +1114,8 @@
             {
               "applied": "2,461.00",
               "date": "2026-09-15",
-              "label": "Invoice INV-5028 (Id 2028)",
+              "doc_number": "INV-5028",
+              "label": "Inv 2028",
               "open_after": "0.00",
               "open_before": "2,461.00",
               "side": "charge",
@@ -1008,7 +1125,8 @@
             {
               "applied": "300.00",
               "date": "2026-09-18",
-              "label": "Invoice INV-5029 (Id 2029)",
+              "doc_number": "INV-5029",
+              "label": "Inv 2029",
               "open_after": "100.00",
               "open_before": "400.00",
               "side": "charge",
@@ -1018,7 +1136,8 @@
             {
               "applied": "-2,761.00",
               "date": "2026-10-15",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-2,861.00",
               "side": "credit",
@@ -1027,7 +1146,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 914 (ref 4414) | Mill Pond ADU"
+          "title": "Pmt 914 ref 4414 | Mill Pond ADU"
         },
         "fingerprint": "8f4af307fb3b",
         "id": 15,
@@ -1046,7 +1165,8 @@
             {
               "applied": "2,552.50",
               "date": "2026-09-16",
-              "label": "Invoice INV-5030 (Id 2030)",
+              "doc_number": "INV-5030",
+              "label": "Inv 2030",
               "open_after": "0.00",
               "open_before": "2,552.50",
               "side": "charge",
@@ -1056,7 +1176,8 @@
             {
               "applied": "310.00",
               "date": "2026-09-19",
-              "label": "Invoice INV-5031 (Id 2031)",
+              "doc_number": "INV-5031",
+              "label": "Inv 2031",
               "open_after": "100.00",
               "open_before": "410.00",
               "side": "charge",
@@ -1066,7 +1187,8 @@
             {
               "applied": "-2,862.50",
               "date": "2026-10-16",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-2,962.50",
               "side": "credit",
@@ -1075,7 +1197,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 915 (ref 4415) | Harbor View Remodel"
+          "title": "Pmt 915 ref 4415 | Harbor View Remodel"
         },
         "fingerprint": "9ac7569184e7",
         "id": 16,
@@ -1094,7 +1216,8 @@
             {
               "applied": "2,644.00",
               "date": "2026-09-17",
-              "label": "Invoice INV-5032 (Id 2032)",
+              "doc_number": "INV-5032",
+              "label": "Inv 2032",
               "open_after": "0.00",
               "open_before": "2,644.00",
               "side": "charge",
@@ -1104,7 +1227,8 @@
             {
               "applied": "320.00",
               "date": "2026-09-20",
-              "label": "Invoice INV-5033 (Id 2033)",
+              "doc_number": "INV-5033",
+              "label": "Inv 2033",
               "open_after": "100.00",
               "open_before": "420.00",
               "side": "charge",
@@ -1114,7 +1238,8 @@
             {
               "applied": "-2,964.00",
               "date": "2026-10-17",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-3,064.00",
               "side": "credit",
@@ -1123,7 +1248,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 916 (ref 4416) | Juniper Street Duplex, Phase Two Interior Build-Out"
+          "title": "Pmt 916 ref 4416 | Juniper Street Duplex, Phase Two Interior Build-Out"
         },
         "fingerprint": "006d79c6db18",
         "id": 17,
@@ -1142,7 +1267,8 @@
             {
               "applied": "2,735.50",
               "date": "2026-09-18",
-              "label": "Invoice INV-5034 (Id 2034)",
+              "doc_number": "INV-5034",
+              "label": "Inv 2034",
               "open_after": "0.00",
               "open_before": "2,735.50",
               "side": "charge",
@@ -1152,7 +1278,8 @@
             {
               "applied": "330.00",
               "date": "2026-09-21",
-              "label": "Invoice INV-5035 (Id 2035)",
+              "doc_number": "INV-5035",
+              "label": "Inv 2035",
               "open_after": "100.00",
               "open_before": "430.00",
               "side": "charge",
@@ -1162,7 +1289,8 @@
             {
               "applied": "-3,065.50",
               "date": "2026-10-18",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-3,165.50",
               "side": "credit",
@@ -1171,7 +1299,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 917 (ref 4417) | Mill Pond ADU"
+          "title": "Pmt 917 ref 4417 | Mill Pond ADU"
         },
         "fingerprint": "d39f198aa9a7",
         "id": 18,
@@ -1190,7 +1318,8 @@
             {
               "applied": "2,827.00",
               "date": "2026-09-19",
-              "label": "Invoice INV-5036 (Id 2036)",
+              "doc_number": "INV-5036",
+              "label": "Inv 2036",
               "open_after": "0.00",
               "open_before": "2,827.00",
               "side": "charge",
@@ -1200,7 +1329,8 @@
             {
               "applied": "340.00",
               "date": "2026-09-22",
-              "label": "Invoice INV-5037 (Id 2037)",
+              "doc_number": "INV-5037",
+              "label": "Inv 2037",
               "open_after": "100.00",
               "open_before": "440.00",
               "side": "charge",
@@ -1210,7 +1340,8 @@
             {
               "applied": "-3,167.00",
               "date": "2026-10-19",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-3,267.00",
               "side": "credit",
@@ -1219,7 +1350,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 918 (ref 4418) | Harbor View Remodel"
+          "title": "Pmt 918 ref 4418 | Harbor View Remodel"
         },
         "fingerprint": "337ab6ff0e80",
         "id": 19,
@@ -1238,7 +1369,8 @@
             {
               "applied": "2,918.50",
               "date": "2026-09-20",
-              "label": "Invoice INV-5038 (Id 2038)",
+              "doc_number": "INV-5038",
+              "label": "Inv 2038",
               "open_after": "0.00",
               "open_before": "2,918.50",
               "side": "charge",
@@ -1248,7 +1380,8 @@
             {
               "applied": "350.00",
               "date": "2026-09-23",
-              "label": "Invoice INV-5039 (Id 2039)",
+              "doc_number": "INV-5039",
+              "label": "Inv 2039",
               "open_after": "100.00",
               "open_before": "450.00",
               "side": "charge",
@@ -1258,7 +1391,8 @@
             {
               "applied": "-3,268.50",
               "date": "2026-10-20",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-3,368.50",
               "side": "credit",
@@ -1267,7 +1401,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 919 (ref 4419) | Juniper Street Duplex, Phase Two Interior Build-Out"
+          "title": "Pmt 919 ref 4419 | Juniper Street Duplex, Phase Two Interior Build-Out"
         },
         "fingerprint": "fc1c1c1ad9e3",
         "id": 20,
@@ -1286,7 +1420,8 @@
             {
               "applied": "3,010.00",
               "date": "2026-09-21",
-              "label": "Invoice INV-5040 (Id 2040)",
+              "doc_number": "INV-5040",
+              "label": "Inv 2040",
               "open_after": "0.00",
               "open_before": "3,010.00",
               "side": "charge",
@@ -1296,7 +1431,8 @@
             {
               "applied": "360.00",
               "date": "2026-09-24",
-              "label": "Invoice INV-5041 (Id 2041)",
+              "doc_number": "INV-5041",
+              "label": "Inv 2041",
               "open_after": "100.00",
               "open_before": "460.00",
               "side": "charge",
@@ -1306,7 +1442,8 @@
             {
               "applied": "-3,370.00",
               "date": "2026-10-21",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-3,470.00",
               "side": "credit",
@@ -1315,7 +1452,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 920 (ref 4420) | Mill Pond ADU"
+          "title": "Pmt 920 ref 4420 | Mill Pond ADU"
         },
         "fingerprint": "b17da3a44885",
         "id": 21,
@@ -1334,7 +1471,8 @@
             {
               "applied": "3,101.50",
               "date": "2026-09-22",
-              "label": "Invoice INV-5042 (Id 2042)",
+              "doc_number": "INV-5042",
+              "label": "Inv 2042",
               "open_after": "0.00",
               "open_before": "3,101.50",
               "side": "charge",
@@ -1344,7 +1482,8 @@
             {
               "applied": "370.00",
               "date": "2026-09-25",
-              "label": "Invoice INV-5043 (Id 2043)",
+              "doc_number": "INV-5043",
+              "label": "Inv 2043",
               "open_after": "100.00",
               "open_before": "470.00",
               "side": "charge",
@@ -1354,7 +1493,8 @@
             {
               "applied": "-3,471.50",
               "date": "2026-10-22",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-3,571.50",
               "side": "credit",
@@ -1363,7 +1503,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 921 (ref 4421) | Harbor View Remodel"
+          "title": "Pmt 921 ref 4421 | Harbor View Remodel"
         },
         "fingerprint": "a63c9191ade2",
         "id": 22,
@@ -1382,7 +1522,8 @@
             {
               "applied": "3,193.00",
               "date": "2026-09-23",
-              "label": "Invoice INV-5044 (Id 2044)",
+              "doc_number": "INV-5044",
+              "label": "Inv 2044",
               "open_after": "0.00",
               "open_before": "3,193.00",
               "side": "charge",
@@ -1392,7 +1533,8 @@
             {
               "applied": "380.00",
               "date": "2026-09-26",
-              "label": "Invoice INV-5045 (Id 2045)",
+              "doc_number": "INV-5045",
+              "label": "Inv 2045",
               "open_after": "100.00",
               "open_before": "480.00",
               "side": "charge",
@@ -1402,7 +1544,8 @@
             {
               "applied": "-3,573.00",
               "date": "2026-10-23",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-3,673.00",
               "side": "credit",
@@ -1411,7 +1554,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 922 (ref 4422) | Juniper Street Duplex, Phase Two Interior Build-Out"
+          "title": "Pmt 922 ref 4422 | Juniper Street Duplex, Phase Two Interior Build-Out"
         },
         "fingerprint": "825721951b19",
         "id": 23,
@@ -1430,7 +1573,8 @@
             {
               "applied": "3,284.50",
               "date": "2026-09-24",
-              "label": "Invoice INV-5046 (Id 2046)",
+              "doc_number": "INV-5046",
+              "label": "Inv 2046",
               "open_after": "0.00",
               "open_before": "3,284.50",
               "side": "charge",
@@ -1440,7 +1584,8 @@
             {
               "applied": "390.00",
               "date": "2026-09-27",
-              "label": "Invoice INV-5047 (Id 2047)",
+              "doc_number": "INV-5047",
+              "label": "Inv 2047",
               "open_after": "100.00",
               "open_before": "490.00",
               "side": "charge",
@@ -1450,7 +1595,8 @@
             {
               "applied": "-3,674.50",
               "date": "2026-10-24",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-3,774.50",
               "side": "credit",
@@ -1459,7 +1605,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 923 (ref 4423) | Mill Pond ADU"
+          "title": "Pmt 923 ref 4423 | Mill Pond ADU"
         },
         "fingerprint": "9d257028e1ca",
         "id": 24,
@@ -1478,7 +1624,8 @@
             {
               "applied": "3,376.00",
               "date": "2026-09-25",
-              "label": "Invoice INV-5048 (Id 2048)",
+              "doc_number": "INV-5048",
+              "label": "Inv 2048",
               "open_after": "0.00",
               "open_before": "3,376.00",
               "side": "charge",
@@ -1488,7 +1635,8 @@
             {
               "applied": "400.00",
               "date": "2026-09-28",
-              "label": "Invoice INV-5049 (Id 2049)",
+              "doc_number": "INV-5049",
+              "label": "Inv 2049",
               "open_after": "100.00",
               "open_before": "500.00",
               "side": "charge",
@@ -1498,7 +1646,8 @@
             {
               "applied": "-3,776.00",
               "date": "2026-10-25",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-3,876.00",
               "side": "credit",
@@ -1507,7 +1656,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 924 (ref 4424) | Harbor View Remodel"
+          "title": "Pmt 924 ref 4424 | Harbor View Remodel"
         },
         "fingerprint": "d26b2dab911b",
         "id": 25,
@@ -1526,7 +1675,8 @@
             {
               "applied": "3,467.50",
               "date": "2026-09-26",
-              "label": "Invoice INV-5050 (Id 2050)",
+              "doc_number": "INV-5050",
+              "label": "Inv 2050",
               "open_after": "0.00",
               "open_before": "3,467.50",
               "side": "charge",
@@ -1536,7 +1686,8 @@
             {
               "applied": "410.00",
               "date": "2026-09-01",
-              "label": "Invoice INV-5051 (Id 2051)",
+              "doc_number": "INV-5051",
+              "label": "Inv 2051",
               "open_after": "100.00",
               "open_before": "510.00",
               "side": "charge",
@@ -1546,7 +1697,8 @@
             {
               "applied": "-3,877.50",
               "date": "2026-10-26",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-3,977.50",
               "side": "credit",
@@ -1555,7 +1707,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 925 (ref 4425) | Juniper Street Duplex, Phase Two Interior Build-Out"
+          "title": "Pmt 925 ref 4425 | Juniper Street Duplex, Phase Two Interior Build-Out"
         },
         "fingerprint": "d3d69f9ed05a",
         "id": 26,
@@ -1574,7 +1726,8 @@
             {
               "applied": "3,559.00",
               "date": "2026-09-27",
-              "label": "Invoice INV-5052 (Id 2052)",
+              "doc_number": "INV-5052",
+              "label": "Inv 2052",
               "open_after": "0.00",
               "open_before": "3,559.00",
               "side": "charge",
@@ -1584,7 +1737,8 @@
             {
               "applied": "420.00",
               "date": "2026-09-02",
-              "label": "Invoice INV-5053 (Id 2053)",
+              "doc_number": "INV-5053",
+              "label": "Inv 2053",
               "open_after": "100.00",
               "open_before": "520.00",
               "side": "charge",
@@ -1594,7 +1748,8 @@
             {
               "applied": "-3,979.00",
               "date": "2026-10-27",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-4,079.00",
               "side": "credit",
@@ -1603,7 +1758,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 926 (ref 4426) | Mill Pond ADU"
+          "title": "Pmt 926 ref 4426 | Mill Pond ADU"
         },
         "fingerprint": "fe60086b1a8b",
         "id": 27,
@@ -1622,7 +1777,8 @@
             {
               "applied": "3,650.50",
               "date": "2026-09-28",
-              "label": "Invoice INV-5054 (Id 2054)",
+              "doc_number": "INV-5054",
+              "label": "Inv 2054",
               "open_after": "0.00",
               "open_before": "3,650.50",
               "side": "charge",
@@ -1632,7 +1788,8 @@
             {
               "applied": "430.00",
               "date": "2026-09-03",
-              "label": "Invoice INV-5055 (Id 2055)",
+              "doc_number": "INV-5055",
+              "label": "Inv 2055",
               "open_after": "100.00",
               "open_before": "530.00",
               "side": "charge",
@@ -1642,7 +1799,8 @@
             {
               "applied": "-4,080.50",
               "date": "2026-10-28",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-4,180.50",
               "side": "credit",
@@ -1651,7 +1809,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 927 (ref 4427) | Harbor View Remodel"
+          "title": "Pmt 927 ref 4427 | Harbor View Remodel"
         },
         "fingerprint": "e44b5ba2e98c",
         "id": 28,
@@ -1670,7 +1828,8 @@
             {
               "applied": "3,742.00",
               "date": "2026-09-01",
-              "label": "Invoice INV-5056 (Id 2056)",
+              "doc_number": "INV-5056",
+              "label": "Inv 2056",
               "open_after": "0.00",
               "open_before": "3,742.00",
               "side": "charge",
@@ -1680,7 +1839,8 @@
             {
               "applied": "440.00",
               "date": "2026-09-04",
-              "label": "Invoice INV-5057 (Id 2057)",
+              "doc_number": "INV-5057",
+              "label": "Inv 2057",
               "open_after": "100.00",
               "open_before": "540.00",
               "side": "charge",
@@ -1690,7 +1850,8 @@
             {
               "applied": "-4,182.00",
               "date": "2026-10-01",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-4,282.00",
               "side": "credit",
@@ -1699,7 +1860,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 928 (ref 4428) | Juniper Street Duplex, Phase Two Interior Build-Out"
+          "title": "Pmt 928 ref 4428 | Juniper Street Duplex, Phase Two Interior Build-Out"
         },
         "fingerprint": "467a266c81d7",
         "id": 29,
@@ -1718,7 +1879,8 @@
             {
               "applied": "3,833.50",
               "date": "2026-09-02",
-              "label": "Invoice INV-5058 (Id 2058)",
+              "doc_number": "INV-5058",
+              "label": "Inv 2058",
               "open_after": "0.00",
               "open_before": "3,833.50",
               "side": "charge",
@@ -1728,7 +1890,8 @@
             {
               "applied": "450.00",
               "date": "2026-09-05",
-              "label": "Invoice INV-5059 (Id 2059)",
+              "doc_number": "INV-5059",
+              "label": "Inv 2059",
               "open_after": "100.00",
               "open_before": "550.00",
               "side": "charge",
@@ -1738,7 +1901,8 @@
             {
               "applied": "-4,283.50",
               "date": "2026-10-02",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-4,383.50",
               "side": "credit",
@@ -1747,7 +1911,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 929 (ref 4429) | Mill Pond ADU"
+          "title": "Pmt 929 ref 4429 | Mill Pond ADU"
         },
         "fingerprint": "a356eeacdc83",
         "id": 30,
@@ -1766,7 +1930,8 @@
             {
               "applied": "3,925.00",
               "date": "2026-09-03",
-              "label": "Invoice INV-5060 (Id 2060)",
+              "doc_number": "INV-5060",
+              "label": "Inv 2060",
               "open_after": "0.00",
               "open_before": "3,925.00",
               "side": "charge",
@@ -1776,7 +1941,8 @@
             {
               "applied": "460.00",
               "date": "2026-09-06",
-              "label": "Invoice INV-5061 (Id 2061)",
+              "doc_number": "INV-5061",
+              "label": "Inv 2061",
               "open_after": "100.00",
               "open_before": "560.00",
               "side": "charge",
@@ -1786,7 +1952,8 @@
             {
               "applied": "-4,385.00",
               "date": "2026-10-03",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-4,485.00",
               "side": "credit",
@@ -1795,7 +1962,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 930 (ref 4430) | Harbor View Remodel"
+          "title": "Pmt 930 ref 4430 | Harbor View Remodel"
         },
         "fingerprint": "c782e8191359",
         "id": 31,
@@ -1814,7 +1981,8 @@
             {
               "applied": "4,016.50",
               "date": "2026-09-04",
-              "label": "Invoice INV-5062 (Id 2062)",
+              "doc_number": "INV-5062",
+              "label": "Inv 2062",
               "open_after": "0.00",
               "open_before": "4,016.50",
               "side": "charge",
@@ -1824,7 +1992,8 @@
             {
               "applied": "470.00",
               "date": "2026-09-07",
-              "label": "Invoice INV-5063 (Id 2063)",
+              "doc_number": "INV-5063",
+              "label": "Inv 2063",
               "open_after": "100.00",
               "open_before": "570.00",
               "side": "charge",
@@ -1834,7 +2003,8 @@
             {
               "applied": "-4,486.50",
               "date": "2026-10-04",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-4,586.50",
               "side": "credit",
@@ -1843,7 +2013,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 931 (ref 4431) | Juniper Street Duplex, Phase Two Interior Build-Out"
+          "title": "Pmt 931 ref 4431 | Juniper Street Duplex, Phase Two Interior Build-Out"
         },
         "fingerprint": "fb76634c1621",
         "id": 32,
@@ -1862,7 +2032,8 @@
             {
               "applied": "4,108.00",
               "date": "2026-09-05",
-              "label": "Invoice INV-5064 (Id 2064)",
+              "doc_number": "INV-5064",
+              "label": "Inv 2064",
               "open_after": "0.00",
               "open_before": "4,108.00",
               "side": "charge",
@@ -1872,7 +2043,8 @@
             {
               "applied": "480.00",
               "date": "2026-09-08",
-              "label": "Invoice INV-5065 (Id 2065)",
+              "doc_number": "INV-5065",
+              "label": "Inv 2065",
               "open_after": "100.00",
               "open_before": "580.00",
               "side": "charge",
@@ -1882,7 +2054,8 @@
             {
               "applied": "-4,588.00",
               "date": "2026-10-05",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-4,688.00",
               "side": "credit",
@@ -1891,7 +2064,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 932 (ref 4432) | Mill Pond ADU"
+          "title": "Pmt 932 ref 4432 | Mill Pond ADU"
         },
         "fingerprint": "f06d5cae2ac1",
         "id": 33,
@@ -1910,7 +2083,8 @@
             {
               "applied": "4,199.50",
               "date": "2026-09-06",
-              "label": "Invoice INV-5066 (Id 2066)",
+              "doc_number": "INV-5066",
+              "label": "Inv 2066",
               "open_after": "0.00",
               "open_before": "4,199.50",
               "side": "charge",
@@ -1920,7 +2094,8 @@
             {
               "applied": "490.00",
               "date": "2026-09-09",
-              "label": "Invoice INV-5067 (Id 2067)",
+              "doc_number": "INV-5067",
+              "label": "Inv 2067",
               "open_after": "100.00",
               "open_before": "590.00",
               "side": "charge",
@@ -1930,7 +2105,8 @@
             {
               "applied": "-4,689.50",
               "date": "2026-10-06",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-4,789.50",
               "side": "credit",
@@ -1939,7 +2115,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 933 (ref 4433) | Harbor View Remodel"
+          "title": "Pmt 933 ref 4433 | Harbor View Remodel"
         },
         "fingerprint": "bbab3d8dbec9",
         "id": 34,
@@ -1958,7 +2134,8 @@
             {
               "applied": "4,291.00",
               "date": "2026-09-07",
-              "label": "Invoice INV-5068 (Id 2068)",
+              "doc_number": "INV-5068",
+              "label": "Inv 2068",
               "open_after": "0.00",
               "open_before": "4,291.00",
               "side": "charge",
@@ -1968,7 +2145,8 @@
             {
               "applied": "500.00",
               "date": "2026-09-10",
-              "label": "Invoice INV-5069 (Id 2069)",
+              "doc_number": "INV-5069",
+              "label": "Inv 2069",
               "open_after": "100.00",
               "open_before": "600.00",
               "side": "charge",
@@ -1978,7 +2156,8 @@
             {
               "applied": "-4,791.00",
               "date": "2026-10-07",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-4,891.00",
               "side": "credit",
@@ -1987,7 +2166,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 934 (ref 4434) | Juniper Street Duplex, Phase Two Interior Build-Out"
+          "title": "Pmt 934 ref 4434 | Juniper Street Duplex, Phase Two Interior Build-Out"
         },
         "fingerprint": "0f3103fe8922",
         "id": 35,
@@ -2006,7 +2185,8 @@
             {
               "applied": "4,382.50",
               "date": "2026-09-08",
-              "label": "Invoice INV-5070 (Id 2070)",
+              "doc_number": "INV-5070",
+              "label": "Inv 2070",
               "open_after": "0.00",
               "open_before": "4,382.50",
               "side": "charge",
@@ -2016,7 +2196,8 @@
             {
               "applied": "510.00",
               "date": "2026-09-11",
-              "label": "Invoice INV-5071 (Id 2071)",
+              "doc_number": "INV-5071",
+              "label": "Inv 2071",
               "open_after": "100.00",
               "open_before": "610.00",
               "side": "charge",
@@ -2026,7 +2207,8 @@
             {
               "applied": "-4,892.50",
               "date": "2026-10-08",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-4,992.50",
               "side": "credit",
@@ -2035,7 +2217,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 935 (ref 4435) | Mill Pond ADU"
+          "title": "Pmt 935 ref 4435 | Mill Pond ADU"
         },
         "fingerprint": "099760e98f8c",
         "id": 36,

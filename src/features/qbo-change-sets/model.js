@@ -1274,18 +1274,21 @@ function parseZeroCard(raw, ledgerItems) {
 }
 /** The statement of the AR card, as the gateway writes it (qbo_compact.ar_statement). */
 export function arStatement(currency) {
-    return 'Apply payments and credits to open charges. Each item is an existing payment (its unapplied amount is used) or a new $0 payment (a credit '
-        + 'memo or credit JE is used). ONE signed column: charges +, credits -; every item and total is a net, so no money moves. Nothing else on an '
-        + `existing payment changes. A JE's (journal entry's) open amount is the customer's on the A/R aging detail report today.${currency ? ` Amounts are in ${currency}.` : ''}`;
+    return 'Apply payments and credits to open charges: an existing payment\'s unapplied amount (Pmt), or a new $0 payment\'s credit memo or credit JE, to '
+        + 'the charges under it. ONE signed column: charges +, credits -; each item nets to 0.00 and every total is a net, so no money moves. Nothing '
+        + `else on an existing payment changes. A JE's open amount is the customer's on today's A/R aging detail report.${currency ? ` Amounts are in ${currency}.` : ''}`;
 }
-const AR_KIND = { Invoice: 'Invoice', CreditMemo: 'Credit memo', JournalEntry: 'JE' };
+/** 0.1.11 (option A, RJ Dec 7): an entry is named on its row by kind and Id; its number and date are listed once, below the rows. */
+const AR_KIND = { Invoice: 'Inv', CreditMemo: 'CM', JournalEntry: 'JE' };
+const AR_LABEL = 12;
 /** The sides a line may be on (a payment's own line is its unapplied amount, a credit, last under an existing payment). */
 const AR_SIDES = { Invoice: ['charge'], CreditMemo: ['credit'], JournalEntry: ['charge', 'credit'], Payment: ['credit'] };
-const arHead = w => [`ITEM FINGERPRINT  ${'DATE'.padEnd(10)} ${padLeft('NET', w)} PAYMENT | CUSTOMER`,
-    `     ${'DATE'.padEnd(10)} ${padLeft('BEFORE', w)} ${padLeft('APPLIED', w)} ${padLeft('AFTER', w)} CHARGE OR CREDIT`];
-/** What a line's label must be, given its own fields: the kind and `(Id n)` (a document number between them is the gateway's), or the payment's unapplied. */
-const arLabelOk = l => (l.txnType === 'Payment' ? l.label === 'Unapplied on payment'
-    : l.label === `${AR_KIND[l.txnType]} Id ${l.txnId}` || (l.label.startsWith(`${AR_KIND[l.txnType]} `) && l.label.endsWith(` (Id ${l.txnId})`)));
+const arHead = w => {
+    const second = `     ${padLeft('BEFORE', w)} ${padLeft('APPLIED', w)} ${padLeft('AFTER', w)} ${padRight('ENTRY', AR_LABEL)}`;
+    return [`ITEM ${'DATE'.padEnd(10)} PAYMENT | CUSTOMER`, cp(`${second} FINGERPRINT`).length <= WIDTH ? `${second} FINGERPRINT` : second.trimEnd()];
+};
+/** What a line's label must be, given its own fields: the kind and Id, or the payment's own unapplied amount. */
+const arLabelOk = l => (l.txnType === 'Payment' ? l.label === 'Unapplied' : l.label === `${AR_KIND[l.txnType]} ${l.txnId}`);
 /** A signed amount on the right side of zero: a charge's are 0.00 or more, a credit's 0.00 or less. */
 const signOk = (value, side) => MONEY_TEXT.test(value) && (side === 'charge' ? textCents(value) >= 0 : textCents(value) <= 0) && value !== '-0.00';
 const centsText = n => {
@@ -1301,7 +1304,8 @@ const centsText = n => {
  */
 function parseArCard(raw, ledgerItems) {
     const a = isObj(raw.ledger.ar) ? raw.ledger.ar : null;
-    if (!a || safeText(a.txn_type) !== 'Payment' || !Number.isInteger(a.money_width) || a.money_width < 7 || a.money_width > 20) {
+    // no upper bound of its own on the money width: every rebuilt line must fit the card (below), as the gateway requires (review round A2)
+    if (!a || safeText(a.txn_type) !== 'Payment' || !Number.isInteger(a.money_width) || a.money_width < 7 || a.money_width > WIDTH) {
         return null;
     }
     const head = compactHead(raw, ledgerItems, a.count);
@@ -1320,7 +1324,7 @@ function parseArCard(raw, ledgerItems) {
         const d = isObj(item.display) ? item.display : {};
         const kind = safeText(d.kind);
         const al = (Array.isArray(d.lines) ? d.lines : []).filter(isObj).map(line => ({
-            side: safeText(line.side), txnType: safeText(line.txn_type), txnId: safeText(line.txn_id), date: safeText(line.date),
+            side: safeText(line.side), txnType: safeText(line.txn_type), txnId: safeText(line.txn_id), date: safeText(line.date), docNumber: safeText(line.doc_number),
             openBefore: safeText(line.open_before), applied: safeText(line.applied), openAfter: safeText(line.open_after), label: safeText(line.label)
         }));
         const row = {
@@ -1333,8 +1337,8 @@ function parseArCard(raw, ledgerItems) {
             && [l.openBefore, l.applied, l.openAfter].every(v => signOk(v, l.side)) && textCents(l.openBefore) - textCents(l.applied) === textCents(l.openAfter)
             && textCents(l.applied) !== 0 && arLabelOk(l));
         const ownOk = kind === 'apply' ? own.length === 1 && al[al.length - 1] === own[0] && own[0].txnId === row.txnId : own.length === 0;
-        const titleOk = kind === 'apply' ? row.title.startsWith(`Payment Id ${row.txnId}`) && row.title.includes(` | ${row.customer}`)
-            : row.title.startsWith(`New $0 payment | ${row.customer}`);
+        const titleOk = kind === 'apply' ? row.title.startsWith(`Pmt ${row.txnId}`) && row.title.includes(` | ${row.customer}`)
+            : row.title.startsWith(`$0 | ${row.customer}`);
         const shapeOk = item.item_id === index + 1 && item.operation === row.operation && safeText(item.txn_type) === 'Payment' && /^[0-9a-f]{12}$/.test(row.fingerprint)
             && (kind === 'apply' ? /^\d{1,18}$/.test(row.txnId) : kind === 'zero' && (item.txn_id === null || item.txn_id === undefined));
         const net = al.reduce((t, l) => t + textCents(l.applied), 0);
@@ -1372,7 +1376,7 @@ function parseArCard(raw, ledgerItems) {
         problems.push('the rows do not add up to the totals');
     }
     const widest = Math.max(7, ...[a.net, a.charges, a.credits].map(v => cp(safeText(v)).length),
-        ...items.flatMap(row => [row.net, ...row.lines.flatMap(l => [l.openBefore, l.applied, l.openAfter])]).map(v => cp(v).length));
+        ...items.flatMap(row => row.lines.flatMap(l => [l.openBefore, l.applied, l.openAfter])).map(v => cp(v).length));
     if (widest !== w) {
         problems.push('the money column is not the width the amounts need');
     }
@@ -1391,13 +1395,55 @@ function parseArCard(raw, ledgerItems) {
         problems.push('the head\'s Set row is not this set of payments');
     }
     const rows = items.flatMap(row => [
-        ...wrapRow(row.title, `${padLeft(String(row.position), 4)} ${row.fingerprint} ${padRight(row.date || '-', 10)} ${padLeft(row.net, w)} `, 5),
-        ...row.lines.flatMap(l => wrapRow(l.label, `     ${padRight(l.date || '-', 10)} ${padLeft(l.openBefore, w)} ${padLeft(l.applied, w)} ${padLeft(l.openAfter, w)} `, 7))
+        ...wrapRow(row.title, `${padLeft(String(row.position), 4)} ${padRight(row.date || '-', 10)} `, 5),
+        ...row.lines.flatMap((l, n) => {
+            const text = `     ${padLeft(l.openBefore, w)} ${padLeft(l.applied, w)} ${padLeft(l.openAfter, w)} ${l.label}`;
+            if (n !== 0) {
+                return [text];
+            }
+            // the fingerprint follows the first line, or stands on its own line when that line would be wider than the card (gateway ar_row_lines)
+            const joined = `${padRight(text, 5 + 3 * (w + 1) + AR_LABEL)} ${row.fingerprint}`;
+            return cp(joined).length <= WIDTH ? [joined] : [text, `       fingerprint ${row.fingerprint}`];
+        })
     ]);
+    if ([...rows, ...arHead(w)].some(line => cp(line).length > WIDTH)) {
+        problems.push('a line is wider than the card');
+    }
+    // each charge and credit ONCE, in the order the rows first name it (gateway qbo_compact.ar_entries), and the payload's own list must say the same
+    // every use of an entry must carry the same number and date (the list shows it once; the drawing shows each row's own: review round A1), and a
+    // payment's own unapplied line is the payment's date with no number
+    const entries = [];
+    const named = new Map();
+    for (const row of items) {
+        for (const l of row.lines) {
+            if (l.txnType === 'Payment') {
+                if (l.date !== row.date || l.docNumber !== '') {
+                    problems.push(`item ${row.position}: the unapplied line is not the payment's own`);
+                }
+                continue;
+            }
+            const seen = named.get(l.label);
+            if (seen === undefined) {
+                named.set(l.label, `${l.docNumber}\u0000${l.date}`);
+                entries.push(`${l.label}: ${l.docNumber || '(no number)'}, ${l.date || '(no date)'}`);
+            }
+            else if (seen !== `${l.docNumber}\u0000${l.date}`) {
+                problems.push(`item ${row.position}: ${l.label} carries another number or date than its earlier row`);
+            }
+            // an entry date is YYYY-MM-DD, so the ", " before it always ends the number on the entry list (review round A2)
+            if (l.docNumber === '(no number)' || ['; ', ': ', ' | ', ' -> '].some(sep => l.docNumber.includes(sep)) || !/^\d{4}-\d{2}-\d{2}$/.test(l.date)) {
+                problems.push(`item ${row.position}: ${l.label}'s number could be misread on the entry list`);
+            }
+        }
+    }
+    if (!Array.isArray(a.entries) || a.entries.length !== entries.length || a.entries.some((e, i) => safeText(e) !== entries[i])) {
+        problems.push('the entry list is not the rows\' own');
+    }
     const totalsText = `Charges paid: ${safeText(a.charges)}. Credits used: ${safeText(a.credits)}. Net: ${net}. Used up in full: ${a.closed} of ${a.items} charges and credits `
         + `(a JE counts once per customer).${payments ? ` Unapplied left on the ${payments} existing payments: ${safeText(a.unapplied_left)}.` : ''}`;
     compare([lines[0], ...headLines, HEAVY, ...pyWrap(arStatement(currency), WIDTH), ...(reason ? pyWrap(reason, WIDTH, 'Reason:  ', ' '.repeat(9)) : []),
-        RULE, ...arHead(w), ...rows, RULE, `${padLeft(`Net, ${count} items`, 28)} ${padLeft(net, w)}`, ...pyWrap(totalsText, WIDTH),
+        RULE, ...arHead(w), ...rows, RULE, ...pyWrap(`Entries (Id: number, date): ${entries.join('; ')}.`, WIDTH), RULE,
+        `${padLeft(`Net, ${count} items`, 5 + w)} ${padLeft(net, w)}`, ...pyWrap(totalsText, WIDTH),
         HEAVY, ...pyWrap(COMPACT_FOOTER, WIDTH)], lines, problems);
     const matches = problems.length === 0;
     for (const row of items) {
@@ -1405,7 +1451,7 @@ function parseArCard(raw, ledgerItems) {
     }
     return {
         kind: 'ar', count, destructive: 0, fingerprint, head: readHead(headLines.join('\n')).head, headline, items, problems, text,
-        ar: { entity: 'Payment', reason, net, charges: safeText(a.charges), credits: safeText(a.credits), count, items: open.size, closed, payments,
+        ar: { entity: 'Payment', reason, entries, net, charges: safeText(a.charges), credits: safeText(a.credits), count, items: open.size, closed, payments,
             unappliedLeft: payments ? safeText(a.unapplied_left) : '', currency, journals: a.journal_entries === true }
     };
 }

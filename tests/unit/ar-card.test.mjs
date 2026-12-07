@@ -43,7 +43,7 @@ const refused = (label, wire) => {
   assert.ok(set === null || ui.assess(set).ok === false, `${label}: must not be drawn`)
 }
 
-describe('ONE AR card (apply-ar, 0.1.10)', () => {
+describe('ONE AR card (apply-ar, 0.1.10; compact row 0.1.11)', () => {
   it('draws existing payments and new $0 payments in one set, one signed column, every item and the total netting to 0.00', () => {
     const fx = fixture('set-ar-mixed')
     const set = parseChangeSetCard(wireOf(fx))
@@ -57,14 +57,16 @@ describe('ONE AR card (apply-ar, 0.1.10)', () => {
     // a Brookens-shaped true-up: 4,000.00 charge and -4,000.00 credit, never added up to 8,000.00
     assert.deepEqual(set.items[2].lines.map(l => [l.side, l.txnType, l.openBefore, l.applied, l.openAfter]),
       [['charge', 'JournalEntry', '4,020.00', '4,000.00', '20.00'], ['credit', 'JournalEntry', '-4,200.00', '-4,000.00', '-200.00']])
-    assert.deepEqual(set.items[0].lines.at(-1), { side: 'credit', txnType: 'Payment', txnId: '900', date: '2026-10-01', openBefore: '-1,440.00', applied: '-1,340.00',
-      openAfter: '-100.00', label: 'Unapplied on payment' })
+    assert.deepEqual(set.items[0].lines.at(-1), { side: 'credit', txnType: 'Payment', txnId: '900', date: '2026-10-01', docNumber: '', openBefore: '-1,440.00',
+      applied: '-1,340.00', openAfter: '-100.00', label: 'Unapplied' })
+    // option A (0.1.11): an entry is named by kind and Id on its row; its number and date are listed once, below the rows
+    assert.ok(set.ar.entries.includes('JE 3702: TU-DEC25, 2025-12-31') && fx.change_set.includes('Entries (Id: number, date): '), set.ar.entries)
     assert.equal(set.ar.net, '0.00')
     assert.ok(set.items.every(card => agreesWithText(card).agrees))
     const { text, tree } = view(fx)
 
     assert.equal(tree.nodes.filter(n => 'data-change-set-ar-line' in n.props).length, 12)
-    for (const needle of ['5 payments and credits applied to open charges (net 0.00)', 'Approve all 5', 'no money moves', 'Unapplied on payment', 'JE TU-DEC25 (Id 3702)']) {
+    for (const needle of ['5 payments and credits applied to open charges (net 0.00)', 'Approve all 5', 'no money moves', 'Unapplied', 'JE 3702']) {
       assert.ok(text.includes(needle), needle)
     }
     assert.ok(!text.includes('8,000.00') && !fx.change_set.includes('8,000.00'))
@@ -99,8 +101,24 @@ describe('ONE AR card (apply-ar, 0.1.10)', () => {
     own.items[0].display.lines.reverse()
     refused('the payment\'s own unapplied line not last', wireOf(fx, { ledger: own }))
     const label = copy(fx.ledger_change_set)
-    label.items[1].display.lines[0].label = 'Invoice INV-7001 (Id 9999)'
+    label.items[1].display.lines[0].label = 'Inv 9999'
     refused('a label that names another entry', wireOf(fx, { ledger: label }))
+    const entries = copy(fx.ledger_change_set)
+    entries.ar.entries[0] = entries.ar.entries[0].replace('INV-5000', 'INV-5999')
+    refused('an entry list that is not the rows\' own', wireOf(fx, { ledger: entries }))
+    const again = copy(fx.ledger_change_set)
+    const reused = again.items.flatMap(i => i.display.lines).filter(l => l.txn_type === 'JournalEntry' && l.txn_id === '3900')
+    assert.ok(reused.length >= 2, 'the fixture uses one true-up twice')
+    reused[1].doc_number = 'OTHER'
+    refused('a later row of an entry with another number than its first (review A1)', wireOf(fx, { ledger: again }))
+    const boundary = copy(fx.ledger_change_set)
+    const line0 = boundary.items[1].display.lines[0]
+    line0.doc_number = `${line0.doc_number},`
+    line0.date = `x ${line0.date}`
+    refused('an entry date that is not YYYY-MM-DD (the number/date boundary, review A2)', wireOf(fx, { ledger: boundary }))
+    const ownDate = copy(fx.ledger_change_set)
+    ownDate.items[0].display.lines.at(-1).date = '2026-01-01'
+    refused('an unapplied line not dated as its payment (review A1)', wireOf(fx, { ledger: ownDate }))
     const width = copy(fx.ledger_change_set)
     width.ar.money_width = 12
     refused('a money column wider than the text', wireOf(fx, { ledger: width }))

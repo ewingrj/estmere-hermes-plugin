@@ -640,6 +640,7 @@ function ArBody({ set, c }) {
                 h('td', { style: cell }),
                 h('td', { style: { ...cell, ...muted, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } }, line.date || '-'),
                 h('td', { style: cell }, h(Pill, { c, tone: line.side === 'charge' ? 'warn' : 'success' }, line.side === 'charge' ? 'Charge' : 'Credit'), ` ${line.label}`,
+                  line.docNumber ? h('span', { style: muted }, ` · ${line.docNumber}`) : null,
                   line.openAfter === '0.00' ? h('span', { 'data-change-set-closed': '', style: { color: c.green, fontWeight: 600, marginLeft: 6 } }, line.side === 'charge' ? 'paid in full' : 'used up') : null),
                 h('td', { style: { ...num, ...signed(line.openBefore) } }, line.openBefore),
                 h('td', { style: { ...num, ...signed(line.applied), fontWeight: 600 } }, line.applied),
