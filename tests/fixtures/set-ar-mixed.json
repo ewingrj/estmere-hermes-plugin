@@ -1,5 +1,5 @@
 {
-  "change_set": "QUICKBOOKS CHANGE SET [qbo-change-set/2] 5 changes fingerprint d3feec5dce90\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nBooks:   QuickBooks has the books closed through 2026-08-31 and refuses\n         changes on or before it\nSet:     3 create Payment, 2 update Payment. One yes approves ALL of them,\n         in this order.\n============================================================================\nApply payments and credits to open charges. Each item is an existing payment\n(its unapplied amount is used) or a new $0 payment (a credit memo or credit\nJE is used). ONE signed column: charges +, credits -; every item and total\nis a net, so no money moves. Nothing else on an existing payment changes. A\nJE's (journal entry's) open amount is the customer's on the A/R aging detail\nreport today.\n----------------------------------------------------------------------------\nITEM FINGERPRINT  DATE              NET PAYMENT | CUSTOMER\n     DATE           BEFORE    APPLIED      AFTER CHARGE OR CREDIT\n   1 3d4236f53447 2026-10-01       0.00 Payment Id 900 (ref 4400) | Harbor\n     View Remodel | why Apply October receipts to open invoices\n     2026-09-01   1,180.00   1,180.00       0.00 Invoice INV-5000 (Id 2000)\n     2026-09-04     260.00     160.00     100.00 Invoice INV-5001 (Id 2001)\n     2026-10-01  -1,440.00  -1,340.00    -100.00 Unapplied on payment\n   2 1ce3985fac9d 2026-09-11       0.00 New $0 payment | Juniper Street\n     Duplex, Phase Two Interior Build-Out | memo Apply JournalEntry 3702 to\n     INV-7001 | why Apply 2025 credits to open invoices\n     2026-09-11     900.00     155.50     744.50 Invoice INV-7001 (Id 3801)\n     2025-12-31    -450.00    -155.50    -294.50 JE TU-DEC25 (Id 3702)\n   3 2b1ef64f76f9 2026-10-31       0.00 New $0 payment | Mill Pond ADU |\n     memo $0 payment: true-up credit 2026.10.31 (Id 3900) | why Apply each\n     true-up credit to the same job's open charge\n     2026-09-30   4,020.00   4,000.00      20.00 JE 2026.09.30 AR JE (Id\n       3912)\n     2026-10-31  -4,200.00  -4,000.00    -200.00 JE 2026.10.31 AR ADJ (Id\n       3900)\n   4 dae126f58f40 2026-10-04       0.00 Payment Id 953 | Harbor View Remodel\n     | why Apply unapplied customer payment to the same customer's open AR\n     2026-08-04   2,812.50   2,812.50       0.00 Invoice INV-6006 (Id 3006)\n     2026-09-30     370.00     370.00       0.00 JE TU-703 (Id 3503)\n     2026-10-04  -3,182.50  -3,182.50       0.00 Unapplied on payment\n   5 cdd8befdbdd8 2026-10-31       0.00 New $0 payment | Juniper Street\n     Duplex, Phase Two Interior Build-Out | why Apply each true-up credit to\n     the same job's open charge\n     2026-09-30   4,040.00   4,000.00      40.00 JE 2026.09.30 AR JE (Id\n       3914)\n     2026-10-31  -4,400.00  -4,000.00    -400.00 JE 2026.10.31 AR ADJ (Id\n       3900)\n----------------------------------------------------------------------------\n                Net, 5 items       0.00\nCharges paid: 12,678.00. Credits used: -12,678.00. Net: 0.00. Used up in\nfull: 3 of 10 charges and credits (a JE counts once per customer). Unapplied\nleft on the 2 existing payments: 100.00.\n============================================================================\nNothing is sent to QuickBooks until you approve. Each change is checked,\nwritten and read back on its own; one can fail while the others go through.",
+  "change_set": "QUICKBOOKS CHANGE SET [qbo-change-set/2] 5 changes fingerprint d3feec5dce90\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nBooks:   QuickBooks has the books closed through 2026-08-31 and refuses\n         changes on or before it\nSet:     3 create Payment, 2 update Payment. One yes approves ALL of them,\n         in this order.\n============================================================================\nApply payments and credits to open charges: an existing payment's unapplied\namount (Pmt), or a new $0 payment's credit memo or credit JE, to the charges\nunder it. ONE signed column: charges +, credits -; each item nets to 0.00\nand every total is a net, so no money moves. Nothing else on an existing\npayment changes. A JE's open amount is the customer's on today's A/R aging\ndetail report.\n----------------------------------------------------------------------------\nITEM DATE       PAYMENT | CUSTOMER\n         BEFORE    APPLIED      AFTER ENTRY        FINGERPRINT\n   1 2026-10-01 Pmt 900 ref 4400 | Harbor View Remodel | why Apply October\n     receipts to open invoices\n       1,180.00   1,180.00       0.00 Inv 2000     3d4236f53447\n         260.00     160.00     100.00 Inv 2001\n      -1,440.00  -1,340.00    -100.00 Unapplied\n   2 2026-09-11 $0 | Juniper Street Duplex, Phase Two Interior Build-Out |\n     memo Apply JournalEntry 3702 to INV-7001 | why Apply 2025 credits to\n     open invoices\n         900.00     155.50     744.50 Inv 3801     1ce3985fac9d\n        -450.00    -155.50    -294.50 JE 3702\n   3 2026-10-31 $0 | Mill Pond ADU | memo $0 payment: true-up credit\n     2026.10.31 (Id 3900) | why Apply each true-up credit to the same job's\n     open charge\n       4,020.00   4,000.00      20.00 JE 3912      2b1ef64f76f9\n      -4,200.00  -4,000.00    -200.00 JE 3900\n   4 2026-10-04 Pmt 953 | Harbor View Remodel | why Apply unapplied customer\n     payment to the same customer's open AR\n       2,812.50   2,812.50       0.00 Inv 3006     dae126f58f40\n         370.00     370.00       0.00 JE 3503\n      -3,182.50  -3,182.50       0.00 Unapplied\n   5 2026-10-31 $0 | Juniper Street Duplex, Phase Two Interior Build-Out |\n     why Apply each true-up credit to the same job's open charge\n       4,040.00   4,000.00      40.00 JE 3914      cdd8befdbdd8\n      -4,400.00  -4,000.00    -400.00 JE 3900\n----------------------------------------------------------------------------\nEntries (Id: number, date): Inv 2000: INV-5000, 2026-09-01; Inv 2001:\nINV-5001, 2026-09-04; Inv 3801: INV-7001, 2026-09-11; JE 3702: TU-DEC25,\n2025-12-31; JE 3912: 2026.09.30 AR JE, 2026-09-30; JE 3900: 2026.10.31 AR\nADJ, 2026-10-31; Inv 3006: INV-6006, 2026-08-04; JE 3503: TU-703,\n2026-09-30; JE 3914: 2026.09.30 AR JE, 2026-09-30.\n----------------------------------------------------------------------------\n   Net, 5 items       0.00\nCharges paid: 12,678.00. Credits used: -12,678.00. Net: 0.00. Used up in\nfull: 3 of 10 charges and credits (a JE counts once per customer). Unapplied\nleft on the 2 existing payments: 100.00.\n============================================================================\nNothing is sent to QuickBooks until you approve. Each change is checked,\nwritten and read back on its own; one can fail while the others go through.",
   "closing_date": "2026-08-31",
   "count": 5,
   "expires_in_seconds": 900,
@@ -53,6 +53,17 @@
       "count": 5,
       "credits": "-12,678.00",
       "currency": null,
+      "entries": [
+        "Inv 2000: INV-5000, 2026-09-01",
+        "Inv 2001: INV-5001, 2026-09-04",
+        "Inv 3801: INV-7001, 2026-09-11",
+        "JE 3702: TU-DEC25, 2025-12-31",
+        "JE 3912: 2026.09.30 AR JE, 2026-09-30",
+        "JE 3900: 2026.10.31 AR ADJ, 2026-10-31",
+        "Inv 3006: INV-6006, 2026-08-04",
+        "JE 3503: TU-703, 2026-09-30",
+        "JE 3914: 2026.09.30 AR JE, 2026-09-30"
+      ],
       "items": 10,
       "journal_entries": true,
       "money_width": 10,
@@ -63,7 +74,7 @@
       "unapplied_left": "100.00"
     },
     "count": 5,
-    "digest": "11643367b5ea137816934d7597c26fa7cff9ebf487d9b5e467bb037c4228cb8d",
+    "digest": "0d0c41a355ee393cd0714897ce395a0bac23720d711355fbd577ac984a52e146",
     "entity": "acme-co",
     "fingerprint": "d3feec5dce90",
     "headline": "5 changes: 3 create Payment, 2 update Payment",
@@ -79,7 +90,8 @@
             {
               "applied": "1,180.00",
               "date": "2026-09-01",
-              "label": "Invoice INV-5000 (Id 2000)",
+              "doc_number": "INV-5000",
+              "label": "Inv 2000",
               "open_after": "0.00",
               "open_before": "1,180.00",
               "side": "charge",
@@ -89,7 +101,8 @@
             {
               "applied": "160.00",
               "date": "2026-09-04",
-              "label": "Invoice INV-5001 (Id 2001)",
+              "doc_number": "INV-5001",
+              "label": "Inv 2001",
               "open_after": "100.00",
               "open_before": "260.00",
               "side": "charge",
@@ -99,7 +112,8 @@
             {
               "applied": "-1,340.00",
               "date": "2026-10-01",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "-100.00",
               "open_before": "-1,440.00",
               "side": "credit",
@@ -108,7 +122,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 900 (ref 4400) | Harbor View Remodel | why Apply October receipts to open invoices"
+          "title": "Pmt 900 ref 4400 | Harbor View Remodel | why Apply October receipts to open invoices"
         },
         "fingerprint": "3d4236f53447",
         "id": 1,
@@ -127,7 +141,8 @@
             {
               "applied": "155.50",
               "date": "2026-09-11",
-              "label": "Invoice INV-7001 (Id 3801)",
+              "doc_number": "INV-7001",
+              "label": "Inv 3801",
               "open_after": "744.50",
               "open_before": "900.00",
               "side": "charge",
@@ -137,7 +152,8 @@
             {
               "applied": "-155.50",
               "date": "2025-12-31",
-              "label": "JE TU-DEC25 (Id 3702)",
+              "doc_number": "TU-DEC25",
+              "label": "JE 3702",
               "open_after": "-294.50",
               "open_before": "-450.00",
               "side": "credit",
@@ -146,7 +162,7 @@
             }
           ],
           "net": "0.00",
-          "title": "New $0 payment | Juniper Street Duplex, Phase Two Interior Build-Out | memo Apply JournalEntry 3702 to INV-7001 | why Apply 2025 credits to open invoices"
+          "title": "$0 | Juniper Street Duplex, Phase Two Interior Build-Out | memo Apply JournalEntry 3702 to INV-7001 | why Apply 2025 credits to open invoices"
         },
         "fingerprint": "1ce3985fac9d",
         "id": 2,
@@ -165,7 +181,8 @@
             {
               "applied": "4,000.00",
               "date": "2026-09-30",
-              "label": "JE 2026.09.30 AR JE (Id 3912)",
+              "doc_number": "2026.09.30 AR JE",
+              "label": "JE 3912",
               "open_after": "20.00",
               "open_before": "4,020.00",
               "side": "charge",
@@ -175,7 +192,8 @@
             {
               "applied": "-4,000.00",
               "date": "2026-10-31",
-              "label": "JE 2026.10.31 AR ADJ (Id 3900)",
+              "doc_number": "2026.10.31 AR ADJ",
+              "label": "JE 3900",
               "open_after": "-200.00",
               "open_before": "-4,200.00",
               "side": "credit",
@@ -184,7 +202,7 @@
             }
           ],
           "net": "0.00",
-          "title": "New $0 payment | Mill Pond ADU | memo $0 payment: true-up credit 2026.10.31 (Id 3900) | why Apply each true-up credit to the same job's open charge"
+          "title": "$0 | Mill Pond ADU | memo $0 payment: true-up credit 2026.10.31 (Id 3900) | why Apply each true-up credit to the same job's open charge"
         },
         "fingerprint": "2b1ef64f76f9",
         "id": 3,
@@ -203,7 +221,8 @@
             {
               "applied": "2,812.50",
               "date": "2026-08-04",
-              "label": "Invoice INV-6006 (Id 3006)",
+              "doc_number": "INV-6006",
+              "label": "Inv 3006",
               "open_after": "0.00",
               "open_before": "2,812.50",
               "side": "charge",
@@ -213,7 +232,8 @@
             {
               "applied": "370.00",
               "date": "2026-09-30",
-              "label": "JE TU-703 (Id 3503)",
+              "doc_number": "TU-703",
+              "label": "JE 3503",
               "open_after": "0.00",
               "open_before": "370.00",
               "side": "charge",
@@ -223,7 +243,8 @@
             {
               "applied": "-3,182.50",
               "date": "2026-10-04",
-              "label": "Unapplied on payment",
+              "doc_number": "",
+              "label": "Unapplied",
               "open_after": "0.00",
               "open_before": "-3,182.50",
               "side": "credit",
@@ -232,7 +253,7 @@
             }
           ],
           "net": "0.00",
-          "title": "Payment Id 953 | Harbor View Remodel | why Apply unapplied customer payment to the same customer's open AR"
+          "title": "Pmt 953 | Harbor View Remodel | why Apply unapplied customer payment to the same customer's open AR"
         },
         "fingerprint": "dae126f58f40",
         "id": 4,
@@ -251,7 +272,8 @@
             {
               "applied": "4,000.00",
               "date": "2026-09-30",
-              "label": "JE 2026.09.30 AR JE (Id 3914)",
+              "doc_number": "2026.09.30 AR JE",
+              "label": "JE 3914",
               "open_after": "40.00",
               "open_before": "4,040.00",
               "side": "charge",
@@ -261,7 +283,8 @@
             {
               "applied": "-4,000.00",
               "date": "2026-10-31",
-              "label": "JE 2026.10.31 AR ADJ (Id 3900)",
+              "doc_number": "2026.10.31 AR ADJ",
+              "label": "JE 3900",
               "open_after": "-400.00",
               "open_before": "-4,400.00",
               "side": "credit",
@@ -270,7 +293,7 @@
             }
           ],
           "net": "0.00",
-          "title": "New $0 payment | Juniper Street Duplex, Phase Two Interior Build-Out | why Apply each true-up credit to the same job's open charge"
+          "title": "$0 | Juniper Street Duplex, Phase Two Interior Build-Out | why Apply each true-up credit to the same job's open charge"
         },
         "fingerprint": "cdd8befdbdd8",
         "id": 5,

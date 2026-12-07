@@ -1,5 +1,5 @@
 {
-  "change_set": "QUICKBOOKS CHANGE SET [qbo-change-set/2] 3 changes fingerprint 5d82d33d513c\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nBooks:   QuickBooks has the books closed through 2026-08-31 and refuses\n         changes on or before it\nSet:     3 create Payment. One yes approves ALL of them, in this order.\n============================================================================\nApply payments and credits to open charges. Each item is an existing payment\n(its unapplied amount is used) or a new $0 payment (a credit memo or credit\nJE is used). ONE signed column: charges +, credits -; every item and total\nis a net, so no money moves. Nothing else on an existing payment changes. A\nJE's (journal entry's) open amount is the customer's on the A/R aging detail\nreport today.\nReason:  Apply each true-up credit to the same job's open charge\n----------------------------------------------------------------------------\nITEM FINGERPRINT  DATE              NET PAYMENT | CUSTOMER\n     DATE           BEFORE    APPLIED      AFTER CHARGE OR CREDIT\n   1 cb90755ffca8 2026-10-31       0.00 New $0 payment | Harbor View Remodel\n     | memo $0 payment: true-up credit 2026.10.31 (Id 3900)\n     2026-09-30   4,000.00   4,000.00       0.00 JE 2026.09.30 AR JE (Id\n       3910)\n     2026-10-31  -4,000.00  -4,000.00       0.00 JE 2026.10.31 AR ADJ (Id\n       3900)\n   2 dc705b834160 2026-10-31       0.00 New $0 payment | Juniper Street\n     Duplex, Phase Two Interior Build-Out | memo $0 payment: true-up credit\n     2026.10.31 (Id 3900)\n     2026-10-05   4,010.00   4,000.00      10.00 Invoice INV-8001 (Id 3911)\n     2026-10-31  -4,100.00  -4,000.00    -100.00 JE 2026.10.31 AR ADJ (Id\n       3900)\n   3 2b1ef64f76f9 2026-10-31       0.00 New $0 payment | Mill Pond ADU |\n     memo $0 payment: true-up credit 2026.10.31 (Id 3900)\n     2026-09-30   4,020.00   4,000.00      20.00 JE 2026.09.30 AR JE (Id\n       3912)\n     2026-10-31  -4,200.00  -4,000.00    -200.00 JE 2026.10.31 AR ADJ (Id\n       3900)\n----------------------------------------------------------------------------\n                Net, 3 items       0.00\nCharges paid: 12,000.00. Credits used: -12,000.00. Net: 0.00. Used up in\nfull: 2 of 6 charges and credits (a JE counts once per customer).\n============================================================================\nNothing is sent to QuickBooks until you approve. Each change is checked,\nwritten and read back on its own; one can fail while the others go through.",
+  "change_set": "QUICKBOOKS CHANGE SET [qbo-change-set/2] 3 changes fingerprint 5d82d33d513c\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nBooks:   QuickBooks has the books closed through 2026-08-31 and refuses\n         changes on or before it\nSet:     3 create Payment. One yes approves ALL of them, in this order.\n============================================================================\nApply payments and credits to open charges: an existing payment's unapplied\namount (Pmt), or a new $0 payment's credit memo or credit JE, to the charges\nunder it. ONE signed column: charges +, credits -; each item nets to 0.00\nand every total is a net, so no money moves. Nothing else on an existing\npayment changes. A JE's open amount is the customer's on today's A/R aging\ndetail report.\nReason:  Apply each true-up credit to the same job's open charge\n----------------------------------------------------------------------------\nITEM DATE       PAYMENT | CUSTOMER\n         BEFORE    APPLIED      AFTER ENTRY        FINGERPRINT\n   1 2026-10-31 $0 | Harbor View Remodel | memo $0 payment: true-up credit\n     2026.10.31 (Id 3900)\n       4,000.00   4,000.00       0.00 JE 3910      cb90755ffca8\n      -4,000.00  -4,000.00       0.00 JE 3900\n   2 2026-10-31 $0 | Juniper Street Duplex, Phase Two Interior Build-Out |\n     memo $0 payment: true-up credit 2026.10.31 (Id 3900)\n       4,010.00   4,000.00      10.00 Inv 3911     dc705b834160\n      -4,100.00  -4,000.00    -100.00 JE 3900\n   3 2026-10-31 $0 | Mill Pond ADU | memo $0 payment: true-up credit\n     2026.10.31 (Id 3900)\n       4,020.00   4,000.00      20.00 JE 3912      2b1ef64f76f9\n      -4,200.00  -4,000.00    -200.00 JE 3900\n----------------------------------------------------------------------------\nEntries (Id: number, date): JE 3910: 2026.09.30 AR JE, 2026-09-30; JE 3900:\n2026.10.31 AR ADJ, 2026-10-31; Inv 3911: INV-8001, 2026-10-05; JE 3912:\n2026.09.30 AR JE, 2026-09-30.\n----------------------------------------------------------------------------\n   Net, 3 items       0.00\nCharges paid: 12,000.00. Credits used: -12,000.00. Net: 0.00. Used up in\nfull: 2 of 6 charges and credits (a JE counts once per customer).\n============================================================================\nNothing is sent to QuickBooks until you approve. Each change is checked,\nwritten and read back on its own; one can fail while the others go through.",
   "closing_date": "2026-08-31",
   "count": 3,
   "expires_in_seconds": 900,
@@ -37,6 +37,12 @@
       "count": 3,
       "credits": "-12,000.00",
       "currency": null,
+      "entries": [
+        "JE 3910: 2026.09.30 AR JE, 2026-09-30",
+        "JE 3900: 2026.10.31 AR ADJ, 2026-10-31",
+        "Inv 3911: INV-8001, 2026-10-05",
+        "JE 3912: 2026.09.30 AR JE, 2026-09-30"
+      ],
       "items": 6,
       "journal_entries": true,
       "money_width": 10,
@@ -47,7 +53,7 @@
       "unapplied_left": null
     },
     "count": 3,
-    "digest": "298ce827a38ed92ce3b150c509831f59463310d7b29bef90ee0c37a9da1f6bc0",
+    "digest": "183a24437d15f4186b509dc22762696e6db55a7c36787f06af344a0f45e2c90d",
     "entity": "acme-co",
     "fingerprint": "5d82d33d513c",
     "headline": "3 changes: 3 create Payment",
@@ -63,7 +69,8 @@
             {
               "applied": "4,000.00",
               "date": "2026-09-30",
-              "label": "JE 2026.09.30 AR JE (Id 3910)",
+              "doc_number": "2026.09.30 AR JE",
+              "label": "JE 3910",
               "open_after": "0.00",
               "open_before": "4,000.00",
               "side": "charge",
@@ -73,7 +80,8 @@
             {
               "applied": "-4,000.00",
               "date": "2026-10-31",
-              "label": "JE 2026.10.31 AR ADJ (Id 3900)",
+              "doc_number": "2026.10.31 AR ADJ",
+              "label": "JE 3900",
               "open_after": "0.00",
               "open_before": "-4,000.00",
               "side": "credit",
@@ -82,7 +90,7 @@
             }
           ],
           "net": "0.00",
-          "title": "New $0 payment | Harbor View Remodel | memo $0 payment: true-up credit 2026.10.31 (Id 3900)"
+          "title": "$0 | Harbor View Remodel | memo $0 payment: true-up credit 2026.10.31 (Id 3900)"
         },
         "fingerprint": "cb90755ffca8",
         "id": 1,
@@ -101,7 +109,8 @@
             {
               "applied": "4,000.00",
               "date": "2026-10-05",
-              "label": "Invoice INV-8001 (Id 3911)",
+              "doc_number": "INV-8001",
+              "label": "Inv 3911",
               "open_after": "10.00",
               "open_before": "4,010.00",
               "side": "charge",
@@ -111,7 +120,8 @@
             {
               "applied": "-4,000.00",
               "date": "2026-10-31",
-              "label": "JE 2026.10.31 AR ADJ (Id 3900)",
+              "doc_number": "2026.10.31 AR ADJ",
+              "label": "JE 3900",
               "open_after": "-100.00",
               "open_before": "-4,100.00",
               "side": "credit",
@@ -120,7 +130,7 @@
             }
           ],
           "net": "0.00",
-          "title": "New $0 payment | Juniper Street Duplex, Phase Two Interior Build-Out | memo $0 payment: true-up credit 2026.10.31 (Id 3900)"
+          "title": "$0 | Juniper Street Duplex, Phase Two Interior Build-Out | memo $0 payment: true-up credit 2026.10.31 (Id 3900)"
         },
         "fingerprint": "dc705b834160",
         "id": 2,
@@ -139,7 +149,8 @@
             {
               "applied": "4,000.00",
               "date": "2026-09-30",
-              "label": "JE 2026.09.30 AR JE (Id 3912)",
+              "doc_number": "2026.09.30 AR JE",
+              "label": "JE 3912",
               "open_after": "20.00",
               "open_before": "4,020.00",
               "side": "charge",
@@ -149,7 +160,8 @@
             {
               "applied": "-4,000.00",
               "date": "2026-10-31",
-              "label": "JE 2026.10.31 AR ADJ (Id 3900)",
+              "doc_number": "2026.10.31 AR ADJ",
+              "label": "JE 3900",
               "open_after": "-200.00",
               "open_before": "-4,200.00",
               "side": "credit",
@@ -158,7 +170,7 @@
             }
           ],
           "net": "0.00",
-          "title": "New $0 payment | Mill Pond ADU | memo $0 payment: true-up credit 2026.10.31 (Id 3900)"
+          "title": "$0 | Mill Pond ADU | memo $0 payment: true-up credit 2026.10.31 (Id 3900)"
         },
         "fingerprint": "2b1ef64f76f9",
         "id": 3,
