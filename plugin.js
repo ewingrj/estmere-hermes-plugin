@@ -1126,7 +1126,8 @@ function parseApplyCard(raw, ledgerItems) {
     ]);
     compare([lines[0], ...headLines, HEAVY, ...pyWrap(applyStatement(currency, journals), WIDTH), ...(reason ? pyWrap(reason, WIDTH, 'Reason:  ', ' '.repeat(9)) : []),
         RULE, ...applyHead(journals), ...rows, RULE, `${padLeft(`Total applied, ${count} payments`, 28)} ${cents12(total)}`,
-        ...pyWrap(`${journals ? 'Invoices and journal entries' : 'Invoices'} closed in full: ${a.closed} of ${a.invoices}. Unapplied left on these payments: ${unappliedLeft}.`, WIDTH),
+        ...pyWrap(journals ? `Invoices and customer shares of journal entries paid in full: ${a.closed} of ${a.invoices}. Unapplied left on these payments: ${unappliedLeft}.`
+            : `Invoices closed in full: ${a.closed} of ${a.invoices}. Unapplied left on these payments: ${unappliedLeft}.`, WIDTH),
         HEAVY, ...pyWrap(COMPACT_FOOTER, WIDTH)], lines, problems);
     const matches = problems.length === 0;
     for (const row of items) {
@@ -2201,7 +2202,7 @@ function ApplyBody({ set, c }) {
                 h('td', { style: { ...cell, ...muted, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } }, app.date || '-'),
                 h('td', { style: cell }, app.txnType === 'JournalEntry' ? h('span', { 'data-change-set-journal': '', style: muted }, 'Journal entry ') : null,
                   app.docNumber ? `${app.docNumber} ` : '', h('span', { style: muted }, `Id ${app.invoiceId}`),
-                  app.openAfter === '0.00' ? h('span', { 'data-change-set-closed': '', style: { color: c.green, fontWeight: 600, marginLeft: 6 } }, 'paid in full') : null),
+                  app.openAfter === '0.00' ? h('span', { 'data-change-set-closed': '', style: { color: c.green, fontWeight: 600, marginLeft: 6 } }, app.txnType === 'JournalEntry' ? 'customer share paid in full' : 'paid in full') : null),
                 h('td', { style: num }, app.openBefore),
                 h('td', { style: { ...num, fontWeight: 600 } }, app.applied),
                 h('td', { style: num }, app.openAfter)
@@ -2218,7 +2219,7 @@ function ApplyBody({ set, c }) {
         )
       )
     ),
-    h('div', { 'data-change-set-summary': '', style: { fontSize: '0.75rem' } }, `${a.journals ? 'Invoices and journal entries' : 'Invoices'} closed in full: ${a.closed} of ${a.invoices}. Unapplied left on these payments: ${a.unappliedLeft}.`),
+    h('div', { 'data-change-set-summary': '', style: { fontSize: '0.75rem' } }, a.journals ? `Invoices and customer shares of journal entries paid in full: ${a.closed} of ${a.invoices}. Unapplied left on these payments: ${a.unappliedLeft}.` : `Invoices closed in full: ${a.closed} of ${a.invoices}. Unapplied left on these payments: ${a.unappliedLeft}.`),
     h(
       'div',
       { 'data-change-set-fingerprint': set.fingerprint, style: { alignItems: 'baseline', borderTop: '1px solid var(--ui-stroke-tertiary)', display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 6 } },

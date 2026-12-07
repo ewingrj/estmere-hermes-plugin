@@ -1121,7 +1121,8 @@ function parseApplyCard(raw, ledgerItems) {
     ]);
     compare([lines[0], ...headLines, HEAVY, ...pyWrap(applyStatement(currency, journals), WIDTH), ...(reason ? pyWrap(reason, WIDTH, 'Reason:  ', ' '.repeat(9)) : []),
         RULE, ...applyHead(journals), ...rows, RULE, `${padLeft(`Total applied, ${count} payments`, 28)} ${cents12(total)}`,
-        ...pyWrap(`${journals ? 'Invoices and journal entries' : 'Invoices'} closed in full: ${a.closed} of ${a.invoices}. Unapplied left on these payments: ${unappliedLeft}.`, WIDTH),
+        ...pyWrap(journals ? `Invoices and customer shares of journal entries paid in full: ${a.closed} of ${a.invoices}. Unapplied left on these payments: ${unappliedLeft}.`
+            : `Invoices closed in full: ${a.closed} of ${a.invoices}. Unapplied left on these payments: ${unappliedLeft}.`, WIDTH),
         HEAVY, ...pyWrap(COMPACT_FOOTER, WIDTH)], lines, problems);
     const matches = problems.length === 0;
     for (const row of items) {

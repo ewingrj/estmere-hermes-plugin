@@ -95,7 +95,7 @@ describe('payments applied to invoices and A/R true-up journal entries (apply-pa
     const { text, tree } = view(fx)
 
     assert.equal(tree.nodes.filter(n => 'data-change-set-journal' in n.props).length, 2)
-    for (const needle of ['4 payments applied to open invoices and journal entries', 'Invoices and journal entries closed in full: 7 of 7.', 'A/R aging detail report']) {
+    for (const needle of ['4 payments applied to open invoices and journal entries', 'Invoices and customer shares of journal entries paid in full: 7 of 7.', 'A/R aging detail report']) {
       assert.ok(text.includes(needle), needle)
     }
   })
