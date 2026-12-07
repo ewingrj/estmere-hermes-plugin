@@ -552,6 +552,7 @@ function ZeroBody({ set, c }) {
               h('td', { style: { ...cell, ...muted } }, String(row.position), h('div', { 'data-change-set-row-fingerprint': row.fingerprint, style: { fontFamily: mono, fontSize: '0.625rem' } }, row.fingerprint)),
               h('td', { style: { ...cell, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } }, row.date || '-'),
               h('td', { style: { ...cell, fontWeight: 600 } }, 'New $0 payment', h('span', { style: muted }, ` · ${row.customer}`),
+                row.memo ? h('div', { 'data-change-set-memo': '', style: { ...muted, fontSize: '0.6875rem', fontWeight: 400 } }, `Memo: ${row.memo}`) : null,
                 withWhy && row.why ? h('div', { style: { ...muted, fontSize: '0.6875rem', fontWeight: 400 } }, row.why) : null),
               h('td', { colSpan: 3, 'data-change-set-zero-total': row.total, style: { ...num, ...muted } }, `applies ${row.total}, totals 0.00`)
             ),

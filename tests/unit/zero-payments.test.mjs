@@ -101,3 +101,26 @@ describe('one $0 payment in the full layout (0.1.9)', () => {
     assert.ok(other.items[0].fields.some(f => f.path === 'Payment amount' && f.now === '9.00'), 'the drawn amount is the text\'s own')
   })
 })
+
+describe('review round 1 (0.1.9)', () => {
+  it('the memo is on the row; a Set row that says update is the native card', () => {
+    const fx = fixture('set-zero-credits')
+    const set = parseChangeSetCard(wireOf(fx))
+
+    assert.equal(set.items[0].memo, 'Apply CreditMemo 3701 to INV-7000')
+    assert.ok(view(fx).text.includes('Memo: Apply CreditMemo 3701 to INV-7000'))
+    refused('Set row says update', wireOf(fx, { text: fx.change_set.replace('Set:     4 create Payment.', 'Set:     4 update Payment.') }))
+    const memo = copy(fx.ledger_change_set)
+    memo.items[0].display.memo = 'something else'
+    refused('a memo the text does not say', wireOf(fx, { ledger: memo }))
+  })
+
+  it('a payment amount of 1,000.00 wraps over three lines and still draws', () => {
+    const fx = fixture('payment-with-credit')
+    const card = parseChangeSetCard(wireOf(fx)).items[0]
+
+    assert.deepEqual(agreesWithText(card), { agrees: true, missing: [] })
+    assert.ok(card.fields.some(f => f.path === 'Payment amount' && f.now === '1,000.00'))
+    refused('the sentence reworded', wireOf(fx, { text: fx.change_set.replace('not money received', 'not money') }))
+  })
+})

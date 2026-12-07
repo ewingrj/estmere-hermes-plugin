@@ -1,0 +1,112 @@
+{
+  "change_set": "QUICKBOOKS CHANGE SET  [qbo-change-set/2]  fingerprint 5aaa7ca1d045\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nChange:  CREATE Payment\nDate:    2026-10-02 (QuickBooks has the books closed through 2026-08-31 and\n         refuses changes on or before it)\nReason:  Record the payment and use the credit memo\n----------------------------------------------------------------------------\nWHAT THIS SETS\nCustomerRef           Beacon Lease\nTotalAmt              1000.0\nTxnDate               2026-10-02\n----------------------------------------------------------------------------\nTHE ENTRY TO BE POSTED\n #  Account                                  Amount\n 1  -                                      1,500.00\n     -\n 2  -                                        500.00\n     -\n             Sum of the amounts applied     2,000.00\nPayment amount: 1,000.00. The lines above are amounts applied (charges paid\nand credits used), not money received; they are not added up into the\npayment.\n----------------------------------------------------------------------------\nALSO SETS (exact fields)\n Line[#0].LinkedTxn[#0].TxnId\n      203\n Line[#0].LinkedTxn[#0].TxnType\n      Invoice\n Line[#1].LinkedTxn[#0].TxnId\n      204\n Line[#1].LinkedTxn[#0].TxnType\n      CreditMemo\n----------------------------------------------------------------------------\nNothing is sent to QuickBooks until you approve.",
+  "closing_date": "2026-08-31",
+  "count": 1,
+  "expires_in_seconds": 900,
+  "fingerprint": "5aaa7ca1d045",
+  "items": [
+    {
+      "entity": "Payment",
+      "fingerprint": "5aaa7ca1d045",
+      "id": null,
+      "item_id": 1,
+      "operation": "create",
+      "summary": "Record the payment and use the credit memo"
+    }
+  ],
+  "ledger_change_set": {
+    "count": 1,
+    "digest": "c861bce44d7719c04d65acbde9dac95a935250c41e2a99730aef00a1b6ae9437",
+    "entity": "acme-co",
+    "fingerprint": "5aaa7ca1d045",
+    "headline": "1 Payment to create",
+    "id": "68d0ee250fbc0e3ae7154498ebe89500",
+    "items": [
+      {
+        "after": {
+          "op": "create_txn",
+          "txn": {
+            "TxnDate": "2026-10-02"
+          }
+        },
+        "before": {
+          "op": "create_txn"
+        },
+        "display": {
+          "amount": 2000.0,
+          "balanced": null,
+          "before_date": null,
+          "before_lines": [],
+          "before_memo": null,
+          "date": "2026-10-02",
+          "details": {
+            "sync_token": null,
+            "txn_id": null,
+            "txn_type": "Payment"
+          },
+          "doc_number": null,
+          "line_count": 2,
+          "lines": [
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 1500.0,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 1,
+              "posting_type": null
+            },
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 500.0,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 2,
+              "posting_type": null
+            }
+          ],
+          "memo": null,
+          "op": "create_txn",
+          "operation": "create_txn",
+          "totals": {
+            "amount": 2000.0,
+            "credit": 0.0,
+            "debit": 0.0
+          },
+          "txn": {
+            "doc_number": null,
+            "id": null,
+            "lines": 2,
+            "type": "Payment"
+          },
+          "txn_id": null,
+          "unchanged_lines": 0,
+          "why": {
+            "text": "Record the payment and use the credit memo"
+          }
+        },
+        "evidence": "Record the payment and use the credit memo",
+        "fingerprint": "5aaa7ca1d045",
+        "id": 1,
+        "item_id": 1,
+        "operation": "create",
+        "status": "proposed",
+        "sync_token": null,
+        "txn_id": "new:68d0ee250fbc0e3ae7154498ebe89500:1",
+        "txn_type": "Payment"
+      }
+    ],
+    "layout": "full",
+    "period": "2026-10-02",
+    "schema": "qbo-change-set/3",
+    "status": "proposed",
+    "summary": "Record the payment and use the credit memo"
+  },
+  "operation": "preview",
+  "preview_id": "68d0ee250fbc0e3ae7154498ebe89500"
+}

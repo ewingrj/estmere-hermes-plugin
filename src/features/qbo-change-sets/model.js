@@ -641,6 +641,7 @@ export function textFields(verbatim, { operation, mainNumbers, hasBefore }) {
     const unparsed = [];
     let mode = destructive ? 'banner' : null;
     let cur = null; // {entry, key}: where a continuation line goes
+    let paidLines = [];
     const add = (path, was, now, key) => {
         const entry = { path, was, now };
         entries.push(entry);
@@ -661,9 +662,19 @@ export function textFields(verbatim, { operation, mainNumbers, hasBefore }) {
         // The gateway wraps this sentence at 76 columns, so where it breaks depends on the amount's width: "... 350.19 (QuickBooks recomputes" / "it)." under
         // 1,000.00, "... 8,102.00 (QuickBooks" / "recomputes it)." from 1,000.00 up. Both are the same sentence.
         // a payment whose lines are applications (charges paid and credits used) says what the payment itself is (gateway qbo_changeset.payment_amount_note)
-        const paid = /^Payment amount: (-?[\d,]+\.\d{2})\. The lines above are amounts applied \(charges paid and$/.exec(line);
-        if (paid) { add('Payment amount', '', paid[1], null); mode = 'paid'; continue; }
-        if (mode === 'paid') { mode = line === 'credits used), not money received; they are not added up into the payment.' ? null : 'paid-bad'; if (mode === null) { cur = null; continue; } }
+        if (/^Payment amount: /.test(line) && mode !== 'paid') { paidLines = [line]; mode = 'paid'; }
+        else if (mode === 'paid') { paidLines.push(line); }
+        if (mode === 'paid') {
+            const whole = paidLines.join(' ');
+            const paid = /^Payment amount: (-?\d{1,3}(?:,\d{3})*\.\d{2})\. The lines above are amounts applied \(charges paid and credits used\), not money received; they are not added up into the payment\.$/.exec(whole);
+            if (paid) {
+                const want = pyWrap(whole, 76);
+                if (want.length === paidLines.length && want.every((w, i) => w === paidLines[i])) { add('Payment amount', '', paid[1], null); mode = null; cur = null; continue; }
+                unparsed.push(...paidLines); mode = null; continue;
+            }
+            if (paidLines.length < 4 && !/\.$/.test(line)) { continue; }
+            unparsed.push(...paidLines); mode = null; continue;
+        }
         const recorded = /^QuickBooks' recorded total before this change: (\S+) \(QuickBooks( recomputes)?$/.exec(line);
         if (recorded) { add("Recorded total (QuickBooks recomputes it)", recorded[1], '', null); mode = recorded[2] ? 'recorded' : 'recorded-wide'; continue; }
         if ((mode === 'recorded' && line === 'it).') || (mode === 'recorded-wide' && line === 'recomputes it).')) { mode = null; cur = null; continue; }
@@ -1186,7 +1197,7 @@ function parseZeroCard(raw, ledgerItems) {
         }));
         const row = {
             uniform: true, matches: false, operation: 'create', entity: 'Payment', position: index + 1, fingerprint: safeText(item.fingerprint),
-            txnId: '', date: safeText(d.date), customer: safeText(d.customer), total: safeText(d.total), why: safeText(d.why), lines: zl, fieldsMore: 0
+            txnId: '', date: safeText(d.date), customer: safeText(d.customer), total: safeText(d.total), memo: safeText(d.memo), why: safeText(d.why), lines: zl, fieldsMore: 0
         };
         const sum = side => zl.filter(l => l.side === side).reduce((t, l) => t + textCents(l.applied), 0);
         const linesOk = zl.length >= 2 && zl.length === (d.lines || []).length && zl.every(l => /^\d{1,18}$/.test(l.invoiceId) && (ZERO_SIDES[l.txnType] || []).includes(l.side)
@@ -1194,7 +1205,7 @@ function parseZeroCard(raw, ledgerItems) {
             && textCents(l.applied) > 0 && textCents(l.openAfter) >= 0);
         const shapeOk = item.item_id === index + 1 && item.operation === 'create' && safeText(item.txn_type) === 'Payment' && /^[0-9a-f]{12}$/.test(row.fingerprint);
         if (!shapeOk || !linesOk || !MONEY_TEXT.test(row.total) || sum('charge') !== sum('credit') || sum('charge') !== textCents(row.total) || !row.date
-            || ambiguous(row.customer, ...zl.map(l => l.docNumber))) {
+            || ambiguous(row.customer, row.memo, ...zl.map(l => l.docNumber))) {
             problems.push(`item ${index + 1} is not a row this card draws`);
         }
         for (const l of zl) {
@@ -1216,11 +1227,17 @@ function parseZeroCard(raw, ledgerItems) {
     const reason = safeText(z.reason);
     const currency = safeText(z.currency);
     const headline = `${count} changes: ${count} create Payment`;
+    // the head's Set row is the text's own, so it is checked: exactly one, saying this count of NEW payments (an "update" there is not this card)
+    const setRows = headLines.filter(line => /^Set: /.test(line));
+    if (setRows.length !== 1 || setRows[0] !== `Set:     ${count} create Payment. One yes approves ALL of them, in this order.`) {
+        problems.push('the head\'s Set row is not this set of new payments');
+    }
     if (raw.ledger.headline !== headline) {
         problems.push('the drawing model\'s headline is not the set the text shows');
     }
     const rows = items.flatMap(row => [
-        ...wrapRow(['New $0 payment', row.customer, ...(row.why ? [`why ${row.why}`] : [])].join(' | '), rowPrefix(row.position, row.fingerprint, row.date, row.total), 5),
+        ...wrapRow(['New $0 payment', row.customer, ...(row.memo ? [`memo ${row.memo}`] : []), ...(row.why ? [`why ${row.why}`] : [])].join(' | '),
+            rowPrefix(row.position, row.fingerprint, row.date, row.total), 5),
         ...row.lines.flatMap(l => wrapRow(zeroLabel(l), `     ${padRight(l.date || '-', 10)} ${cents12(l.openBefore)} ${cents12(l.applied)} ${cents12(l.openAfter)} `, 7))
     ]);
     compare([lines[0], ...headLines, HEAVY, ...pyWrap(zeroStatement(currency), WIDTH), ...(reason ? pyWrap(reason, WIDTH, 'Reason:  ', ' '.repeat(9)) : []),
