@@ -1,0 +1,211 @@
+{
+  "change_set": "QUICKBOOKS CHANGE SET [qbo-change-set/2] 4 changes fingerprint ef4f8e8a8bcc\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nBooks:   QuickBooks has the books closed through 2026-08-31 and refuses\n         changes on or before it\nSet:     4 create Payment. One yes approves ALL of them, in this order.\n============================================================================\nCreate new $0 payments: each new payment applies the customer's credits\n(credit memos, credit journal entries) to the charges (invoices, debit\njournal entries) listed under it, on the date shown. No money moves: every\nnew payment totals 0.00, its charges equal its credits, and nothing else is\nchanged. A journal entry's OPEN BEFORE is its open amount for the customer\non QuickBooks' A/R aging detail report today; a credit's is what is left of\nit to use.\nReason:  Apply 2025 credits to open invoices\n----------------------------------------------------------------------------\nITEM FINGERPRINT  DATE            APPLIED NEW $0 PAYMENT | CUSTOMER\n     ITEM DATE   OPEN BEFORE      APPLIED   OPEN AFTER CHARGE OR CREDIT\n   1 9edb5f1e2438 2026-09-10       120.00 New $0 payment | Harbor View\n     Remodel\n     2026-09-10       900.00       120.00       780.00 Charge: invoice\n       INV-7000 (Id 3800)\n     2025-11-30       600.00       120.00       480.00 Credit: credit memo\n       CM-3701 (Id 3701)\n   2 1ce3985fac9d 2026-09-11       155.50 New $0 payment | Juniper Street\n     Duplex, Phase Two Interior Build-Out\n     2026-09-11       900.00       155.50       744.50 Charge: invoice\n       INV-7001 (Id 3801)\n     2025-12-31       450.00       155.50       294.50 Credit: journal entry\n       TU-DEC25 (Id 3702)\n   3 0049a1f7f016 2026-09-12       191.00 New $0 payment | Mill Pond ADU\n     2026-09-12       900.00       191.00       709.00 Charge: invoice\n       INV-7002 (Id 3802)\n     2025-11-30       200.00       191.00         9.00 Credit: credit memo\n       CM-3703 (Id 3703)\n   4 303107aa55d8 2026-09-13       226.50 New $0 payment | Harbor View\n     Remodel\n     2026-09-13       900.00       226.50       673.50 Charge: invoice\n       INV-7003 (Id 3803)\n     2025-11-30       480.00       226.50       253.50 Credit: credit memo\n       CM-3701 (Id 3701)\n----------------------------------------------------------------------------\nTotal applied, 4 new payments       693.00\nCharges and credits used up in full: 0 of 7 (a journal entry counts once per\ncustomer). Every new payment totals 0.00: no money moves.\n============================================================================\nNothing is sent to QuickBooks until you approve. Each change is checked,\nwritten and read back on its own; one can fail while the others go through.",
+  "closing_date": "2026-08-31",
+  "count": 4,
+  "expires_in_seconds": 900,
+  "fingerprint": "ef4f8e8a8bcc",
+  "items": [
+    {
+      "entity": "Payment",
+      "fingerprint": "9edb5f1e2438",
+      "id": null,
+      "item_id": 1,
+      "operation": "create",
+      "summary": "Apply 2025 credits to open invoices"
+    },
+    {
+      "entity": "Payment",
+      "fingerprint": "1ce3985fac9d",
+      "id": null,
+      "item_id": 2,
+      "operation": "create",
+      "summary": "Apply 2025 credits to open invoices"
+    },
+    {
+      "entity": "Payment",
+      "fingerprint": "0049a1f7f016",
+      "id": null,
+      "item_id": 3,
+      "operation": "create",
+      "summary": "Apply 2025 credits to open invoices"
+    },
+    {
+      "entity": "Payment",
+      "fingerprint": "303107aa55d8",
+      "id": null,
+      "item_id": 4,
+      "operation": "create",
+      "summary": "Apply 2025 credits to open invoices"
+    }
+  ],
+  "ledger_change_set": {
+    "count": 4,
+    "credits": {
+      "closed": 0,
+      "count": 4,
+      "currency": null,
+      "items": 7,
+      "reason": "Apply 2025 credits to open invoices",
+      "total": "693.00",
+      "txn_type": "Payment"
+    },
+    "digest": "281d175166c53e17841c7feaf5945fb25975318a2a7f8680907cb90bbab70362",
+    "entity": "acme-co",
+    "fingerprint": "ef4f8e8a8bcc",
+    "headline": "4 changes: 4 create Payment",
+    "id": "6dc4b72f57cfd999db12af04b4bfc07c",
+    "items": [
+      {
+        "display": {
+          "customer": "Harbor View Remodel",
+          "date": "2026-09-10",
+          "lines": [
+            {
+              "applied": "120.00",
+              "date": "2026-09-10",
+              "doc_number": "INV-7000",
+              "invoice_id": "3800",
+              "open_after": "780.00",
+              "open_before": "900.00",
+              "side": "charge",
+              "txn_type": "Invoice"
+            },
+            {
+              "applied": "120.00",
+              "date": "2025-11-30",
+              "doc_number": "CM-3701",
+              "invoice_id": "3701",
+              "open_after": "480.00",
+              "open_before": "600.00",
+              "side": "credit",
+              "txn_type": "CreditMemo"
+            }
+          ],
+          "total": "120.00",
+          "why": null
+        },
+        "fingerprint": "9edb5f1e2438",
+        "id": 1,
+        "item_id": 1,
+        "operation": "create",
+        "txn_id": null,
+        "txn_type": "Payment"
+      },
+      {
+        "display": {
+          "customer": "Juniper Street Duplex, Phase Two Interior Build-Out",
+          "date": "2026-09-11",
+          "lines": [
+            {
+              "applied": "155.50",
+              "date": "2026-09-11",
+              "doc_number": "INV-7001",
+              "invoice_id": "3801",
+              "open_after": "744.50",
+              "open_before": "900.00",
+              "side": "charge",
+              "txn_type": "Invoice"
+            },
+            {
+              "applied": "155.50",
+              "date": "2025-12-31",
+              "doc_number": "TU-DEC25",
+              "invoice_id": "3702",
+              "open_after": "294.50",
+              "open_before": "450.00",
+              "side": "credit",
+              "txn_type": "JournalEntry"
+            }
+          ],
+          "total": "155.50",
+          "why": null
+        },
+        "fingerprint": "1ce3985fac9d",
+        "id": 2,
+        "item_id": 2,
+        "operation": "create",
+        "txn_id": null,
+        "txn_type": "Payment"
+      },
+      {
+        "display": {
+          "customer": "Mill Pond ADU",
+          "date": "2026-09-12",
+          "lines": [
+            {
+              "applied": "191.00",
+              "date": "2026-09-12",
+              "doc_number": "INV-7002",
+              "invoice_id": "3802",
+              "open_after": "709.00",
+              "open_before": "900.00",
+              "side": "charge",
+              "txn_type": "Invoice"
+            },
+            {
+              "applied": "191.00",
+              "date": "2025-11-30",
+              "doc_number": "CM-3703",
+              "invoice_id": "3703",
+              "open_after": "9.00",
+              "open_before": "200.00",
+              "side": "credit",
+              "txn_type": "CreditMemo"
+            }
+          ],
+          "total": "191.00",
+          "why": null
+        },
+        "fingerprint": "0049a1f7f016",
+        "id": 3,
+        "item_id": 3,
+        "operation": "create",
+        "txn_id": null,
+        "txn_type": "Payment"
+      },
+      {
+        "display": {
+          "customer": "Harbor View Remodel",
+          "date": "2026-09-13",
+          "lines": [
+            {
+              "applied": "226.50",
+              "date": "2026-09-13",
+              "doc_number": "INV-7003",
+              "invoice_id": "3803",
+              "open_after": "673.50",
+              "open_before": "900.00",
+              "side": "charge",
+              "txn_type": "Invoice"
+            },
+            {
+              "applied": "226.50",
+              "date": "2025-11-30",
+              "doc_number": "CM-3701",
+              "invoice_id": "3701",
+              "open_after": "253.50",
+              "open_before": "480.00",
+              "side": "credit",
+              "txn_type": "CreditMemo"
+            }
+          ],
+          "total": "226.50",
+          "why": null
+        },
+        "fingerprint": "303107aa55d8",
+        "id": 4,
+        "item_id": 4,
+        "operation": "create",
+        "txn_id": null,
+        "txn_type": "Payment"
+      }
+    ],
+    "layout": "apply-credits",
+    "period": "2026-09-10",
+    "schema": "qbo-change-set/4",
+    "status": "proposed",
+    "summary": "Apply 2025 credits to open invoices"
+  },
+  "operation": "preview",
+  "preview_id": "6dc4b72f57cfd999db12af04b4bfc07c"
+}

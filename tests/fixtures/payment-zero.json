@@ -1,0 +1,113 @@
+{
+  "change_set": "QUICKBOOKS CHANGE SET  [qbo-change-set/2]  fingerprint 9edb5f1e2438\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nChange:  CREATE Payment\nDate:    2026-09-10 (QuickBooks has the books closed through 2026-08-31 and\n         refuses changes on or before it)\nReason:  Apply 2025 credits to open invoices\n----------------------------------------------------------------------------\nWHAT THIS SETS\nCustomerRef           Harbor View Remodel\nPrivateNote           Apply CreditMemo 3701 to INV-7000\nTotalAmt              0\nTxnDate               2026-09-10\n----------------------------------------------------------------------------\nTHE ENTRY TO BE POSTED\n #  Account                                  Amount\n 1  -                                        120.00\n     -\n 2  -                                        120.00\n     -\n             Sum of the amounts applied       240.00\nPayment amount: 0.00. The lines above are amounts applied (charges paid and\ncredits used), not money received; they are not added up into the payment.\n----------------------------------------------------------------------------\nALSO SETS (exact fields)\n Line[#0].LinkedTxn[#0].TxnId\n      3800\n Line[#0].LinkedTxn[#0].TxnType\n      Invoice\n Line[#1].LinkedTxn[#0].TxnId\n      3701\n Line[#1].LinkedTxn[#0].TxnType\n      CreditMemo\n----------------------------------------------------------------------------\nNothing is sent to QuickBooks until you approve.",
+  "closing_date": "2026-08-31",
+  "count": 1,
+  "expires_in_seconds": 900,
+  "fingerprint": "9edb5f1e2438",
+  "items": [
+    {
+      "entity": "Payment",
+      "fingerprint": "9edb5f1e2438",
+      "id": null,
+      "item_id": 1,
+      "operation": "create",
+      "summary": "Apply 2025 credits to open invoices"
+    }
+  ],
+  "ledger_change_set": {
+    "count": 1,
+    "digest": "c9148cbf70a66eea9311e746ace6cd4e31b2ece1aaf718158926b05ad011655a",
+    "entity": "acme-co",
+    "fingerprint": "9edb5f1e2438",
+    "headline": "1 Payment to create",
+    "id": "ae19e198abe9745e31132038ff79d955",
+    "items": [
+      {
+        "after": {
+          "op": "create_txn",
+          "txn": {
+            "PrivateNote": "Apply CreditMemo 3701 to INV-7000",
+            "TxnDate": "2026-09-10"
+          }
+        },
+        "before": {
+          "op": "create_txn"
+        },
+        "display": {
+          "amount": 240.0,
+          "balanced": null,
+          "before_date": null,
+          "before_lines": [],
+          "before_memo": null,
+          "date": "2026-09-10",
+          "details": {
+            "sync_token": null,
+            "txn_id": null,
+            "txn_type": "Payment"
+          },
+          "doc_number": null,
+          "line_count": 2,
+          "lines": [
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 120.0,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 1,
+              "posting_type": null
+            },
+            {
+              "account": "",
+              "account_id": "",
+              "amount": 120.0,
+              "class": null,
+              "description": null,
+              "entity": null,
+              "line_id": null,
+              "line_no": 2,
+              "posting_type": null
+            }
+          ],
+          "memo": "Apply CreditMemo 3701 to INV-7000",
+          "op": "create_txn",
+          "operation": "create_txn",
+          "totals": {
+            "amount": 240.0,
+            "credit": 0.0,
+            "debit": 0.0
+          },
+          "txn": {
+            "doc_number": null,
+            "id": null,
+            "lines": 2,
+            "type": "Payment"
+          },
+          "txn_id": null,
+          "unchanged_lines": 0,
+          "why": {
+            "text": "Apply 2025 credits to open invoices"
+          }
+        },
+        "evidence": "Apply 2025 credits to open invoices",
+        "fingerprint": "9edb5f1e2438",
+        "id": 1,
+        "item_id": 1,
+        "operation": "create",
+        "status": "proposed",
+        "sync_token": null,
+        "txn_id": "new:ae19e198abe9745e31132038ff79d955:1",
+        "txn_type": "Payment"
+      }
+    ],
+    "layout": "full",
+    "period": "2026-09-10",
+    "schema": "qbo-change-set/3",
+    "status": "proposed",
+    "summary": "Apply 2025 credits to open invoices"
+  },
+  "operation": "preview",
+  "preview_id": "ae19e198abe9745e31132038ff79d955"
+}
