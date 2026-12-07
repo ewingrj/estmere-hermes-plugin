@@ -95,7 +95,7 @@ describe('payments applied to invoices and A/R true-up journal entries (apply-pa
     const { text, tree } = view(fx)
 
     assert.equal(tree.nodes.filter(n => 'data-change-set-journal' in n.props).length, 2)
-    for (const needle of ['4 payments applied to open invoices and journal entries', 'Invoices and journal entries closed in full: 7 of 7.', 'A/R aging detail report']) {
+    for (const needle of ['4 payments applied to open invoices and journal entries', 'Invoices and customer shares of journal entries paid in full: 7 of 7.', 'A/R aging detail report']) {
       assert.ok(text.includes(needle), needle)
     }
   })
@@ -116,5 +116,27 @@ describe('payments applied to invoices and A/R true-up journal entries (apply-pa
     open.items[2].display.applications[1].open_before = '351.00'
     open.items[2].display.applications[1].open_after = '1.00'
     refused('an open amount the text does not say', wireOf(fx, { ledger: open }))
+  })
+})
+
+describe('one monthly true-up applied by several customers (0.1.8)', () => {
+  it('draws it: each customer\'s share of the journal entry is its own open item, carried from that customer\'s earlier row', () => {
+    const fx = fixture('set-apply-je-shared')
+    const set = parseChangeSetCard(wireOf(fx))
+
+    assert.equal(set.kind, 'apply')
+    assert.deepEqual(set.problems, [])
+    assert.deepEqual(ui.assess(set), { ok: true, reasons: [] })
+    assert.equal(set.apply.invoices, 8, '5 invoices and 3 customers\' shares of one journal entry')
+    assert.equal(set.apply.closed, 5)
+    assert.deepEqual(set.items.map(r => r.applications[1].openBefore), ['600.00', '700.00', '300.00', '350.00', '440.00'])
+  })
+
+  it('a share that does not start where the same customer\'s row before left it is the native card', () => {
+    const fx = fixture('set-apply-je-shared')
+    const ledger = copy(fx.ledger_change_set)
+    ledger.items[3].display.applications[1].open_before = '351.00'
+    ledger.items[3].display.applications[1].open_after = '71.00'
+    refused('a carried share that jumps', wireOf(fx, { ledger }))
   })
 })

@@ -1087,7 +1087,13 @@ function parseApplyCard(raw, ledgerItems) {
             problems.push(`item ${index + 1} is not a row this card draws`);
         }
         for (const app of apps) {
-            open.set(`${app.txnType}:${app.invoiceId}`, textCents(app.openAfter)); // an invoice and a journal entry may share an Id number
+            // an invoice and a journal entry may share an Id number; a journal entry (A/R true-up) is open per customer (gateway qbo_compact.open_key, 0.1.8):
+            // one monthly true-up applied by several customers' payments is one open share per customer
+            const key = app.txnType === 'JournalEntry' ? `${app.txnType}:${app.invoiceId}:${row.customer}` : `${app.txnType}:${app.invoiceId}`;
+            if (open.has(key) && open.get(key) !== textCents(app.openBefore)) {
+                problems.push(`item ${index + 1}: ${app.invoiceId} does not start where the row before left it`);
+            }
+            open.set(key, textCents(app.openAfter));
             applied += textCents(app.applied);
         }
         left += textCents(row.unappliedAfter);
@@ -1115,7 +1121,8 @@ function parseApplyCard(raw, ledgerItems) {
     ]);
     compare([lines[0], ...headLines, HEAVY, ...pyWrap(applyStatement(currency, journals), WIDTH), ...(reason ? pyWrap(reason, WIDTH, 'Reason:  ', ' '.repeat(9)) : []),
         RULE, ...applyHead(journals), ...rows, RULE, `${padLeft(`Total applied, ${count} payments`, 28)} ${cents12(total)}`,
-        ...pyWrap(`${journals ? 'Invoices and journal entries' : 'Invoices'} closed in full: ${a.closed} of ${a.invoices}. Unapplied left on these payments: ${unappliedLeft}.`, WIDTH),
+        ...pyWrap(journals ? `Invoices and customer shares of journal entries paid in full: ${a.closed} of ${a.invoices}. Unapplied left on these payments: ${unappliedLeft}.`
+            : `Invoices closed in full: ${a.closed} of ${a.invoices}. Unapplied left on these payments: ${unappliedLeft}.`, WIDTH),
         HEAVY, ...pyWrap(COMPACT_FOOTER, WIDTH)], lines, problems);
     const matches = problems.length === 0;
     for (const row of items) {
