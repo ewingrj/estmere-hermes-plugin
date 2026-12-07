@@ -106,6 +106,14 @@ describe('ONE AR card (apply-ar, 0.1.10; compact row 0.1.11)', () => {
     const entries = copy(fx.ledger_change_set)
     entries.ar.entries[0] = entries.ar.entries[0].replace('INV-5000', 'INV-5999')
     refused('an entry list that is not the rows\' own', wireOf(fx, { ledger: entries }))
+    const again = copy(fx.ledger_change_set)
+    const reused = again.items.flatMap(i => i.display.lines).filter(l => l.txn_type === 'JournalEntry' && l.txn_id === '3900')
+    assert.ok(reused.length >= 2, 'the fixture uses one true-up twice')
+    reused[1].doc_number = 'OTHER'
+    refused('a later row of an entry with another number than its first (review A1)', wireOf(fx, { ledger: again }))
+    const ownDate = copy(fx.ledger_change_set)
+    ownDate.items[0].display.lines.at(-1).date = '2026-01-01'
+    refused('an unapplied line not dated as its payment (review A1)', wireOf(fx, { ledger: ownDate }))
     const width = copy(fx.ledger_change_set)
     width.ar.money_width = 12
     refused('a money column wider than the text', wireOf(fx, { ledger: width }))

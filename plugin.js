@@ -1288,8 +1288,10 @@ const AR_KIND = { Invoice: 'Inv', CreditMemo: 'CM', JournalEntry: 'JE' };
 const AR_LABEL = 12;
 /** The sides a line may be on (a payment's own line is its unapplied amount, a credit, last under an existing payment). */
 const AR_SIDES = { Invoice: ['charge'], CreditMemo: ['credit'], JournalEntry: ['charge', 'credit'], Payment: ['credit'] };
-const arHead = w => [`ITEM ${'DATE'.padEnd(10)} PAYMENT | CUSTOMER`,
-    `     ${padLeft('BEFORE', w)} ${padLeft('APPLIED', w)} ${padLeft('AFTER', w)} ${padRight('ENTRY', AR_LABEL)} FINGERPRINT`];
+const arHead = w => {
+    const second = `     ${padLeft('BEFORE', w)} ${padLeft('APPLIED', w)} ${padLeft('AFTER', w)} ${padRight('ENTRY', AR_LABEL)}`;
+    return [`ITEM ${'DATE'.padEnd(10)} PAYMENT | CUSTOMER`, cp(`${second} FINGERPRINT`).length <= WIDTH ? `${second} FINGERPRINT` : second.trimEnd()];
+};
 /** What a line's label must be, given its own fields: the kind and Id, or the payment's own unapplied amount. */
 const arLabelOk = l => (l.txnType === 'Payment' ? l.label === 'Unapplied' : l.label === `${AR_KIND[l.txnType]} ${l.txnId}`);
 /** A signed amount on the right side of zero: a charge's are 0.00 or more, a credit's 0.00 or less. */
@@ -1398,19 +1400,42 @@ function parseArCard(raw, ledgerItems) {
     }
     const rows = items.flatMap(row => [
         ...wrapRow(row.title, `${padLeft(String(row.position), 4)} ${padRight(row.date || '-', 10)} `, 5),
-        ...row.lines.map((l, n) => {
+        ...row.lines.flatMap((l, n) => {
             const text = `     ${padLeft(l.openBefore, w)} ${padLeft(l.applied, w)} ${padLeft(l.openAfter, w)} ${l.label}`;
-            return n === 0 ? `${padRight(text, 5 + 3 * (w + 1) + AR_LABEL)} ${row.fingerprint}` : text;
+            if (n !== 0) {
+                return [text];
+            }
+            // the fingerprint follows the first line, or stands on its own line when that line would be wider than the card (gateway ar_row_lines)
+            const joined = `${padRight(text, 5 + 3 * (w + 1) + AR_LABEL)} ${row.fingerprint}`;
+            return cp(joined).length <= WIDTH ? [joined] : [text, `       fingerprint ${row.fingerprint}`];
         })
     ]);
+    if ([...rows, ...arHead(w)].some(line => cp(line).length > WIDTH)) {
+        problems.push('a line is wider than the card');
+    }
     // each charge and credit ONCE, in the order the rows first name it (gateway qbo_compact.ar_entries), and the payload's own list must say the same
+    // every use of an entry must carry the same number and date (the list shows it once; the drawing shows each row's own: review round A1), and a
+    // payment's own unapplied line is the payment's date with no number
     const entries = [];
-    const named = new Set();
+    const named = new Map();
     for (const row of items) {
         for (const l of row.lines) {
-            if (l.txnType !== 'Payment' && !named.has(l.label)) {
-                named.add(l.label);
+            if (l.txnType === 'Payment') {
+                if (l.date !== row.date || l.docNumber !== '') {
+                    problems.push(`item ${row.position}: the unapplied line is not the payment's own`);
+                }
+                continue;
+            }
+            const seen = named.get(l.label);
+            if (seen === undefined) {
+                named.set(l.label, `${l.docNumber}\u0000${l.date}`);
                 entries.push(`${l.label}: ${l.docNumber || '(no number)'}, ${l.date || '(no date)'}`);
+            }
+            else if (seen !== `${l.docNumber}\u0000${l.date}`) {
+                problems.push(`item ${row.position}: ${l.label} carries another number or date than its earlier row`);
+            }
+            if (l.docNumber === '(no number)' || ['; ', ': ', ' | ', ' -> '].some(sep => l.docNumber.includes(sep))) {
+                problems.push(`item ${row.position}: ${l.label}'s number could be misread on the entry list`);
             }
         }
     }
