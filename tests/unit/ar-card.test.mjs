@@ -111,6 +111,11 @@ describe('ONE AR card (apply-ar, 0.1.10; compact row 0.1.11)', () => {
     assert.ok(reused.length >= 2, 'the fixture uses one true-up twice')
     reused[1].doc_number = 'OTHER'
     refused('a later row of an entry with another number than its first (review A1)', wireOf(fx, { ledger: again }))
+    const boundary = copy(fx.ledger_change_set)
+    const line0 = boundary.items[1].display.lines[0]
+    line0.doc_number = `${line0.doc_number},`
+    line0.date = `x ${line0.date}`
+    refused('an entry date that is not YYYY-MM-DD (the number/date boundary, review A2)', wireOf(fx, { ledger: boundary }))
     const ownDate = copy(fx.ledger_change_set)
     ownDate.items[0].display.lines.at(-1).date = '2026-01-01'
     refused('an unapplied line not dated as its payment (review A1)', wireOf(fx, { ledger: ownDate }))

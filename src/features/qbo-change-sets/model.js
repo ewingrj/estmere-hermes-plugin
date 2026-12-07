@@ -1304,7 +1304,8 @@ const centsText = n => {
  */
 function parseArCard(raw, ledgerItems) {
     const a = isObj(raw.ledger.ar) ? raw.ledger.ar : null;
-    if (!a || safeText(a.txn_type) !== 'Payment' || !Number.isInteger(a.money_width) || a.money_width < 7 || a.money_width > 20) {
+    // no upper bound of its own on the money width: every rebuilt line must fit the card (below), as the gateway requires (review round A2)
+    if (!a || safeText(a.txn_type) !== 'Payment' || !Number.isInteger(a.money_width) || a.money_width < 7 || a.money_width > WIDTH) {
         return null;
     }
     const head = compactHead(raw, ledgerItems, a.count);
@@ -1429,7 +1430,8 @@ function parseArCard(raw, ledgerItems) {
             else if (seen !== `${l.docNumber}\u0000${l.date}`) {
                 problems.push(`item ${row.position}: ${l.label} carries another number or date than its earlier row`);
             }
-            if (l.docNumber === '(no number)' || ['; ', ': ', ' | ', ' -> '].some(sep => l.docNumber.includes(sep))) {
+            // an entry date is YYYY-MM-DD, so the ", " before it always ends the number on the entry list (review round A2)
+            if (l.docNumber === '(no number)' || ['; ', ': ', ' | ', ' -> '].some(sep => l.docNumber.includes(sep)) || !/^\d{4}-\d{2}-\d{2}$/.test(l.date)) {
                 problems.push(`item ${row.position}: ${l.label}'s number could be misread on the entry list`);
             }
         }
