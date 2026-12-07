@@ -1,9 +1,9 @@
 {
-  "change_set": "QUICKBOOKS CHANGE SET [qbo-change-set/2] 36 changes fingerprint b8053865ca33\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nBooks:   QuickBooks has the books closed through 2026-08-31 and refuses\n         changes on or before it\nSet:     36 update Payment. One yes approves ALL of them, in this order.\n============================================================================\nApply payments and credits to open charges. Each item is an existing payment\n(its unapplied amount is used) or a new $0 payment (a credit memo or credit\nJE is used). ONE signed column: charges +, credits -; every item and total\nis a net, so no money moves. Nothing else on an existing payment changes. A\nJE's (journal entry's) open amount is the customer's on the A/R aging detail\nreport today.\nReason:  Apply October receipts to open invoices\n----------------------------------------------------------------------------\nITEM FINGERPRINT  DATE               NET PAYMENT | CUSTOMER\n     DATE            BEFORE     APPLIED       AFTER CHARGE OR CREDIT\n   1 cd2c5f645fa7 2026-10-01        0.00 Payment Id 900 (ref 4400) | Harbor\n     View Remodel\n     2026-09-01    1,180.00    1,180.00        0.00 Invoice INV-5000 (Id\n       2000)\n     2026-09-04      260.00      160.00      100.00 Invoice INV-5001 (Id\n       2001)\n     2026-10-01   -1,440.00   -1,340.00     -100.00 Unapplied on payment\n   2 e36838b1ef3b 2026-10-02        0.00 Payment Id 901 (ref 4401) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-02    1,271.50    1,271.50        0.00 Invoice INV-5002 (Id\n       2002)\n     2026-09-05      270.00      170.00      100.00 Invoice INV-5003 (Id\n       2003)\n     2026-10-02   -1,541.50   -1,441.50     -100.00 Unapplied on payment\n   3 44278870e7d1 2026-10-03        0.00 Payment Id 902 (ref 4402) | Mill\n     Pond ADU\n     2026-09-03    1,363.00    1,363.00        0.00 Invoice INV-5004 (Id\n       2004)\n     2026-09-06      280.00      180.00      100.00 Invoice INV-5005 (Id\n       2005)\n     2026-10-03   -1,643.00   -1,543.00     -100.00 Unapplied on payment\n   4 21aa02dde9c8 2026-10-04        0.00 Payment Id 903 (ref 4403) | Harbor\n     View Remodel\n     2026-09-04    1,454.50    1,454.50        0.00 Invoice INV-5006 (Id\n       2006)\n     2026-09-07      290.00      190.00      100.00 Invoice INV-5007 (Id\n       2007)\n     2026-10-04   -1,744.50   -1,644.50     -100.00 Unapplied on payment\n   5 2a5d58ef2284 2026-10-05        0.00 Payment Id 904 (ref 4404) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-05    1,546.00    1,546.00        0.00 Invoice INV-5008 (Id\n       2008)\n     2026-09-08      300.00      200.00      100.00 Invoice INV-5009 (Id\n       2009)\n     2026-10-05   -1,846.00   -1,746.00     -100.00 Unapplied on payment\n   6 9dfba37cdf39 2026-10-06        0.00 Payment Id 905 (ref 4405) | Mill\n     Pond ADU\n     2026-09-06    1,637.50    1,637.50        0.00 Invoice INV-5010 (Id\n       2010)\n     2026-09-09      310.00      210.00      100.00 Invoice INV-5011 (Id\n       2011)\n     2026-10-06   -1,947.50   -1,847.50     -100.00 Unapplied on payment\n   7 4be5d26eb596 2026-10-07        0.00 Payment Id 906 (ref 4406) | Harbor\n     View Remodel\n     2026-09-07    1,729.00    1,729.00        0.00 Invoice INV-5012 (Id\n       2012)\n     2026-09-10      320.00      220.00      100.00 Invoice INV-5013 (Id\n       2013)\n     2026-10-07   -2,049.00   -1,949.00     -100.00 Unapplied on payment\n   8 aa88b91fb146 2026-10-08        0.00 Payment Id 907 (ref 4407) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-08    1,820.50    1,820.50        0.00 Invoice INV-5014 (Id\n       2014)\n     2026-09-11      330.00      230.00      100.00 Invoice INV-5015 (Id\n       2015)\n     2026-10-08   -2,150.50   -2,050.50     -100.00 Unapplied on payment\n   9 a5e8ed75b9ed 2026-10-09        0.00 Payment Id 908 (ref 4408) | Mill\n     Pond ADU\n     2026-09-09    1,912.00    1,912.00        0.00 Invoice INV-5016 (Id\n       2016)\n     2026-09-12      340.00      240.00      100.00 Invoice INV-5017 (Id\n       2017)\n     2026-10-09   -2,252.00   -2,152.00     -100.00 Unapplied on payment\n  10 4576e8af7259 2026-10-10        0.00 Payment Id 909 (ref 4409) | Harbor\n     View Remodel\n     2026-09-10    2,003.50    2,003.50        0.00 Invoice INV-5018 (Id\n       2018)\n     2026-09-13      350.00      250.00      100.00 Invoice INV-5019 (Id\n       2019)\n     2026-10-10   -2,353.50   -2,253.50     -100.00 Unapplied on payment\n  11 ea910d99d0c7 2026-10-11        0.00 Payment Id 910 (ref 4410) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-11    2,095.00    2,095.00        0.00 Invoice INV-5020 (Id\n       2020)\n     2026-09-14      360.00      260.00      100.00 Invoice INV-5021 (Id\n       2021)\n     2026-10-11   -2,455.00   -2,355.00     -100.00 Unapplied on payment\n  12 82d995bc6639 2026-10-12        0.00 Payment Id 911 (ref 4411) | Mill\n     Pond ADU\n     2026-09-12    2,186.50    2,186.50        0.00 Invoice INV-5022 (Id\n       2022)\n     2026-09-15      370.00      270.00      100.00 Invoice INV-5023 (Id\n       2023)\n     2026-10-12   -2,556.50   -2,456.50     -100.00 Unapplied on payment\n  13 b6e88d1004e8 2026-10-13        0.00 Payment Id 912 (ref 4412) | Harbor\n     View Remodel\n     2026-09-13    2,278.00    2,278.00        0.00 Invoice INV-5024 (Id\n       2024)\n     2026-09-16      380.00      280.00      100.00 Invoice INV-5025 (Id\n       2025)\n     2026-10-13   -2,658.00   -2,558.00     -100.00 Unapplied on payment\n  14 9805919209bb 2026-10-14        0.00 Payment Id 913 (ref 4413) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-14    2,369.50    2,369.50        0.00 Invoice INV-5026 (Id\n       2026)\n     2026-09-17      390.00      290.00      100.00 Invoice INV-5027 (Id\n       2027)\n     2026-10-14   -2,759.50   -2,659.50     -100.00 Unapplied on payment\n  15 009dec50d0f2 2026-10-15        0.00 Payment Id 914 (ref 4414) | Mill\n     Pond ADU\n     2026-09-15    2,461.00    2,461.00        0.00 Invoice INV-5028 (Id\n       2028)\n     2026-09-18      400.00      300.00      100.00 Invoice INV-5029 (Id\n       2029)\n     2026-10-15   -2,861.00   -2,761.00     -100.00 Unapplied on payment\n  16 401801af36c3 2026-10-16        0.00 Payment Id 915 (ref 4415) | Harbor\n     View Remodel\n     2026-09-16    2,552.50    2,552.50        0.00 Invoice INV-5030 (Id\n       2030)\n     2026-09-19      410.00      310.00      100.00 Invoice INV-5031 (Id\n       2031)\n     2026-10-16   -2,962.50   -2,862.50     -100.00 Unapplied on payment\n  17 3502089d7227 2026-10-17        0.00 Payment Id 916 (ref 4416) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-17    2,644.00    2,644.00        0.00 Invoice INV-5032 (Id\n       2032)\n     2026-09-20      420.00      320.00      100.00 Invoice INV-5033 (Id\n       2033)\n     2026-10-17   -3,064.00   -2,964.00     -100.00 Unapplied on payment\n  18 74fac0b3da70 2026-10-18        0.00 Payment Id 917 (ref 4417) | Mill\n     Pond ADU\n     2026-09-18    2,735.50    2,735.50        0.00 Invoice INV-5034 (Id\n       2034)\n     2026-09-21      430.00      330.00      100.00 Invoice INV-5035 (Id\n       2035)\n     2026-10-18   -3,165.50   -3,065.50     -100.00 Unapplied on payment\n  19 28159dd24b2b 2026-10-19        0.00 Payment Id 918 (ref 4418) | Harbor\n     View Remodel\n     2026-09-19    2,827.00    2,827.00        0.00 Invoice INV-5036 (Id\n       2036)\n     2026-09-22      440.00      340.00      100.00 Invoice INV-5037 (Id\n       2037)\n     2026-10-19   -3,267.00   -3,167.00     -100.00 Unapplied on payment\n  20 8c2354417b59 2026-10-20        0.00 Payment Id 919 (ref 4419) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-20    2,918.50    2,918.50        0.00 Invoice INV-5038 (Id\n       2038)\n     2026-09-23      450.00      350.00      100.00 Invoice INV-5039 (Id\n       2039)\n     2026-10-20   -3,368.50   -3,268.50     -100.00 Unapplied on payment\n  21 82783ec4ae4f 2026-10-21        0.00 Payment Id 920 (ref 4420) | Mill\n     Pond ADU\n     2026-09-21    3,010.00    3,010.00        0.00 Invoice INV-5040 (Id\n       2040)\n     2026-09-24      460.00      360.00      100.00 Invoice INV-5041 (Id\n       2041)\n     2026-10-21   -3,470.00   -3,370.00     -100.00 Unapplied on payment\n  22 cbd40274c9c8 2026-10-22        0.00 Payment Id 921 (ref 4421) | Harbor\n     View Remodel\n     2026-09-22    3,101.50    3,101.50        0.00 Invoice INV-5042 (Id\n       2042)\n     2026-09-25      470.00      370.00      100.00 Invoice INV-5043 (Id\n       2043)\n     2026-10-22   -3,571.50   -3,471.50     -100.00 Unapplied on payment\n  23 0e0fecd8afe7 2026-10-23        0.00 Payment Id 922 (ref 4422) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-23    3,193.00    3,193.00        0.00 Invoice INV-5044 (Id\n       2044)\n     2026-09-26      480.00      380.00      100.00 Invoice INV-5045 (Id\n       2045)\n     2026-10-23   -3,673.00   -3,573.00     -100.00 Unapplied on payment\n  24 4fcc6cb88a03 2026-10-24        0.00 Payment Id 923 (ref 4423) | Mill\n     Pond ADU\n     2026-09-24    3,284.50    3,284.50        0.00 Invoice INV-5046 (Id\n       2046)\n     2026-09-27      490.00      390.00      100.00 Invoice INV-5047 (Id\n       2047)\n     2026-10-24   -3,774.50   -3,674.50     -100.00 Unapplied on payment\n  25 d243df5c0627 2026-10-25        0.00 Payment Id 924 (ref 4424) | Harbor\n     View Remodel\n     2026-09-25    3,376.00    3,376.00        0.00 Invoice INV-5048 (Id\n       2048)\n     2026-09-28      500.00      400.00      100.00 Invoice INV-5049 (Id\n       2049)\n     2026-10-25   -3,876.00   -3,776.00     -100.00 Unapplied on payment\n  26 e261b6c8f8b2 2026-10-26        0.00 Payment Id 925 (ref 4425) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-26    3,467.50    3,467.50        0.00 Invoice INV-5050 (Id\n       2050)\n     2026-09-01      510.00      410.00      100.00 Invoice INV-5051 (Id\n       2051)\n     2026-10-26   -3,977.50   -3,877.50     -100.00 Unapplied on payment\n  27 d14b76c04caf 2026-10-27        0.00 Payment Id 926 (ref 4426) | Mill\n     Pond ADU\n     2026-09-27    3,559.00    3,559.00        0.00 Invoice INV-5052 (Id\n       2052)\n     2026-09-02      520.00      420.00      100.00 Invoice INV-5053 (Id\n       2053)\n     2026-10-27   -4,079.00   -3,979.00     -100.00 Unapplied on payment\n  28 68bc41742e21 2026-10-28        0.00 Payment Id 927 (ref 4427) | Harbor\n     View Remodel\n     2026-09-28    3,650.50    3,650.50        0.00 Invoice INV-5054 (Id\n       2054)\n     2026-09-03      530.00      430.00      100.00 Invoice INV-5055 (Id\n       2055)\n     2026-10-28   -4,180.50   -4,080.50     -100.00 Unapplied on payment\n  29 4e8c7e4dc644 2026-10-01        0.00 Payment Id 928 (ref 4428) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-01    3,742.00    3,742.00        0.00 Invoice INV-5056 (Id\n       2056)\n     2026-09-04      540.00      440.00      100.00 Invoice INV-5057 (Id\n       2057)\n     2026-10-01   -4,282.00   -4,182.00     -100.00 Unapplied on payment\n  30 62f5be0f52e1 2026-10-02        0.00 Payment Id 929 (ref 4429) | Mill\n     Pond ADU\n     2026-09-02    3,833.50    3,833.50        0.00 Invoice INV-5058 (Id\n       2058)\n     2026-09-05      550.00      450.00      100.00 Invoice INV-5059 (Id\n       2059)\n     2026-10-02   -4,383.50   -4,283.50     -100.00 Unapplied on payment\n  31 a6a6629b5fe9 2026-10-03        0.00 Payment Id 930 (ref 4430) | Harbor\n     View Remodel\n     2026-09-03    3,925.00    3,925.00        0.00 Invoice INV-5060 (Id\n       2060)\n     2026-09-06      560.00      460.00      100.00 Invoice INV-5061 (Id\n       2061)\n     2026-10-03   -4,485.00   -4,385.00     -100.00 Unapplied on payment\n  32 3986a09b37a3 2026-10-04        0.00 Payment Id 931 (ref 4431) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-04    4,016.50    4,016.50        0.00 Invoice INV-5062 (Id\n       2062)\n     2026-09-07      570.00      470.00      100.00 Invoice INV-5063 (Id\n       2063)\n     2026-10-04   -4,586.50   -4,486.50     -100.00 Unapplied on payment\n  33 35854fa016e1 2026-10-05        0.00 Payment Id 932 (ref 4432) | Mill\n     Pond ADU\n     2026-09-05    4,108.00    4,108.00        0.00 Invoice INV-5064 (Id\n       2064)\n     2026-09-08      580.00      480.00      100.00 Invoice INV-5065 (Id\n       2065)\n     2026-10-05   -4,688.00   -4,588.00     -100.00 Unapplied on payment\n  34 66dfd5a077d5 2026-10-06        0.00 Payment Id 933 (ref 4433) | Harbor\n     View Remodel\n     2026-09-06    4,199.50    4,199.50        0.00 Invoice INV-5066 (Id\n       2066)\n     2026-09-09      590.00      490.00      100.00 Invoice INV-5067 (Id\n       2067)\n     2026-10-06   -4,789.50   -4,689.50     -100.00 Unapplied on payment\n  35 831e215ea004 2026-10-07        0.00 Payment Id 934 (ref 4434) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-07    4,291.00    4,291.00        0.00 Invoice INV-5068 (Id\n       2068)\n     2026-09-10      600.00      500.00      100.00 Invoice INV-5069 (Id\n       2069)\n     2026-10-07   -4,891.00   -4,791.00     -100.00 Unapplied on payment\n  36 c9e7dce6f422 2026-10-08        0.00 Payment Id 935 (ref 4435) | Mill\n     Pond ADU\n     2026-09-08    4,382.50    4,382.50        0.00 Invoice INV-5070 (Id\n       2070)\n     2026-09-11      610.00      510.00      100.00 Invoice INV-5071 (Id\n       2071)\n     2026-10-08   -4,992.50   -4,892.50     -100.00 Unapplied on payment\n----------------------------------------------------------------------------\n               Net, 36 items        0.00\nCharges paid: 112,185.00. Credits used: -112,185.00. Net: 0.00. Used up in\nfull: 36 of 72 charges and credits (a JE counts once per customer).\nUnapplied left on the 36 existing payments: 3,600.00.\n============================================================================\nNothing is sent to QuickBooks until you approve. Each change is checked,\nwritten and read back on its own; one can fail while the others go through.",
+  "change_set": "QUICKBOOKS CHANGE SET [qbo-change-set/2] 36 changes fingerprint 4b9ff507d6ca\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nBooks:   QuickBooks has the books closed through 2026-08-31 and refuses\n         changes on or before it\nSet:     36 update Payment. One yes approves ALL of them, in this order.\n============================================================================\nApply payments and credits to open charges. Each item is an existing payment\n(its unapplied amount is used) or a new $0 payment (a credit memo or credit\nJE is used). ONE signed column: charges +, credits -; every item and total\nis a net, so no money moves. Nothing else on an existing payment changes. A\nJE's (journal entry's) open amount is the customer's on the A/R aging detail\nreport today.\nReason:  Apply October receipts to open invoices\n----------------------------------------------------------------------------\nITEM FINGERPRINT  DATE               NET PAYMENT | CUSTOMER\n     DATE            BEFORE     APPLIED       AFTER CHARGE OR CREDIT\n   1 cd2c5f645fa7 2026-10-01        0.00 Payment Id 900 (ref 4400) | Harbor\n     View Remodel\n     2026-09-01    1,180.00    1,180.00        0.00 Invoice INV-5000 (Id\n       2000)\n     2026-09-04      260.00      160.00      100.00 Invoice INV-5001 (Id\n       2001)\n     2026-10-01   -1,440.00   -1,340.00     -100.00 Unapplied on payment\n   2 e36838b1ef3b 2026-10-02        0.00 Payment Id 901 (ref 4401) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-02    1,271.50    1,271.50        0.00 Invoice INV-5002 (Id\n       2002)\n     2026-09-05      270.00      170.00      100.00 Invoice INV-5003 (Id\n       2003)\n     2026-10-02   -1,541.50   -1,441.50     -100.00 Unapplied on payment\n   3 44278870e7d1 2026-10-03        0.00 Payment Id 902 (ref 4402) | Mill\n     Pond ADU\n     2026-09-03    1,363.00    1,363.00        0.00 Invoice INV-5004 (Id\n       2004)\n     2026-09-06      280.00      180.00      100.00 Invoice INV-5005 (Id\n       2005)\n     2026-10-03   -1,643.00   -1,543.00     -100.00 Unapplied on payment\n   4 21aa02dde9c8 2026-10-04        0.00 Payment Id 903 (ref 4403) | Harbor\n     View Remodel\n     2026-09-04    1,454.50    1,454.50        0.00 Invoice INV-5006 (Id\n       2006)\n     2026-09-07      290.00      190.00      100.00 Invoice INV-5007 (Id\n       2007)\n     2026-10-04   -1,744.50   -1,644.50     -100.00 Unapplied on payment\n   5 2a5d58ef2284 2026-10-05        0.00 Payment Id 904 (ref 4404) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-05    1,546.00    1,546.00        0.00 Invoice INV-5008 (Id\n       2008)\n     2026-09-08      300.00      200.00      100.00 Invoice INV-5009 (Id\n       2009)\n     2026-10-05   -1,846.00   -1,746.00     -100.00 Unapplied on payment\n   6 9dfba37cdf39 2026-10-06        0.00 Payment Id 905 (ref 4405) | Mill\n     Pond ADU\n     2026-09-06    1,637.50    1,637.50        0.00 Invoice INV-5010 (Id\n       2010)\n     2026-09-09      310.00      210.00      100.00 Invoice INV-5011 (Id\n       2011)\n     2026-10-06   -1,947.50   -1,847.50     -100.00 Unapplied on payment\n   7 4be5d26eb596 2026-10-07        0.00 Payment Id 906 (ref 4406) | Harbor\n     View Remodel\n     2026-09-07    1,729.00    1,729.00        0.00 Invoice INV-5012 (Id\n       2012)\n     2026-09-10      320.00      220.00      100.00 Invoice INV-5013 (Id\n       2013)\n     2026-10-07   -2,049.00   -1,949.00     -100.00 Unapplied on payment\n   8 aa88b91fb146 2026-10-08        0.00 Payment Id 907 (ref 4407) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-08    1,820.50    1,820.50        0.00 Invoice INV-5014 (Id\n       2014)\n     2026-09-11      330.00      230.00      100.00 Invoice INV-5015 (Id\n       2015)\n     2026-10-08   -2,150.50   -2,050.50     -100.00 Unapplied on payment\n   9 a5e8ed75b9ed 2026-10-09        0.00 Payment Id 908 (ref 4408) | Mill\n     Pond ADU\n     2026-09-09    1,912.00    1,912.00        0.00 Invoice INV-5016 (Id\n       2016)\n     2026-09-12      340.00      240.00      100.00 Invoice INV-5017 (Id\n       2017)\n     2026-10-09   -2,252.00   -2,152.00     -100.00 Unapplied on payment\n  10 4576e8af7259 2026-10-10        0.00 Payment Id 909 (ref 4409) | Harbor\n     View Remodel\n     2026-09-10    2,003.50    2,003.50        0.00 Invoice INV-5018 (Id\n       2018)\n     2026-09-13      350.00      250.00      100.00 Invoice INV-5019 (Id\n       2019)\n     2026-10-10   -2,353.50   -2,253.50     -100.00 Unapplied on payment\n  11 ea910d99d0c7 2026-10-11        0.00 Payment Id 910 (ref 4410) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-11    2,095.00    2,095.00        0.00 Invoice INV-5020 (Id\n       2020)\n     2026-09-14      360.00      260.00      100.00 Invoice INV-5021 (Id\n       2021)\n     2026-10-11   -2,455.00   -2,355.00     -100.00 Unapplied on payment\n  12 82d995bc6639 2026-10-12        0.00 Payment Id 911 (ref 4411) | Mill\n     Pond ADU\n     2026-09-12    2,186.50    2,186.50        0.00 Invoice INV-5022 (Id\n       2022)\n     2026-09-15      370.00      270.00      100.00 Invoice INV-5023 (Id\n       2023)\n     2026-10-12   -2,556.50   -2,456.50     -100.00 Unapplied on payment\n  13 b6e88d1004e8 2026-10-13        0.00 Payment Id 912 (ref 4412) | Harbor\n     View Remodel\n     2026-09-13    2,278.00    2,278.00        0.00 Invoice INV-5024 (Id\n       2024)\n     2026-09-16      380.00      280.00      100.00 Invoice INV-5025 (Id\n       2025)\n     2026-10-13   -2,658.00   -2,558.00     -100.00 Unapplied on payment\n  14 9805919209bb 2026-10-14        0.00 Payment Id 913 (ref 4413) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-14    2,369.50    2,369.50        0.00 Invoice INV-5026 (Id\n       2026)\n     2026-09-17      390.00      290.00      100.00 Invoice INV-5027 (Id\n       2027)\n     2026-10-14   -2,759.50   -2,659.50     -100.00 Unapplied on payment\n  15 009dec50d0f2 2026-10-15        0.00 Payment Id 914 (ref 4414) | Mill\n     Pond ADU\n     2026-09-15    2,461.00    2,461.00        0.00 Invoice INV-5028 (Id\n       2028)\n     2026-09-18      400.00      300.00      100.00 Invoice INV-5029 (Id\n       2029)\n     2026-10-15   -2,861.00   -2,761.00     -100.00 Unapplied on payment\n  16 401801af36c3 2026-10-16        0.00 Payment Id 915 (ref 4415) | Harbor\n     View Remodel\n     2026-09-16    2,552.50    2,552.50        0.00 Invoice INV-5030 (Id\n       2030)\n     2026-09-19      410.00      310.00      100.00 Invoice INV-5031 (Id\n       2031)\n     2026-10-16   -2,962.50   -2,862.50     -100.00 Unapplied on payment\n  17 3502089d7227 2026-10-17        0.00 Payment Id 916 (ref 4416) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-17    2,644.00    2,644.00        0.00 Invoice INV-5032 (Id\n       2032)\n     2026-09-20      420.00      320.00      100.00 Invoice INV-5033 (Id\n       2033)\n     2026-10-17   -3,064.00   -2,964.00     -100.00 Unapplied on payment\n  18 74fac0b3da70 2026-10-18        0.00 Payment Id 917 (ref 4417) | Mill\n     Pond ADU\n     2026-09-18    2,735.50    2,735.50        0.00 Invoice INV-5034 (Id\n       2034)\n     2026-09-21      430.00      330.00      100.00 Invoice INV-5035 (Id\n       2035)\n     2026-10-18   -3,165.50   -3,065.50     -100.00 Unapplied on payment\n  19 28159dd24b2b 2026-10-19        0.00 Payment Id 918 (ref 4418) | Harbor\n     View Remodel\n     2026-09-19    2,827.00    2,827.00        0.00 Invoice INV-5036 (Id\n       2036)\n     2026-09-22      440.00      340.00      100.00 Invoice INV-5037 (Id\n       2037)\n     2026-10-19   -3,267.00   -3,167.00     -100.00 Unapplied on payment\n  20 8c2354417b59 2026-10-20        0.00 Payment Id 919 (ref 4419) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-20    2,918.50    2,918.50        0.00 Invoice INV-5038 (Id\n       2038)\n     2026-09-23      450.00      350.00      100.00 Invoice INV-5039 (Id\n       2039)\n     2026-10-20   -3,368.50   -3,268.50     -100.00 Unapplied on payment\n  21 82783ec4ae4f 2026-10-21        0.00 Payment Id 920 (ref 4420) | Mill\n     Pond ADU\n     2026-09-21    3,010.00    3,010.00        0.00 Invoice INV-5040 (Id\n       2040)\n     2026-09-24      460.00      360.00      100.00 Invoice INV-5041 (Id\n       2041)\n     2026-10-21   -3,470.00   -3,370.00     -100.00 Unapplied on payment\n  22 cbd40274c9c8 2026-10-22        0.00 Payment Id 921 (ref 4421) | Harbor\n     View Remodel\n     2026-09-22    3,101.50    3,101.50        0.00 Invoice INV-5042 (Id\n       2042)\n     2026-09-25      470.00      370.00      100.00 Invoice INV-5043 (Id\n       2043)\n     2026-10-22   -3,571.50   -3,471.50     -100.00 Unapplied on payment\n  23 0e0fecd8afe7 2026-10-23        0.00 Payment Id 922 (ref 4422) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-23    3,193.00    3,193.00        0.00 Invoice INV-5044 (Id\n       2044)\n     2026-09-26      480.00      380.00      100.00 Invoice INV-5045 (Id\n       2045)\n     2026-10-23   -3,673.00   -3,573.00     -100.00 Unapplied on payment\n  24 4fcc6cb88a03 2026-10-24        0.00 Payment Id 923 (ref 4423) | Mill\n     Pond ADU\n     2026-09-24    3,284.50    3,284.50        0.00 Invoice INV-5046 (Id\n       2046)\n     2026-09-27      490.00      390.00      100.00 Invoice INV-5047 (Id\n       2047)\n     2026-10-24   -3,774.50   -3,674.50     -100.00 Unapplied on payment\n  25 d243df5c0627 2026-10-25        0.00 Payment Id 924 (ref 4424) | Harbor\n     View Remodel\n     2026-09-25    3,376.00    3,376.00        0.00 Invoice INV-5048 (Id\n       2048)\n     2026-09-28      500.00      400.00      100.00 Invoice INV-5049 (Id\n       2049)\n     2026-10-25   -3,876.00   -3,776.00     -100.00 Unapplied on payment\n  26 e261b6c8f8b2 2026-10-26        0.00 Payment Id 925 (ref 4425) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-26    3,467.50    3,467.50        0.00 Invoice INV-5050 (Id\n       2050)\n     2026-09-01      510.00      410.00      100.00 Invoice INV-5051 (Id\n       2051)\n     2026-10-26   -3,977.50   -3,877.50     -100.00 Unapplied on payment\n  27 d14b76c04caf 2026-10-27        0.00 Payment Id 926 (ref 4426) | Mill\n     Pond ADU\n     2026-09-27    3,559.00    3,559.00        0.00 Invoice INV-5052 (Id\n       2052)\n     2026-09-02      520.00      420.00      100.00 Invoice INV-5053 (Id\n       2053)\n     2026-10-27   -4,079.00   -3,979.00     -100.00 Unapplied on payment\n  28 68bc41742e21 2026-10-28        0.00 Payment Id 927 (ref 4427) | Harbor\n     View Remodel\n     2026-09-28    3,650.50    3,650.50        0.00 Invoice INV-5054 (Id\n       2054)\n     2026-09-03      530.00      430.00      100.00 Invoice INV-5055 (Id\n       2055)\n     2026-10-28   -4,180.50   -4,080.50     -100.00 Unapplied on payment\n  29 4e8c7e4dc644 2026-10-01        0.00 Payment Id 928 (ref 4428) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-01    3,742.00    3,742.00        0.00 Invoice INV-5056 (Id\n       2056)\n     2026-09-04      540.00      440.00      100.00 Invoice INV-5057 (Id\n       2057)\n     2026-10-01   -4,282.00   -4,182.00     -100.00 Unapplied on payment\n  30 62f5be0f52e1 2026-10-02        0.00 Payment Id 929 (ref 4429) | Mill\n     Pond ADU\n     2026-09-02    3,833.50    3,833.50        0.00 Invoice INV-5058 (Id\n       2058)\n     2026-09-05      550.00      450.00      100.00 Invoice INV-5059 (Id\n       2059)\n     2026-10-02   -4,383.50   -4,283.50     -100.00 Unapplied on payment\n  31 a6a6629b5fe9 2026-10-03        0.00 Payment Id 930 (ref 4430) | Harbor\n     View Remodel\n     2026-09-03    3,925.00    3,925.00        0.00 Invoice INV-5060 (Id\n       2060)\n     2026-09-06      560.00      460.00      100.00 Invoice INV-5061 (Id\n       2061)\n     2026-10-03   -4,485.00   -4,385.00     -100.00 Unapplied on payment\n  32 3986a09b37a3 2026-10-04        0.00 Payment Id 931 (ref 4431) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-04    4,016.50    4,016.50        0.00 Invoice INV-5062 (Id\n       2062)\n     2026-09-07      570.00      470.00      100.00 Invoice INV-5063 (Id\n       2063)\n     2026-10-04   -4,586.50   -4,486.50     -100.00 Unapplied on payment\n  33 35854fa016e1 2026-10-05        0.00 Payment Id 932 (ref 4432) | Mill\n     Pond ADU\n     2026-09-05    4,108.00    4,108.00        0.00 Invoice INV-5064 (Id\n       2064)\n     2026-09-08      580.00      480.00      100.00 Invoice INV-5065 (Id\n       2065)\n     2026-10-05   -4,688.00   -4,588.00     -100.00 Unapplied on payment\n  34 66dfd5a077d5 2026-10-06        0.00 Payment Id 933 (ref 4433) | Harbor\n     View Remodel\n     2026-09-06    4,199.50    4,199.50        0.00 Invoice INV-5066 (Id\n       2066)\n     2026-09-09      590.00      490.00      100.00 Invoice INV-5067 (Id\n       2067)\n     2026-10-06   -4,789.50   -4,689.50     -100.00 Unapplied on payment\n  35 831e215ea004 2026-10-07        0.00 Payment Id 934 (ref 4434) | Juniper\n     Street Duplex, Phase Two Interior Build-Out\n     2026-09-07    4,291.00    4,291.00        0.00 Invoice INV-5068 (Id\n       2068)\n     2026-09-10      600.00      500.00      100.00 Invoice INV-5069 (Id\n       2069)\n     2026-10-07   -4,891.00   -4,791.00     -100.00 Unapplied on payment\n  36 c9e7dce6f422 2026-10-08        0.00 Payment Id 935 (ref 4435) | Mill\n     Pond ADU\n     2026-09-08    4,382.50    4,382.50        0.00 Invoice INV-5070 (Id\n       2070)\n     2026-09-11      610.00      510.00      100.00 Invoice INV-5071 (Id\n       2071)\n     2026-10-08   -4,992.50   -4,892.50     -100.00 Unapplied on payment\n----------------------------------------------------------------------------\n               Net, 36 items        0.00\nCharges paid: 112,185.00. Credits used: -112,185.00. Net: 0.00. Used up in\nfull: 36 of 72 charges and credits (a JE counts once per customer).\nUnapplied left on the 36 existing payments: 3,600.00.\n============================================================================\nNothing is sent to QuickBooks until you approve. Each change is checked,\nwritten and read back on its own; one can fail while the others go through.",
   "closing_date": "2026-08-31",
   "count": 36,
   "expires_in_seconds": 900,
-  "fingerprint": "b8053865ca33",
+  "fingerprint": "4b9ff507d6ca",
   "items": [
     {
       "entity": "Payment",
@@ -310,15 +310,16 @@
       "unapplied_left": "3,600.00"
     },
     "count": 36,
-    "digest": "5bcbbf91b4a0a1e547f8803bee369b78d33d8d61d3ae748c6afe4a28fd7c891d",
+    "digest": "9eb29a321cfd4b0250fec7cb950e7ad01cd29cc4abae6d591842589ceb64456f",
     "entity": "acme-co",
-    "fingerprint": "b8053865ca33",
+    "fingerprint": "4b9ff507d6ca",
     "headline": "36 changes: 36 update Payment",
     "id": "05dfe46d3b062605feb8752138f8b90b",
     "items": [
       {
         "display": {
           "customer": "Harbor View Remodel",
+          "customer_id": "81",
           "date": "2026-10-01",
           "kind": "apply",
           "lines": [
@@ -366,6 +367,7 @@
       {
         "display": {
           "customer": "Juniper Street Duplex, Phase Two Interior Build-Out",
+          "customer_id": "82",
           "date": "2026-10-02",
           "kind": "apply",
           "lines": [
@@ -413,6 +415,7 @@
       {
         "display": {
           "customer": "Mill Pond ADU",
+          "customer_id": "83",
           "date": "2026-10-03",
           "kind": "apply",
           "lines": [
@@ -460,6 +463,7 @@
       {
         "display": {
           "customer": "Harbor View Remodel",
+          "customer_id": "81",
           "date": "2026-10-04",
           "kind": "apply",
           "lines": [
@@ -507,6 +511,7 @@
       {
         "display": {
           "customer": "Juniper Street Duplex, Phase Two Interior Build-Out",
+          "customer_id": "82",
           "date": "2026-10-05",
           "kind": "apply",
           "lines": [
@@ -554,6 +559,7 @@
       {
         "display": {
           "customer": "Mill Pond ADU",
+          "customer_id": "83",
           "date": "2026-10-06",
           "kind": "apply",
           "lines": [
@@ -601,6 +607,7 @@
       {
         "display": {
           "customer": "Harbor View Remodel",
+          "customer_id": "81",
           "date": "2026-10-07",
           "kind": "apply",
           "lines": [
@@ -648,6 +655,7 @@
       {
         "display": {
           "customer": "Juniper Street Duplex, Phase Two Interior Build-Out",
+          "customer_id": "82",
           "date": "2026-10-08",
           "kind": "apply",
           "lines": [
@@ -695,6 +703,7 @@
       {
         "display": {
           "customer": "Mill Pond ADU",
+          "customer_id": "83",
           "date": "2026-10-09",
           "kind": "apply",
           "lines": [
@@ -742,6 +751,7 @@
       {
         "display": {
           "customer": "Harbor View Remodel",
+          "customer_id": "81",
           "date": "2026-10-10",
           "kind": "apply",
           "lines": [
@@ -789,6 +799,7 @@
       {
         "display": {
           "customer": "Juniper Street Duplex, Phase Two Interior Build-Out",
+          "customer_id": "82",
           "date": "2026-10-11",
           "kind": "apply",
           "lines": [
@@ -836,6 +847,7 @@
       {
         "display": {
           "customer": "Mill Pond ADU",
+          "customer_id": "83",
           "date": "2026-10-12",
           "kind": "apply",
           "lines": [
@@ -883,6 +895,7 @@
       {
         "display": {
           "customer": "Harbor View Remodel",
+          "customer_id": "81",
           "date": "2026-10-13",
           "kind": "apply",
           "lines": [
@@ -930,6 +943,7 @@
       {
         "display": {
           "customer": "Juniper Street Duplex, Phase Two Interior Build-Out",
+          "customer_id": "82",
           "date": "2026-10-14",
           "kind": "apply",
           "lines": [
@@ -977,6 +991,7 @@
       {
         "display": {
           "customer": "Mill Pond ADU",
+          "customer_id": "83",
           "date": "2026-10-15",
           "kind": "apply",
           "lines": [
@@ -1024,6 +1039,7 @@
       {
         "display": {
           "customer": "Harbor View Remodel",
+          "customer_id": "81",
           "date": "2026-10-16",
           "kind": "apply",
           "lines": [
@@ -1071,6 +1087,7 @@
       {
         "display": {
           "customer": "Juniper Street Duplex, Phase Two Interior Build-Out",
+          "customer_id": "82",
           "date": "2026-10-17",
           "kind": "apply",
           "lines": [
@@ -1118,6 +1135,7 @@
       {
         "display": {
           "customer": "Mill Pond ADU",
+          "customer_id": "83",
           "date": "2026-10-18",
           "kind": "apply",
           "lines": [
@@ -1165,6 +1183,7 @@
       {
         "display": {
           "customer": "Harbor View Remodel",
+          "customer_id": "81",
           "date": "2026-10-19",
           "kind": "apply",
           "lines": [
@@ -1212,6 +1231,7 @@
       {
         "display": {
           "customer": "Juniper Street Duplex, Phase Two Interior Build-Out",
+          "customer_id": "82",
           "date": "2026-10-20",
           "kind": "apply",
           "lines": [
@@ -1259,6 +1279,7 @@
       {
         "display": {
           "customer": "Mill Pond ADU",
+          "customer_id": "83",
           "date": "2026-10-21",
           "kind": "apply",
           "lines": [
@@ -1306,6 +1327,7 @@
       {
         "display": {
           "customer": "Harbor View Remodel",
+          "customer_id": "81",
           "date": "2026-10-22",
           "kind": "apply",
           "lines": [
@@ -1353,6 +1375,7 @@
       {
         "display": {
           "customer": "Juniper Street Duplex, Phase Two Interior Build-Out",
+          "customer_id": "82",
           "date": "2026-10-23",
           "kind": "apply",
           "lines": [
@@ -1400,6 +1423,7 @@
       {
         "display": {
           "customer": "Mill Pond ADU",
+          "customer_id": "83",
           "date": "2026-10-24",
           "kind": "apply",
           "lines": [
@@ -1447,6 +1471,7 @@
       {
         "display": {
           "customer": "Harbor View Remodel",
+          "customer_id": "81",
           "date": "2026-10-25",
           "kind": "apply",
           "lines": [
@@ -1494,6 +1519,7 @@
       {
         "display": {
           "customer": "Juniper Street Duplex, Phase Two Interior Build-Out",
+          "customer_id": "82",
           "date": "2026-10-26",
           "kind": "apply",
           "lines": [
@@ -1541,6 +1567,7 @@
       {
         "display": {
           "customer": "Mill Pond ADU",
+          "customer_id": "83",
           "date": "2026-10-27",
           "kind": "apply",
           "lines": [
@@ -1588,6 +1615,7 @@
       {
         "display": {
           "customer": "Harbor View Remodel",
+          "customer_id": "81",
           "date": "2026-10-28",
           "kind": "apply",
           "lines": [
@@ -1635,6 +1663,7 @@
       {
         "display": {
           "customer": "Juniper Street Duplex, Phase Two Interior Build-Out",
+          "customer_id": "82",
           "date": "2026-10-01",
           "kind": "apply",
           "lines": [
@@ -1682,6 +1711,7 @@
       {
         "display": {
           "customer": "Mill Pond ADU",
+          "customer_id": "83",
           "date": "2026-10-02",
           "kind": "apply",
           "lines": [
@@ -1729,6 +1759,7 @@
       {
         "display": {
           "customer": "Harbor View Remodel",
+          "customer_id": "81",
           "date": "2026-10-03",
           "kind": "apply",
           "lines": [
@@ -1776,6 +1807,7 @@
       {
         "display": {
           "customer": "Juniper Street Duplex, Phase Two Interior Build-Out",
+          "customer_id": "82",
           "date": "2026-10-04",
           "kind": "apply",
           "lines": [
@@ -1823,6 +1855,7 @@
       {
         "display": {
           "customer": "Mill Pond ADU",
+          "customer_id": "83",
           "date": "2026-10-05",
           "kind": "apply",
           "lines": [
@@ -1870,6 +1903,7 @@
       {
         "display": {
           "customer": "Harbor View Remodel",
+          "customer_id": "81",
           "date": "2026-10-06",
           "kind": "apply",
           "lines": [
@@ -1917,6 +1951,7 @@
       {
         "display": {
           "customer": "Juniper Street Duplex, Phase Two Interior Build-Out",
+          "customer_id": "82",
           "date": "2026-10-07",
           "kind": "apply",
           "lines": [
@@ -1964,6 +1999,7 @@
       {
         "display": {
           "customer": "Mill Pond ADU",
+          "customer_id": "83",
           "date": "2026-10-08",
           "kind": "apply",
           "lines": [

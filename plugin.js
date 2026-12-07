@@ -596,7 +596,7 @@ function readText(text) {
             }
             const label = chars.slice(0, TOTALS_AT).join('');
             const columns = chars.slice(TOTALS_AT).join('');
-            if (/^ {10,}(Total|Sum of all lines|Sum of the amounts applied|Net \(the payment amount\))$/.test(label) && /^ [ \d,.\-]+$/.test(columns)) {
+            if (/^ {10,}(Total|Sum of all lines|Sum of the amounts applied|Payment amount)$/.test(label) && /^ [ \d,.\-]+$/.test(columns)) {
                 totals.push({ label: label.trim(), columns });
                 row = null;
                 continue;
@@ -684,8 +684,8 @@ function textFields(verbatim, { operation, mainNumbers, hasBefore }) {
         else if (mode === 'paid') { paidLines.push(line); }
         if (mode === 'paid') {
             const whole = paidLines.join(' ');
-            // 0.1.10: the gateway's own sentence since RJ's Dec 7 rule (every total is a net); the 0.1.9 sentence is still read
-            const paid = /^Payment amount: (-?\d{1,3}(?:,\d{3})*\.\d{2})\. The lines above are (?:amounts applied \(charges paid and credits used\), not money received; they are not added up into the payment|applications \(charges paid and credits used\), not money received; they are not added up: the net of the charges and credits they apply is the payment amount)\.$/.exec(whole);
+            // 0.1.10: the gateway's own sentence since RJ's Dec 7 rule (no total is an unsigned sum); the 0.1.9 sentence is still read
+            const paid = /^Payment amount: (-?\d{1,3}(?:,\d{3})*\.\d{2})\. The lines above are (?:amounts applied \(charges paid and credits used\), not money received; they are not added up into the payment|applications \(charges paid and credits used\), each printed without a sign, not money received; they are not added up)\.$/.exec(whole);
             if (paid) {
                 const want = pyWrap(whole, 76);
                 if (want.length === paidLines.length && want.every((w, i) => w === paidLines[i])) { add('Payment amount', '', paid[1], null); mode = null; cur = null; continue; }
@@ -1331,7 +1331,7 @@ function parseArCard(raw, ledgerItems) {
         const row = {
             uniform: true, matches: false, kind, operation: kind === 'apply' ? 'update' : 'create', entity: 'Payment', position: index + 1,
             fingerprint: safeText(item.fingerprint), txnId: kind === 'apply' ? safeText(item.txn_id) : '', date: safeText(d.date), customer: safeText(d.customer),
-            title: safeText(d.title), net: safeText(d.net), lines: al, fieldsMore: 0
+            customerId: safeText(d.customer_id), title: safeText(d.title), net: safeText(d.net), lines: al, fieldsMore: 0
         };
         const own = al.filter(l => l.txnType === 'Payment');
         const linesOk = al.length >= 2 && al.length === (d.lines || []).length && al.every(l => /^\d{1,18}$/.test(l.txnId) && (AR_SIDES[l.txnType] || []).includes(l.side)
@@ -1343,7 +1343,7 @@ function parseArCard(raw, ledgerItems) {
         const shapeOk = item.item_id === index + 1 && item.operation === row.operation && safeText(item.txn_type) === 'Payment' && /^[0-9a-f]{12}$/.test(row.fingerprint)
             && (kind === 'apply' ? /^\d{1,18}$/.test(row.txnId) : kind === 'zero' && (item.txn_id === null || item.txn_id === undefined));
         const net = al.reduce((t, l) => t + textCents(l.applied), 0);
-        if (!shapeOk || !linesOk || !ownOk || !titleOk || !row.customer || row.net !== '0.00' || net !== 0) {
+        if (!shapeOk || !linesOk || !ownOk || !titleOk || !row.customer || !/^\d{1,18}$/.test(row.customerId) || row.net !== '0.00' || net !== 0) {
             problems.push(`item ${index + 1} is not a row this card draws`);
         }
         counts[`${row.operation} Payment`] = (counts[`${row.operation} Payment`] || 0) + 1;
@@ -1354,8 +1354,9 @@ function parseArCard(raw, ledgerItems) {
                 credits += textCents(l.applied);
                 continue;
             }
-            // keyed as the gateway carries it (qbo_compact.open_key): a journal entry per customer, an invoice or credit memo by type and id
-            const key = l.txnType === 'JournalEntry' ? `${l.txnType}:${l.txnId}:${row.customer}` : `${l.txnType}:${l.txnId}`;
+            // keyed as the gateway carries it (qbo_compact.open_key): a journal entry per customer (by the customer's Id, never its name: review round 1),
+            // an invoice or credit memo by type and id
+            const key = l.txnType === 'JournalEntry' ? `${l.txnType}:${l.txnId}:${row.customerId}` : `${l.txnType}:${l.txnId}`;
             if (open.has(key) && open.get(key) !== textCents(l.openBefore)) {
                 problems.push(`item ${index + 1}: ${l.txnId} does not start where the row before left it`);
             }
@@ -2228,10 +2229,10 @@ function Lines({ card, lines, name, title, totals, c }) {
                 ? h(
                     'tr',
                     { 'data-change-set-total': 'sum', style: { fontWeight: 600 } },
-                    h('td', { style: cell }, card.totalsLabel === 'Net (the payment amount)' ? 'Net (the payment amount)' : card.totalsLabel === 'Sum of the amounts applied' ? 'Sum of the amounts applied (not the payment amount)'
+                    h('td', { style: cell }, card.totalsLabel === 'Payment amount' ? 'Payment amount (the lines are not added up)' : card.totalsLabel === 'Sum of the amounts applied' ? 'Sum of the amounts applied (not the payment amount)'
                       : card.unchanged > 0 ? `Sum of all ${card.lineCount} lines` : 'Sum of the lines'),
                     h('td', { style: num }, totalMoney(card, card.wholeTotals.amount)),
-                    h('td', { style: { ...cell, ...muted } }, card.totalsLabel === 'Net (the payment amount)' ? 'the charges and credits applied net to it' : card.totalsLabel === 'Sum of the amounts applied' ? 'charges paid and credits used: not cash' : 'QuickBooks works out the transaction total')
+                    h('td', { style: { ...cell, ...muted } }, card.totalsLabel === 'Payment amount' ? 'charges paid and credits used are applications, not cash' : card.totalsLabel === 'Sum of the amounts applied' ? 'charges paid and credits used: not cash' : 'QuickBooks works out the transaction total')
                   )
                 : null
             )

@@ -163,10 +163,10 @@ function Lines({ card, lines, name, title, totals, c }) {
                 ? h(
                     'tr',
                     { 'data-change-set-total': 'sum', style: { fontWeight: 600 } },
-                    h('td', { style: cell }, card.totalsLabel === 'Net (the payment amount)' ? 'Net (the payment amount)' : card.totalsLabel === 'Sum of the amounts applied' ? 'Sum of the amounts applied (not the payment amount)'
+                    h('td', { style: cell }, card.totalsLabel === 'Payment amount' ? 'Payment amount (the lines are not added up)' : card.totalsLabel === 'Sum of the amounts applied' ? 'Sum of the amounts applied (not the payment amount)'
                       : card.unchanged > 0 ? `Sum of all ${card.lineCount} lines` : 'Sum of the lines'),
                     h('td', { style: num }, totalMoney(card, card.wholeTotals.amount)),
-                    h('td', { style: { ...cell, ...muted } }, card.totalsLabel === 'Net (the payment amount)' ? 'the charges and credits applied net to it' : card.totalsLabel === 'Sum of the amounts applied' ? 'charges paid and credits used: not cash' : 'QuickBooks works out the transaction total')
+                    h('td', { style: { ...cell, ...muted } }, card.totalsLabel === 'Payment amount' ? 'charges paid and credits used are applications, not cash' : card.totalsLabel === 'Sum of the amounts applied' ? 'charges paid and credits used: not cash' : 'QuickBooks works out the transaction total')
                   )
                 : null
             )

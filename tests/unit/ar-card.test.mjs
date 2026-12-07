@@ -112,16 +112,16 @@ describe('ONE AR card (apply-ar, 0.1.10)', () => {
     refused('a headline that is not the set', wireOf(fx, { ledger: head }))
   })
 
-  it('the full layout of one $0 payment prints its net as the total, never the sum of its lines', () => {
+  it('the full layout of one $0 payment prints its amount (0.00) as the total, never the sum of its lines', () => {
     const fx = fixture('payment-zero-true-up')
     const set = parseChangeSetCard(wireOf(fx))
 
     assert.deepEqual(set.problems, [])
-    assert.equal(set.items[0].totalsLabel, 'Net (the payment amount)')
+    assert.equal(set.items[0].totalsLabel, 'Payment amount')
     assert.ok(agreesWithText(set.items[0]).agrees, JSON.stringify(agreesWithText(set.items[0])))
     assert.deepEqual(ui.assess(set), { ok: true, reasons: [] })
     const { text } = view(fx)
 
-    assert.ok(text.includes('Net (the payment amount)') && !text.includes('8,000.00'), text.slice(0, 2000))
+    assert.ok(text.includes('Payment amount (the lines are not added up)') && !text.includes('8,000.00'), text.slice(0, 2000))
   })
 })
