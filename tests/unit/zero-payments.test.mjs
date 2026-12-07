@@ -124,3 +124,14 @@ describe('review round 1 (0.1.9)', () => {
     refused('the sentence reworded', wireOf(fx, { text: fx.change_set.replace('not money received', 'not money') }))
   })
 })
+
+describe('review round 2 (0.1.9)', () => {
+  it('an unfinished payment-amount sentence, or a continued Set row, is the native card', () => {
+    const fx = fixture('payment-with-credit')
+    const cut = fx.change_set.replace('and credits used), not money received; they are not added up into the\npayment.\n', '')
+    assert.ok(cut !== fx.change_set)
+    assert.notDeepEqual(agreesWithText(parseChangeSetCard(wireOf(fx, { text: cut })).items[0]).agrees, true)
+    const z = fixture('set-zero-credits')
+    refused('a continuation under the Set row', wireOf(z, { text: z.change_set.replace('in this order.\n', 'in this order.\n         and one more thing\n') }))
+  })
+})

@@ -649,6 +649,13 @@ export function textFields(verbatim, { operation, mainNumbers, hasBefore }) {
         return entry;
     };
     for (const line of verbatim) {
+        // the payment-amount sentence continues only with its own lowercase words: anything else (a section header, a field) ends it, and an unfinished
+        // sentence is text the card cannot draw (review round 2)
+        if (mode === 'paid' && !/^[a-z(]/.test(line)) {
+            unparsed.push(...paidLines);
+            paidLines = [];
+            mode = null;
+        }
         const chars = Array.from(line);
         const cols = (from, to) => chars.slice(from, to).join('');
         if (/^WHAT CHANGES {9}BEFORE {19}-> {2}AFTER$/.test(line)) { mode = 'changes'; cur = null; continue; }
@@ -708,6 +715,9 @@ export function textFields(verbatim, { operation, mainNumbers, hasBefore }) {
             if (/^ {6}\S/.test(line) && cur && cur.entry.value !== undefined) { cur.key = 'value'; cur.entry.value = `${cur.entry.value} ${line.slice(6)}`.trim(); continue; }
         }
         unparsed.push(line);
+    }
+    if (mode === 'paid') {
+        unparsed.push(...paidLines); // the text ended inside the sentence
     }
     const header = { date: null, memo: null };
     const sets = { date: '', memo: '', doc: '' };
@@ -1229,7 +1239,9 @@ function parseZeroCard(raw, ledgerItems) {
     const headline = `${count} changes: ${count} create Payment`;
     // the head's Set row is the text's own, so it is checked: exactly one, saying this count of NEW payments (an "update" there is not this card)
     const setRows = headLines.filter(line => /^Set: /.test(line));
-    if (setRows.length !== 1 || setRows[0] !== `Set:     ${count} create Payment. One yes approves ALL of them, in this order.`) {
+    const setAt = headLines.indexOf(setRows[0]);
+    const continued = setAt >= 0 && /^ {9}\S/.test(headLines[setAt + 1] ?? '');
+    if (setRows.length !== 1 || continued || setRows[0] !== `Set:     ${count} create Payment. One yes approves ALL of them, in this order.`) {
         problems.push('the head\'s Set row is not this set of new payments');
     }
     if (raw.ledger.headline !== headline) {
