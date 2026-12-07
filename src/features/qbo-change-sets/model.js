@@ -1087,7 +1087,13 @@ function parseApplyCard(raw, ledgerItems) {
             problems.push(`item ${index + 1} is not a row this card draws`);
         }
         for (const app of apps) {
-            open.set(`${app.txnType}:${app.invoiceId}`, textCents(app.openAfter)); // an invoice and a journal entry may share an Id number
+            // an invoice and a journal entry may share an Id number; a journal entry (A/R true-up) is open per customer (gateway qbo_compact.open_key, 0.1.8):
+            // one monthly true-up applied by several customers' payments is one open share per customer
+            const key = app.txnType === 'JournalEntry' ? `${app.txnType}:${app.invoiceId}:${row.customer}` : `${app.txnType}:${app.invoiceId}`;
+            if (open.has(key) && open.get(key) !== textCents(app.openBefore)) {
+                problems.push(`item ${index + 1}: ${app.invoiceId} does not start where the row before left it`);
+            }
+            open.set(key, textCents(app.openAfter));
             applied += textCents(app.applied);
         }
         left += textCents(row.unappliedAfter);

@@ -1,0 +1,252 @@
+{
+  "change_set": "QUICKBOOKS CHANGE SET [qbo-change-set/2] 5 changes fingerprint 1e29578e6f07\nClient:  Acme Co (acme-co)\nCompany: Acme Co (realm 9130350000000001)\nBooks:   QuickBooks has the books closed through 2026-08-31 and refuses\n         changes on or before it\nSet:     5 update Payment. One yes approves ALL of them, in this order.\n============================================================================\nApply payments to open invoices and journal entries: each payment below is\napplied to the invoices and journal entries listed under it. Nothing else on\nthese payments changes (amount, customer, date, deposit account and earlier\napplications stay as they are). A journal entry's OPEN BEFORE is its open\namount for the payment's customer on QuickBooks' A/R aging detail report\ntoday. UNAPPLIED is what stays unapplied on the payment.\nReason:  Apply unapplied customer payment to the same customer's open AR\n----------------------------------------------------------------------------\nITEM FINGERPRINT  DATE          UNAPPLIED PAYMENT | CUSTOMER\n     INV DATE    OPEN BEFORE      APPLIED   OPEN AFTER INVOICE OR JE\n   1 18d81c20770d 2026-10-01         0.00 Payment Id 950 | Harbor View\n     Remodel\n     2026-08-01     2,400.00     2,400.00         0.00 INV-6000 (Id 3000)\n     2026-09-30       600.00       250.00       350.00 Journal entry TU-NOV\n       (Id 3600)\n   2 abaf864d72b0 2026-10-02         0.00 Payment Id 951 | Juniper Street\n     Duplex, Phase Two Interior Build-Out\n     2026-08-02     2,537.50     2,537.50         0.00 INV-6002 (Id 3002)\n     2026-09-30       700.00       260.00       440.00 Journal entry TU-NOV\n       (Id 3600)\n   3 3cb20e359e18 2026-10-03         0.00 Payment Id 952 | Mill Pond ADU\n     2026-08-03     2,675.00     2,675.00         0.00 INV-6004 (Id 3004)\n     2026-09-30       300.00       270.00        30.00 Journal entry TU-NOV\n       (Id 3600)\n   4 540e515016bb 2026-10-04         0.00 Payment Id 953 | Harbor View\n     Remodel\n     2026-08-04     2,812.50     2,812.50         0.00 INV-6006 (Id 3006)\n     2026-09-30       350.00       280.00        70.00 Journal entry TU-NOV\n       (Id 3600)\n   5 76f551938960 2026-10-05         0.00 Payment Id 954 | Juniper Street\n     Duplex, Phase Two Interior Build-Out\n     2026-08-05     2,950.00     2,950.00         0.00 INV-6008 (Id 3008)\n     2026-09-30       440.00       290.00       150.00 Journal entry TU-NOV\n       (Id 3600)\n----------------------------------------------------------------------------\n   Total applied, 5 payments    14,725.00\nInvoices and journal entries closed in full: 5 of 8. Unapplied left on these\npayments: 0.00.\n============================================================================\nNothing is sent to QuickBooks until you approve. Each change is checked,\nwritten and read back on its own; one can fail while the others go through.",
+  "closing_date": "2026-08-31",
+  "count": 5,
+  "expires_in_seconds": 900,
+  "fingerprint": "1e29578e6f07",
+  "items": [
+    {
+      "entity": "Payment",
+      "fingerprint": "18d81c20770d",
+      "id": "950",
+      "item_id": 1,
+      "operation": "update",
+      "summary": "Apply unapplied customer payment to the same customer's open AR"
+    },
+    {
+      "entity": "Payment",
+      "fingerprint": "abaf864d72b0",
+      "id": "951",
+      "item_id": 2,
+      "operation": "update",
+      "summary": "Apply unapplied customer payment to the same customer's open AR"
+    },
+    {
+      "entity": "Payment",
+      "fingerprint": "3cb20e359e18",
+      "id": "952",
+      "item_id": 3,
+      "operation": "update",
+      "summary": "Apply unapplied customer payment to the same customer's open AR"
+    },
+    {
+      "entity": "Payment",
+      "fingerprint": "540e515016bb",
+      "id": "953",
+      "item_id": 4,
+      "operation": "update",
+      "summary": "Apply unapplied customer payment to the same customer's open AR"
+    },
+    {
+      "entity": "Payment",
+      "fingerprint": "76f551938960",
+      "id": "954",
+      "item_id": 5,
+      "operation": "update",
+      "summary": "Apply unapplied customer payment to the same customer's open AR"
+    }
+  ],
+  "ledger_change_set": {
+    "apply": {
+      "closed": 5,
+      "count": 5,
+      "currency": null,
+      "invoices": 8,
+      "journal_entries": true,
+      "reason": "Apply unapplied customer payment to the same customer's open AR",
+      "total": "14,725.00",
+      "txn_type": "Payment",
+      "unapplied_left": "0.00"
+    },
+    "count": 5,
+    "digest": "61461980f645030fef11bf249704beb00fef9a7d1bdaf94bf7f5f92d140c7500",
+    "entity": "acme-co",
+    "fingerprint": "1e29578e6f07",
+    "headline": "5 changes: 5 update Payment",
+    "id": "7cabb1855e88cb937f26aee0d077d48e",
+    "items": [
+      {
+        "display": {
+          "applications": [
+            {
+              "applied": "2,400.00",
+              "date": "2026-08-01",
+              "doc_number": "INV-6000",
+              "invoice_id": "3000",
+              "open_after": "0.00",
+              "open_before": "2,400.00"
+            },
+            {
+              "applied": "250.00",
+              "date": "2026-09-30",
+              "doc_number": "TU-NOV",
+              "invoice_id": "3600",
+              "open_after": "350.00",
+              "open_before": "600.00",
+              "txn_type": "JournalEntry"
+            }
+          ],
+          "customer": "Harbor View Remodel",
+          "date": "2026-10-01",
+          "ref": null,
+          "txn_id": "950",
+          "unapplied_after": "0.00",
+          "why": null
+        },
+        "fingerprint": "18d81c20770d",
+        "id": 1,
+        "item_id": 1,
+        "operation": "update",
+        "txn_id": "950",
+        "txn_type": "Payment"
+      },
+      {
+        "display": {
+          "applications": [
+            {
+              "applied": "2,537.50",
+              "date": "2026-08-02",
+              "doc_number": "INV-6002",
+              "invoice_id": "3002",
+              "open_after": "0.00",
+              "open_before": "2,537.50"
+            },
+            {
+              "applied": "260.00",
+              "date": "2026-09-30",
+              "doc_number": "TU-NOV",
+              "invoice_id": "3600",
+              "open_after": "440.00",
+              "open_before": "700.00",
+              "txn_type": "JournalEntry"
+            }
+          ],
+          "customer": "Juniper Street Duplex, Phase Two Interior Build-Out",
+          "date": "2026-10-02",
+          "ref": null,
+          "txn_id": "951",
+          "unapplied_after": "0.00",
+          "why": null
+        },
+        "fingerprint": "abaf864d72b0",
+        "id": 2,
+        "item_id": 2,
+        "operation": "update",
+        "txn_id": "951",
+        "txn_type": "Payment"
+      },
+      {
+        "display": {
+          "applications": [
+            {
+              "applied": "2,675.00",
+              "date": "2026-08-03",
+              "doc_number": "INV-6004",
+              "invoice_id": "3004",
+              "open_after": "0.00",
+              "open_before": "2,675.00"
+            },
+            {
+              "applied": "270.00",
+              "date": "2026-09-30",
+              "doc_number": "TU-NOV",
+              "invoice_id": "3600",
+              "open_after": "30.00",
+              "open_before": "300.00",
+              "txn_type": "JournalEntry"
+            }
+          ],
+          "customer": "Mill Pond ADU",
+          "date": "2026-10-03",
+          "ref": null,
+          "txn_id": "952",
+          "unapplied_after": "0.00",
+          "why": null
+        },
+        "fingerprint": "3cb20e359e18",
+        "id": 3,
+        "item_id": 3,
+        "operation": "update",
+        "txn_id": "952",
+        "txn_type": "Payment"
+      },
+      {
+        "display": {
+          "applications": [
+            {
+              "applied": "2,812.50",
+              "date": "2026-08-04",
+              "doc_number": "INV-6006",
+              "invoice_id": "3006",
+              "open_after": "0.00",
+              "open_before": "2,812.50"
+            },
+            {
+              "applied": "280.00",
+              "date": "2026-09-30",
+              "doc_number": "TU-NOV",
+              "invoice_id": "3600",
+              "open_after": "70.00",
+              "open_before": "350.00",
+              "txn_type": "JournalEntry"
+            }
+          ],
+          "customer": "Harbor View Remodel",
+          "date": "2026-10-04",
+          "ref": null,
+          "txn_id": "953",
+          "unapplied_after": "0.00",
+          "why": null
+        },
+        "fingerprint": "540e515016bb",
+        "id": 4,
+        "item_id": 4,
+        "operation": "update",
+        "txn_id": "953",
+        "txn_type": "Payment"
+      },
+      {
+        "display": {
+          "applications": [
+            {
+              "applied": "2,950.00",
+              "date": "2026-08-05",
+              "doc_number": "INV-6008",
+              "invoice_id": "3008",
+              "open_after": "0.00",
+              "open_before": "2,950.00"
+            },
+            {
+              "applied": "290.00",
+              "date": "2026-09-30",
+              "doc_number": "TU-NOV",
+              "invoice_id": "3600",
+              "open_after": "150.00",
+              "open_before": "440.00",
+              "txn_type": "JournalEntry"
+            }
+          ],
+          "customer": "Juniper Street Duplex, Phase Two Interior Build-Out",
+          "date": "2026-10-05",
+          "ref": null,
+          "txn_id": "954",
+          "unapplied_after": "0.00",
+          "why": null
+        },
+        "fingerprint": "76f551938960",
+        "id": 5,
+        "item_id": 5,
+        "operation": "update",
+        "txn_id": "954",
+        "txn_type": "Payment"
+      }
+    ],
+    "layout": "apply-payments",
+    "period": "2026-10-01",
+    "schema": "qbo-change-set/4",
+    "status": "proposed",
+    "summary": "Apply unapplied customer payment to the same customer's open AR"
+  },
+  "operation": "preview",
+  "preview_id": "7cabb1855e88cb937f26aee0d077d48e"
+}
